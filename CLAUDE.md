@@ -15,3 +15,10 @@
 ## Ciência como referência
 - A literatura é ponto de partida, não regra. Uma escolha sem base científica vira **hipótese do projeto**, com
   experimento, métrica e critério de confirmação definidos antes de rodar. Resultado medido aqui prevalece.
+
+## Decisão por teste, não por opinião
+- O conceito está dado. Quando houver duas formas de fazer, **não se pergunta qual preferir**: constroem-se as duas
+  (A e B), roda-se a mesma bateria de frases nas duas e escolhe-se a que medir melhor. A escolha e os números vão para
+  o diário.
+- Continua dependendo do dono do projeto só o que não é teste: gasto acima do teto combinado, chaves e senhas, e
+  apagar algo sem volta.
