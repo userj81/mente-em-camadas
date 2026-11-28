@@ -23,7 +23,7 @@ from .mock import TransporteMock
 from . import pipeline
 
 CARACTERES_POR_TOKEN = 3.5
-SAIDA = {"racional": 250, "integrador": 200, "controle": 200, "juiz": 80, "fallback": 300}  # tokens de saída supostos
+SAIDA = {"racional": 250, "integrador": 200, "controle": 200, "juiz": 80, "voz": 60, "fallback": 300}  # tokens de saída supostos
 FALA_TOKENS = 120  # tamanho suposto de uma fala real, para o prompt do juiz
 FALA_TOKENS_CURTA = 40
 CUSTO_MEDIDO_V1_POR_TURNO = 0.000589  # primeira rodada real da V1 (gateway, 10 frases = US$ 0,004916 / 10 ≈ 0,00049; 0,000589 reportado)
@@ -44,6 +44,8 @@ def _preco(tab: dict, modelo: str) -> tuple[float, float, bool]:
 
 
 def _papel(sistema: str) -> str:
+    if "PAPEL: voz interior" in sistema:
+        return "voz"
     for p in ("racional", "integrador", "controle", "juiz"):
         if f"PAPEL: {p}" in sistema:
             return p
@@ -77,7 +79,7 @@ async def _turnos_da_versao(cfg: Config, itens, tab: dict, sensibilidade: bool =
     return {"custo": custo, "chamadas": len(t.registro), "sem_preco": sem_preco}
 
 
-def estimar(versoes: list[str], bateria: str, repeticoes: int, pares="ambos", juiz_id: str | None = "juiz-v1", caminho_precos: str = "precos.toml",
+def estimar(versoes: list[str], bateria: str, repeticoes: int, pares="ambos", juiz_id: "str | list[str] | None" = "juiz-v1", caminho_precos: str = "precos.toml",
             sensibilidade=False) -> dict:
     tab = precos(caminho_precos)
     itens = bat.carregar(bateria)
@@ -90,8 +92,8 @@ def estimar(versoes: list[str], bateria: str, repeticoes: int, pares="ambos", ju
         por_versao[i] = r["custo"] * repeticoes
         sem_preco |= r["sem_preco"]
     juiz_custo, n_pares = 0.0, 0
-    if juiz_id:
-        jz = juiz_mod.carregar(juiz_id)
+    for jid in rod.ids_dos_juizes(juiz_id):
+        jz = juiz_mod.carregar(jid)
         e, s, ok = _preco(tab, jz.modelo)
         if not ok:
             sem_preco.add(jz.modelo)
@@ -113,12 +115,12 @@ def main(argv=None) -> int:
     p.add_argument("--bateria", default="todas")
     p.add_argument("--repeticoes", type=int, default=1)
     p.add_argument("--pares", default="ambos")
-    p.add_argument("--juiz", default="juiz-v1")
+    p.add_argument("--juizes", "--juiz", dest="juizes", default="juiz-v1", help="ids separados por vírgula, ou nenhum")
     p.add_argument("--teto", type=float, default=None)
     p.add_argument("--sensibilidade", default="nenhuma", help="nenhuma | todas | ids separados por vírgula")
     a = p.parse_args(argv)
     sens = False if a.sensibilidade == "nenhuma" else True if a.sensibilidade == "todas" else a.sensibilidade.split(",")
-    e = estimar(a.versoes.split(","), a.bateria, a.repeticoes, a.pares, None if a.juiz == "nenhum" else a.juiz, sensibilidade=sens)
+    e = estimar(a.versoes.split(","), a.bateria, a.repeticoes, rod.interpretar_pares(a.pares), a.juizes, sensibilidade=sens)
     print(json.dumps(e, ensure_ascii=False, indent=1))
     if a.teto is not None:
         print("cabe no teto" if e["total_usd"] <= a.teto else f"NÃO cabe: estimativa US$ {e['total_usd']} > teto US$ {a.teto}")

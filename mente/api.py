@@ -103,7 +103,7 @@ def rastro(id_: str) -> dict:
 def criar_rodada(corpo: dict, fabrica) -> dict:
     backend, teto = _backend(corpo)
     rid = rod.criar_rodada(list(corpo.get("versoes", [])), corpo.get("bateria", "frases"), int(corpo.get("repeticoes", 1)), teto,
-                           backend, corpo.get("juiz", "juiz-v1") or None, corpo.get("pares", "ambos"), int(corpo.get("semente", 0)), corpo.get("sensibilidade", False))
+                           backend, corpo.get("juizes", corpo.get("juiz", "juiz-v1")) or None, corpo.get("pares", "ambos"), int(corpo.get("semente", 0)), corpo.get("sensibilidade", False))
     transporte = fabrica(backend, teto)  # criado aqui para o erro de configuração (chave ausente) sair na resposta
 
     def _fundo():

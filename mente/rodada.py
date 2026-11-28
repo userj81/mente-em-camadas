@@ -24,6 +24,25 @@ from .transporte import Transporte, criar_transporte
 ERROS_SEGUIDOS_PARA_PULAR = 2
 
 
+def ids_dos_juizes(juiz) -> list[str]:
+    """Aceita None, "nenhum", um id, ids separados por vírgula ou uma lista; devolve a lista de ids (sem repetição)."""
+    if not juiz:
+        return []
+    partes = juiz if isinstance(juiz, (list, tuple)) else str(juiz).split(",")
+    out: list[str] = []
+    for x in (p.strip() for p in partes):
+        if x and x != "nenhum" and x not in out:
+            out.append(x)
+    return out
+
+
+def interpretar_pares(texto: str):
+    """``ambos|controle|contra|nenhum`` ficam como estão; ``a:b,c:d`` vira a lista de pares [[a, b], [c, d]]."""
+    if ":" not in texto:
+        return texto
+    return [p.split(":", 1) for p in texto.split(",") if p.strip()]
+
+
 def resolver_pares(versoes: dict[str, vs.Versao], modo) -> list[tuple[str, str]]:
     """Pares (a, b) que o juiz compara. ``modo``: "ambos" (padrão), "controle", "contra", "nenhum" ou lista de pares."""
     if isinstance(modo, list):
@@ -67,16 +86,17 @@ def criar_rodada(versoes: list[str], bateria: str = "frases", repeticoes: int = 
         fora = [i for i in sensibilidade if i not in carregadas]
         if fora:
             raise ErroMente(f"sensibilidade pede versões fora da rodada: {fora}")
-    resolver_pares(carregadas, pares) if juiz else None
-    if juiz:
-        juiz_mod.carregar(juiz)
+    juizes = ids_dos_juizes(juiz)
+    resolver_pares(carregadas, pares) if juizes else None
+    for j in juizes:
+        juiz_mod.carregar(j)
     rid = time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:6]
     con = db.conectar()
     with con:
         con.execute(
             "INSERT INTO rodadas (id, criada_em, backend, versoes, bateria, repeticoes, teto_usd, juiz, pares, semente, estado, progresso, hashes, sensibilidade)"
             " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            (rid, db.agora(), backend, db.j(versoes), bateria, repeticoes, teto_usd, juiz, db.j(pares), semente, "criada",
+            (rid, db.agora(), backend, db.j(versoes), bateria, repeticoes, teto_usd, ",".join(juizes) or None, db.j(pares), semente, "criada",
              "0/0", db.j({i: v.sha256 for i, v in carregadas.items()}), db.j(sensibilidade)),
         )
     con.close()
@@ -154,9 +174,9 @@ def _gravar_com_sonda(con, rid, vid, item, t, rep, msg, res, extra) -> None:
 
 
 async def _julgar(con, rid, r: dict, transporte: Transporte) -> None:
-    if not r["juiz"]:
+    ids = ids_dos_juizes(r["juiz"])
+    if not ids:
         return
-    jz = juiz_mod.carregar(r["juiz"])
     carregadas = {i: vs.carregar(i) for i in r["versoes"]}
     pares = resolver_pares(carregadas, r["pares"])
     execs = {}
@@ -165,7 +185,8 @@ async def _julgar(con, rid, r: dict, transporte: Transporte) -> None:
             continue
         execs[(e["versao_id"], e["item_id"], e["turno"], e["repeticao"])] = e
     itens = {i.id: i for i in bat.carregar(r["bateria"])}
-    for a, b in pares:
+    juizes = [(n, jid, juiz_mod.carregar(jid)) for n, jid in enumerate(ids)]
+    for (n_juiz, jid, jz), (a, b) in itertools.product(juizes, pares):
         for (v, item, t, rep), ea in sorted(execs.items(), key=lambda kv: kv[1]["id"]):
             if v != a:
                 continue
@@ -176,7 +197,7 @@ async def _julgar(con, rid, r: dict, transporte: Transporte) -> None:
             anteriores = itens[item].turnos[:t][-3:] if item in itens else None
             try:
                 v_ = await juiz_mod.julgar(transporte, jz, ea["mensagem"], ea["texto"], eb["texto"],
-                                           f"{r['semente']}:{a}:{b}:{item}:{t}:{rep}", anteriores)
+                                           f"{r['semente']}:{a}:{b}:{item}:{t}:{rep}" + (f":{jid}" if n_juiz else ""), anteriores)
                 linha = (v_["vencedor"], v_["justificativa"], v_["ordem"], None)
             except TetoExcedido:
                 raise
@@ -229,14 +250,15 @@ def main(argv=None) -> int:
     p.add_argument("--repeticoes", type=int, default=1)
     p.add_argument("--teto", type=float, default=None, help="teto de custo da rodada em US$ (obrigatório fora do mock)")
     p.add_argument("--backend", choices=["mock", "openrouter", "gateway"], default="mock")
-    p.add_argument("--juiz", default="juiz-v1", help='id do juiz, ou "nenhum"')
-    p.add_argument("--pares", default="ambos", help="ambos | controle | contra | nenhum")
+    p.add_argument("--juizes", "--juiz", dest="juizes", default="juiz-v1",
+                   help='ids dos juízes separados por vírgula (ex.: juiz-v1,juiz-v2), ou "nenhum"')
+    p.add_argument("--pares", default="ambos", help="ambos | controle | contra | nenhum | a:b,c:d (pares explícitos)")
     p.add_argument("--semente", type=int, default=0)
     p.add_argument("--sensibilidade", default="nenhuma", help="H7: nenhuma | todas | ids separados por vírgula (dobra as chamadas do integrador)")
     a = p.parse_args(argv)
     try:
         rid = criar_rodada(a.versoes.split(","), a.bateria, a.repeticoes, a.teto, a.backend,
-                           None if a.juiz == "nenhum" else a.juiz, a.pares, a.semente,
+                           ids_dos_juizes(a.juizes), interpretar_pares(a.pares), a.semente,
                            False if a.sensibilidade == "nenhuma" else True if a.sensibilidade == "todas" else a.sensibilidade.split(","))
         r = asyncio.run(rodar(rid))
     except ErroMente as e:

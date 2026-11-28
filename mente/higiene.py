@@ -6,6 +6,7 @@ vazou caracteres chineses). Letras latinas (com acentos), dígitos, pontuação,
 
 from __future__ import annotations
 
+import re
 import unicodedata
 
 
@@ -79,3 +80,32 @@ def admite_nao_saber(texto: str) -> bool:
 
 def resposta_de_especialista(texto: str) -> bool:
     return not admite_nao_saber(texto) and len(texto.split()) >= PALAVRAS_DE_ESPECIALISTA
+
+
+# --- cacoete e cópia (Etapa 1 da V2) ---
+_QUER_DIZER = re.compile(r"\bquer dizer\b", re.I)
+_MARCA = re.compile(r"\[([^\]]+)\]")
+_PALAVRA = re.compile(r"[\wÀ-ÿ]+(?:-[\wÀ-ÿ]+)*", re.UNICODE)
+
+
+def tem_quer_dizer(texto: str) -> bool:
+    return bool(_QUER_DIZER.search(texto))
+
+
+def marcas(texto: str) -> set[str]:
+    """Marcas de tom entre colchetes (ex.: ``[suspira]``), em minúsculas."""
+    return {m.strip().lower() for m in _MARCA.findall(texto)}
+
+
+def palavras_da_fala(texto: str) -> list[str]:
+    """Palavras da fala, em minúsculas, sem as marcas entre colchetes."""
+    return [p.lower() for p in _PALAVRA.findall(_MARCA.sub(" ", texto))]
+
+
+def copia_do_racional(fala: str, fonte: str) -> float | None:
+    """Fração das palavras da fala (sem marcas) que aparecem na fonte (rascunho ou pauta). None se a fala não tem palavras."""
+    pal = palavras_da_fala(fala)
+    if not pal:
+        return None
+    vocab = set(palavras_da_fala(fonte))
+    return sum(1 for p in pal if p in vocab) / len(pal)

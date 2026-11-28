@@ -59,8 +59,9 @@ def _secao(e: dict) -> list[str]:
     if sens:
         sens_txt = [f"- **sensibilidade ao instinto (H7)**: com painel neutro diria “{sens['fala_neutra']}”; distância lexical {sens['distancia_lexical']}, "
                     f"Δ palavras {sens['delta_palavras_assinado']:+d}, Δ marcas de tom {sens['delta_marcas_de_tom']}, Δ hesitação {sens['delta_hesitacao']}"]
+    voz = f"; voz interior: “{r['voz_interior']}”" if r.get("voz_interior") else ""
     return L + [
-        f"- **sentiu**: {_painel(r['painel_final'])}{humor}; memórias que acenderam: {mem}",
+        f"- **sentiu**: {_painel(r['painel_final'])}{humor}; memórias que acenderam: {mem}{voz}",
         f"- **fez**: reflexo {r['reflexo'] or 'nenhum'}; modo {r['modo']}"
         + (f"; rompante “{r['rompante']}”" if r["rompante"] else "")
         + ("; autocorreção" if AUTOCORRECAO.search(r["fala"]) else ""),
@@ -93,11 +94,11 @@ def escrever(rodada_id: str, pasta: Path | None = None) -> Path:
         L += [f"### Situação: {item}, turno {turno + 1}, repetição {rep + 1}", "", f"> {es[0]['mensagem']}", ""]
         for e in es:
             L += _secao(e)
-    L += ["## Resultado das métricas por versão", "", "| versão | turnos | erros | discordância | rompantes | palavras | voz de assistente | script estranho | sensibilidade ao instinto | onisciência | contradição com o racional | custo US$ |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    L += ["## Resultado das métricas por versão", "", "| versão | turnos | erros | discordância | rompantes | palavras | voz de assistente | script estranho | sensibilidade ao instinto | onisciência | contradição com o racional | cópia do racional | taxa de cacoete | custo US$ |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for v in r["versoes"]:
         m = metricas.metricas_da_rodada(con, rodada_id, v)
         L.append(f"| {v} | {m['n_turnos']} | {m['n_erros']} | {m.get('taxa_discordancia', '-')} | {m.get('taxa_rompante', '-')} | "
-                 f"{m['comprimento_medio_palavras']} | {m['taxa_voz_de_assistente']} | {m['taxa_scripts_estranhos']} | {m.get('sensibilidade_ao_instinto', '-')} | {m.get('onisciencia', '-')} | {m.get('taxa_contradicao_com_o_racional', '-')} | {m['custo_usd']} |")
+                 f"{m['comprimento_medio_palavras']} | {m['taxa_voz_de_assistente']} | {m['taxa_scripts_estranhos']} | {m.get('sensibilidade_ao_instinto', '-')} | {m.get('onisciencia', '-')} | {m.get('taxa_contradicao_com_o_racional', '-')} | {m.get('copia_do_racional', '-')} | {m.get('taxa_cacoete', '-')} | {m['custo_usd']} |")
     jul = con.execute("SELECT versao_a, versao_b, COUNT(*) n FROM julgamentos WHERE rodada_id=? GROUP BY versao_a, versao_b", [rodada_id]).fetchall()
     if jul:
         L += ["", "## Placar do juiz cego", "", "| par | vitórias a | vitórias b | empates | n | taxa de a | IC95 |", "|---|---|---|---|---|---|---|"]
@@ -107,6 +108,20 @@ def escrever(rodada_id: str, pasta: Path | None = None) -> Path:
                 L.append(f"| {x['versao_a']} × {x['versao_b']} | - | - | - | 0 válidos de {x['n']} | - | - |")
                 continue
             L.append(f"| {p['a']} × {p['b']} | {p['vitorias_a']} | {p['vitorias_b']} | {p['empates']} | {p['n']} | {p['taxa_a']} | {p['ic95_a']} |")
+        for x in jul:
+            res = metricas.resumo_do_juiz(con, rodada_id, x["versao_a"], x["versao_b"])
+            if not res or len(res["por_juiz"]) < 1:
+                continue
+            L += ["", f"### Juízes · {x['versao_a']} × {x['versao_b']}", "",
+                  "| juiz | vitórias a | vitórias b | empates | n | taxa de a | viés de comprimento (vencedor mais curto) |", "|---|---|---|---|---|---|---|"]
+            for j, pj in res["por_juiz"].items():
+                vi = res["vies_de_comprimento"]["por_juiz"].get(j)
+                L.append(f"| {j} | {pj['vitorias_a']} | {pj['vitorias_b']} | {pj['empates']} | {pj['n']} | {pj['taxa_a']} | {vi['taxa'] if vi else '-'} |")
+            k = res["concordancia"]
+            L.append("")
+            L.append("- concordância entre juízes: " + (f"**{k['taxa']}** ({k['concordam']} de {k['n_pares']} pares)" if k else "não medida (um juiz só)"))
+            for nome, pj in (("consenso (só pares em que os juízes concordam)", res["consenso"]), ("equilibrado por tamanho (razão de palavras de 0,67 a 1,5)", res["equilibrado"])):
+                L.append(f"- placar {nome}: " + (f"{pj['vitorias_a']} × {pj['vitorias_b']}, empates {pj['empates']}, n {pj['n']}, taxa de a {pj['taxa_a']}, IC95 {pj['ic95_a']}" if pj else "sem pares"))
     con.close()
     destino = (pasta or db.pasta_saidas()) / f"caderno-{rodada_id}.md"
     destino.write_text("\n".join(L) + "\n", encoding="utf-8")

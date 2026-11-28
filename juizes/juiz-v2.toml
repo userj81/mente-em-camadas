@@ -1,0 +1,10 @@
+id = "juiz-v2"
+descricao = "Segundo juiz cego, de outra família de modelo que o juiz-v1: qual fala soa como uma PESSOA de verdade falando, não qual está melhor escrita ou mais curta."
+modelo = "meta-llama/llama-4-maverick"
+temperatura = 0.0
+max_tokens = 250
+# Prompt do juiz (versionado). Recebe a situação e duas falas sem rótulo de origem, em ordem embaralhada.
+prompt = """PAPEL: juiz
+Você vai ler uma SITUAÇÃO (o que a outra pessoa disse) e duas respostas, FALA 1 e FALA 2, de origens que você desconhece. Pergunta única: qual das duas soa como uma PESSOA de verdade falando, no calor da conversa, e não qual está melhor escrita, mais completa, mais educada ou mais curta?
+Ser curta não é sinal de ser humana, e ser longa também não. Ser bem escrita não conta. Olhe para o jeito de falar: reação que combina com o que foi dito, vocabulário e ritmo de conversa, o que a pessoa deixa de dizer, falhas e hesitações que parecem de verdade. Desconfie de fala ensaiada, de reação encenada, de marcas de tom que parecem enfeite e do mesmo cacoete repetido. Marcas entre colchetes (suspiro, pausa etc.) são indicações de tom e valem como parte da fala.
+Responda SOMENTE com JSON: {"vencedor": 1 ou 2 ou "empate", "justificativa": "uma frase curta"}."""

@@ -240,6 +240,44 @@ Ficam fora desta bateria, por orçamento, `v2-racional-dolphin` (mesmo modelo do
 listagem do OpenRouter de 28/11/2026; **o preço do modelo do juiz (`deepseek/deepseek-v4-pro`) é suposição** (`precos.toml`) e o id
 deve ser conferido antes de rodar. O custo real que vale é o `usage.cost` de cada chamada.
 
+### V2, Etapas 0 e 1: régua confiável e fala que nasce do sentimento
+
+Código e versões prontos; **ainda sem bateria real** (só testes com mock). Plano em [`docs/plano-v2.md`](docs/plano-v2.md).
+
+- **Dois juízes:** `--juizes juiz-v1,juiz-v2` (o v2 é de outra família e pergunta "qual soa como uma PESSOA falando, não qual
+  está mais bem escrita ou mais curta"). Cada juiz tem a sua semente de ordem. O `comparar` e o caderno mostram o placar por
+  juiz, a **concordância entre juízes**, o placar de **consenso** (só pares em que os juízes concordam), o **viés de
+  comprimento** (fração de pares em que o vencedor é a fala mais curta) e o placar **equilibrado por tamanho** (razão de
+  palavras entre 0,67 e 1,5). Critérios de ficha: `juiz_taxa_consenso`, `juiz_taxa_equilibrado`, `juiz_concordancia`,
+  `juiz_vies_de_comprimento`; um critério pode declarar `contra = "base" | "controle"`.
+- **Juiz humano:** `python -m mente.exportar_pares --rodada ID --pares a,b --saida pares.json` gera os pares cegos (id opaco,
+  ordem embaralhada) e, à parte, `pares.json.gabarito.json`, que nunca vai a quem vota; `python -m mente.importar_votos --votos
+  votos.json --gabarito pares.json.gabarito.json` calcula o placar humano.
+- **Pauta:** `saida_racional = "pauta"` faz o racional devolver fatos, pontos, o que sabe e o que não sabe (sem frases prontas); o
+  integrador escreve a fala a partir do painel, do humor, das memórias e da persona, sem transcrever a pauta.
+- **Sem cacoete:** `cacoetes = "nenhum"` tira as marcas fixas e o "quer dizer" por regra; o integrador decide a forma.
+- **Voz interior (H10):** `voz_interior = "do_painel" | "da_mensagem"`: um modelo leve escreve o sentimento em palavras (do painel
+  do Jev, ou só da mensagem), em paralelo com o racional; o integrador a recebe junto com o painel; aparece no rastro e no caderno.
+- **Métricas novas:** `copia_do_racional`, `taxa_cacoete` (e `taxa_quer_dizer`).
+- **Versões:** `v5-pauta`, `v5-sem-cacoete`, `v5-pauta-sem-cacoete`, `v5-dalva-manaus`, `v5-caio-recife`, `v5-helena-porto-alegre`,
+  `v5-voz-do-painel`, `v5-voz-da-mensagem`, cada uma com a ficha de hipótese escrita antes de rodar.
+
+```bash
+# rodada A (estimativa US$ 0,213; teto US$ 0,23): persona de teste, 23 turnos, dois juízes, sensibilidade nas três versões da H10
+python -m mente.rodada --backend gateway --teto 0.23 --bateria frases,conversas --repeticoes 1 --juizes juiz-v1,juiz-v2 \
+  --versoes controle-persona,v5-pauta,v5-sem-cacoete,v5-pauta-sem-cacoete,v5-voz-do-painel,v5-voz-da-mensagem \
+  --pares v5-pauta:controle-persona,v5-sem-cacoete:controle-persona,v5-pauta-sem-cacoete:controle-persona,v5-voz-do-painel:controle-persona,v5-voz-da-mensagem:controle-persona,v5-voz-do-painel:v5-pauta-sem-cacoete,v5-voz-da-mensagem:v5-pauta-sem-cacoete \
+  --sensibilidade v5-pauta-sem-cacoete,v5-voz-do-painel,v5-voz-da-mensagem
+
+# rodada B (estimativa US$ 0,131; teto US$ 0,14): as três personas simuladas, cada uma contra o próprio controle
+python -m mente.rodada --backend gateway --teto 0.14 --bateria frases,conversas --repeticoes 1 --juizes juiz-v1,juiz-v2 --pares controle \
+  --versoes controle-dalva-manaus,v5-dalva-manaus,controle-caio-recife,v5-caio-recife,controle-helena-porto-alegre,v5-helena-porto-alegre
+```
+
+As duas rodadas somam US$ 0,344 estimados (tetos US$ 0,37). Os preços do `juiz-v2` (`meta-llama/llama-4-maverick`) e do modelo da voz
+interior (`mistralai/mistral-nemo`) vêm da listagem do OpenRouter de 28/11/2026; confira antes de rodar. O custo real que vale é o
+`usage.cost` de cada chamada.
+
 ## Como acompanhar
 
 - [`docs/design.md`](docs/design.md): o documento de design completo, com fundamentos, papéis, modos de saída e pontos

@@ -11,7 +11,7 @@ import asyncio
 import time
 from dataclasses import dataclass, field
 
-from . import conflito, controle as controle_mod, estado as estado_mod, higiene, instinto, integrador, personagem, racional, racional_informado, sensibilidade as sens_mod
+from . import conflito, controle as controle_mod, estado as estado_mod, higiene, instinto, integrador, personagem, racional, racional_informado, sensibilidade as sens_mod, voz_interior as voz_mod
 from .config import Config
 from .conflito import Nota
 from .estado import EstadoConversa
@@ -37,6 +37,7 @@ class Analise:
     painel_cru: Painel | None = None  # como o Jev leu a mensagem, antes do humor
     humor_antes: tuple | None = None
     memorias: list = field(default_factory=list)  # memórias acesas (com relevância e pontuação)
+    voz_interior: str | None = None  # H10: o sentimento em palavras (só nas versões que ligam a voz interior)
 
 
 @dataclass
@@ -99,6 +100,7 @@ class Resultado:
             "vetor_painel": [round(x, 4) for x in a.painel.vetor()],
             "origem_painel": a.origem_painel,
             "rascunho": a.rascunho.texto,
+            "pauta": a.rascunho.pauta,
             "confianca_rascunho": a.rascunho.confianca,
             "nota_conflito": a.nota.para_dict(),
             "nota_final": n.para_dict(),
@@ -111,6 +113,7 @@ class Resultado:
             "theta": self.theta,
             "humor_antes": list(self.humor_antes) if self.humor_antes else None,
             "humor_depois": list(self.humor_depois) if self.humor_depois else None,
+            "voz_interior": a.voz_interior,
             "memorias_acesas": [{"id": m["id"], "texto": m["texto"], "pontuacao": m["pontuacao"], "valencia": m["valencia"]}
                                 for m in a.memorias],
             "reavaliacao": self.reavaliacao,
@@ -151,8 +154,19 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
         return r
 
     humor_antes = estado.humor_atual(cfg) if estado else None
+
+    async def _voz(painel_voz=None):
+        if painel_voz is None:  # da_mensagem: sem o Jev
+            r = await voz_mod.da_mensagem(transporte, cfg, mensagem, acesas or None, historico)
+        else:
+            r = await voz_mod.do_painel(transporte, cfg, mensagem, painel_voz, humor_antes if cfg.humor["ativo"] else None,
+                                        acesas or None, historico)
+        tempos["voz_interior"] = time.perf_counter() - t0
+        return r
+
     t_ins = asyncio.ensure_future(_instinto())
     t_rac = None if cfg.racional_ve_painel else asyncio.ensure_future(_racional())
+    t_voz = asyncio.ensure_future(_voz()) if cfg.voz_interior == "da_mensagem" else None
     try:
         painel_cru, origem = await t_ins
         painel = estado.aplicar_humor(painel_cru, cfg) if estado else painel_cru
@@ -161,12 +175,15 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
         tempos["precoce"] = tempos["instinto"]  # o sinal precoce sai com o painel, em código
         if ao_reflexo is not None and marca:
             ao_reflexo(marca)
+        if cfg.voz_interior == "do_painel":  # em paralelo com o racional: não soma latência
+            t_voz = asyncio.ensure_future(_voz(painel))
         if cfg.racional_ve_painel:
             rascunho = await _racional(painel.para_texto())
         else:
             rascunho = await t_rac
+        voz = await t_voz if t_voz is not None else None
     except BaseException:
-        for t in (t_ins, t_rac):
+        for t in (t_ins, t_rac, t_voz):
             if t is not None:
                 t.cancel()
         raise
@@ -174,7 +191,7 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
     t1 = time.perf_counter()
     nota = await conflito.detectar(transporte, cfg, mensagem, rascunho.texto, painel)
     tempos["conflito"] = time.perf_counter() - t1
-    return Analise(mensagem, list(historico), painel, origem, rascunho, nota, marca, tempos, painel_cru, humor_antes, acesas)
+    return Analise(mensagem, list(historico), painel, origem, rascunho, nota, marca, tempos, painel_cru, humor_antes, acesas, voz)
 
 
 async def sondar(transporte: Transporte, cfg: Config, mensagem: str) -> Painel:
@@ -215,10 +232,11 @@ async def falar(transporte: Transporte, cfg: Config, analise: Analise, estado: E
             reav_info["distancia_nova"] = round(nota.distancia, 3)
         tempos["reavaliacao"] = time.perf_counter() - t
     t = time.perf_counter()
-    fala = await integrador.falar(transporte, cfg, analise.mensagem, rascunho, painel, nota, modo, analise.memorias or None)
+    fala = await integrador.falar(transporte, cfg, analise.mensagem, rascunho, painel, nota, modo, analise.memorias or None,
+                                  analise.voz_interior)
     tempos["integrador"] = time.perf_counter() - t
     suspeitos = integrador.checar_fatos(
-        " ".join(x for x in (fala.rompante, fala.fala) if x), rascunho.texto, analise.mensagem
+        " ".join(x for x in (fala.rompante, fala.fala) if x), rascunho.texto_completo(), analise.mensagem
     )
     sens = None
     if sensibilidade:  # H7: o mesmo rascunho, agora com painel neutro, sem memórias, regulado e sem conflito
