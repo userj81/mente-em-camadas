@@ -12,8 +12,9 @@ import asyncio
 
 from . import db
 from .erros import ErroMente
-from .rodada import _julgar
 from .erros import TetoExcedido
+from .rodada import _julgar, interpretar_pares, resolver_pares
+from . import versoes as vs
 from .transporte import criar_transporte
 
 
@@ -23,14 +24,19 @@ async def rejulgar(rid: str, juizes: str, pares: str, transporte) -> dict:
     if r is None:
         raise ErroMente(f"rodada inexistente: {rid}")
     r = dict(r)
-    r["juiz"], r["pares"] = juizes, pares
+    r["juiz"], r["pares"] = juizes, interpretar_pares(pares)
+    if not resolver_pares({i: vs.carregar(i) for i in r["versoes"]}, r["pares"]):
+        raise ErroMente(f"nenhum par a julgar com --pares {pares!r}")
+    antes = con.execute("SELECT COUNT(*) FROM julgamentos WHERE rodada_id=?", (rid,)).fetchone()[0]
     estado = "concluido"
     try:
         await _julgar(con, rid, r, transporte)
     except TetoExcedido as e:
         estado = f"interrompido pelo teto: {e}"
+    novos = con.execute("SELECT COUNT(*) FROM julgamentos WHERE rodada_id=?", (rid,)).fetchone()[0] - antes
     con.close()
-    return {"rodada": rid, "juizes": juizes, "estado": estado, "custo_usd": round(transporte.custo_total, 6)}
+    return {"rodada": rid, "juizes": juizes, "estado": estado, "julgamentos_novos": novos,
+            "custo_usd": round(transporte.custo_total, 6)}
 
 
 def main(argv: list[str] | None = None) -> None:
