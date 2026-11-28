@@ -1,4 +1,7 @@
 {
+ "controle-caio-recife": "bce09a0bb0d3149540e785b04fa4484f1e0d6d4e7204af453f188dd15d6b3457",
+ "controle-dalva-manaus": "aba2be568fe4558bbb407c3c0b3b964654deaa90cb11540f86bb4e870151ff43",
+ "controle-helena-porto-alegre": "02b7dc5920975e67209c77478078f805c11b31456fbb7c05ae6c69b5661a1735",
  "controle-persona": "e60cadc1fe0aa85cfde1acb203d54dfe8b8387e76aae49491107fd873af62175",
  "controle-persona-limitado": "a0e70e964837194160b207aa8617ff1a94c38d1c599b2353acd14ccc1dd70110",
  "controle-persona-sem-memorias": "fb43c0f9ef27961869cbb4ed5c12ed107cdb6c206b4467ffdbf377a8bf774358",
@@ -25,5 +28,8 @@
  "v2-racional-ve-painel": "0321a7e2b97e71072a7125bc51fe88c6f2e4d4f81aa4de5b7b4ab1cf52c10bbf",
  "v2-reavalia-instinto": "c254fca871b3da48221f43e3355513bb369582365c142d33b137cfbf92a7b0a5",
  "v2-reavalia-racional": "1032d17db70b1c9f5701fbba7c2cfc77a27c3a8ddb53eddecd93ade237b5d9ce",
- "v2-urgencia-relativa": "db9dd2a04046b2dc7765005ed38ec0931cb43b01c386f36db2b595256598cfd4"
+ "v2-urgencia-relativa": "db9dd2a04046b2dc7765005ed38ec0931cb43b01c386f36db2b595256598cfd4",
+ "v3-caio-recife": "4d3d441417d1a11a14b73a5acbf4fbcef45b5be5be1cd514483d22abc1d83c91",
+ "v3-dalva-manaus": "2dcb7f613a2dc91ee75466907d9033597c7fbb93459e34dcb3701da9419b40d6",
+ "v3-helena-porto-alegre": "70dcf78bf537177fc3c0b1d6690a7914870844e76473fa71705d5de2bf9d370f"
 }

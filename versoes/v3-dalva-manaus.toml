@@ -1,0 +1,29 @@
+id = "v3-dalva-manaus"
+descricao = "Mente em camadas com a persona simulada Dalva (52, Manaus, atendente de loja de material de construção, calorosa e esquentada), ficha completa (região, história, rotina) e banco de memórias."
+base = "v2-persona-memorias"
+muda = ["persona_id"]
+controle = "controle-dalva-manaus"
+
+[hipotese]
+hipotese = '''Com a persona Dalva, ficha completa e memórias da região e da vida dela, a mente em camadas soa mais humana que um único LLM com a mesma persona por prompt.'''
+fonte = '''docs/personas-e-memoria.md e docs/ideias-do-idealizador.md ("a personalidade nasce das memórias").'''
+metrica = '''Placar do juiz cego contra controle-dalva-manaus; taxa de turnos com memória acesa.'''
+confirma = '''O juiz prefere a mente em camadas em 60% ou mais dos pares.'''
+refuta = '''O juiz prefere a mente em camadas em 50% ou menos dos pares.'''
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa"
+op = ">="
+valor = 0.6
+
+[[hipotese.refuta_se]]
+metrica = "juiz_taxa"
+op = "<="
+valor = 0.5
+
+[persona]
+id = "dalva-manaus"
+
+[config]
+personagem_em = "ambos"
+memorias = "ligadas"

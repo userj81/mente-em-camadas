@@ -90,3 +90,18 @@ e ela trabalha com o que recebeu. Se vai ser uma IA de atendimento ao público o
 conceito para aquele trabalho. Por isso, errar ou não errar não pesa 100% aqui: o objetivo é a humanização de fato.
 
 → Virou a hipótese H8, na mesma página.
+
+### O Jev escolhe o conceito certo para a pergunta
+
+Do mesmo jeito que o banco de conceitos vai ter as indicações feitas pelo próprio Jev, dá para usar o Jev, com o
+contexto adequado, para apontar qual conceito se encaixa melhor em cada pergunta.
+
+Pense numa pessoa no atendimento: produto X, forma de atendimento Y. No banco estão todas as respostas que eu já dei
+algum dia, todos os produtos com que já trabalhei e as atualizações de preço. No meio da conversa, a mente pega todo
+esse contexto e processa uma resposta muito eficiente, porque foi enriquecida com as respostas e com os conceitos que
+aparecem na linha de raciocínio dela.
+
+Por enquanto, as personas podem ser simuladas, mas com detalhe total: histórias, memórias e a região de cada uma.
+
+→ Virou a hipótese H9 em [v2-banco-de-conceitos.md](v2-banco-de-conceitos.md) e as três personas simuladas em
+`personas/`.

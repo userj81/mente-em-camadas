@@ -52,6 +52,32 @@ associativo como lacuna). São ponto de partida, não regra.
 | Ousadia associativa | Propagação curta | Propagação longa | Desvios de assunto que se explicam por uma aba; juiz cego |
 | Limite de foco | 3 abas | 5 abas | Coerência da fala; desvios por turno |
 
+## O Jev como seletor do conceito certo (H9)
+
+O banco vetorial traz os candidatos parecidos com a pergunta, mas parecido não é o mesmo que certo. A ideia é dar ao Jev
+a pergunta, o contexto da conversa e os candidatos, e pedir que ele **escolha** qual conceito ou qual resposta anterior se
+encaixa (uma pergunta do tipo escolha, em que ele devolve a probabilidade de cada opção).
+
+No atendimento, isso vira: o cliente fala do produto X → o banco traz as respostas já dadas sobre X, a ficha do produto e
+a tabela de preços → o Jev escolhe o que serve para aquela pergunta → o integrador fala com isso em mãos.
+
+Regras do conhecimento de trabalho:
+
+- **O mais recente vence.** Se o preço mudou, a atualização substitui o que estava nas respostas antigas. Cada item do
+  banco tem data, e o preço sempre vem da tabela vigente, nunca de uma resposta antiga.
+- **Escolher não é inventar.** O Jev só escolhe entre o que está no banco; se nada serve, a mente diz que não sabe ou vai
+  verificar.
+
+**H9:** a escolha feita pelo Jev entre os candidatos acerta mais o conceito certo do que a busca vetorial sozinha.
+
+| Item | A | B |
+| --- | --- | --- |
+| Escolha do conceito | O mais parecido no banco vetorial | O banco traz os 5 a 10 mais parecidos e o Jev escolhe |
+
+**Métrica:** acerto contra um gabarito de perguntas de atendimento (qual resposta ou conceito era o certo), preço
+correto e vigente, latência e custo. Base de apoio: na avaliação independente do Jev, as perguntas de escolha foram as
+mais bem calibradas (erro de calibração de 0,028).
+
 ## Os três cuidados
 
 1. **Sentimento fixo por palavra ignora o contexto.** O banco dá o ponto de partida; a frase e a memória modulam.

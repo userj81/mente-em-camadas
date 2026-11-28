@@ -52,9 +52,15 @@ def carregar_persona(id_: str) -> dict:
 def texto_da_ficha(ficha: dict) -> str:
     if not ficha:
         return ""
+    extras = "".join(
+        f"{rotulo}: {ficha[campo]} "
+        for campo, rotulo in (("regiao", "De onde é"), ("historia", "Sua história"), ("rotina", "Rotina"))
+        if str(ficha.get(campo, "")).strip()
+    )
     return (
         f"Você é {ficha['nome']}, {ficha['idade']} anos. Jeito de falar: {ficha['jeito']} "
         f"Temperamento: {ficha['temperamento']} Valores: {ficha['valores']} "
+        f"{extras}"
         "Fale como pessoa de verdade: curto, direto, sem tom de atendimento."
     )
 

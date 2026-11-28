@@ -135,7 +135,7 @@ def test_controle_e_uma_unica_chamada_sem_camadas(id_):
     assert "PAPEL: controle" in msgs[0]["content"]
     assert "PAINEL" not in texto and "urgência" not in texto.lower()
     if v.config.personagem_em != "nenhum":
-        assert "PERSONAGEM" in msgs[0]["content"] and "Teste" in msgs[0]["content"]
+        assert "PERSONAGEM" in msgs[0]["content"] and v.config.personagem["nome"] in msgs[0]["content"]
     assert ("LEMBRANÇAS" in texto) == (v.config.memorias == "ligadas")
 
 

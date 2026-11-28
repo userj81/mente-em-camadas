@@ -1,0 +1,29 @@
+id = "v3-helena-porto-alegre"
+descricao = "Mente em camadas com a persona simulada Helena (38, Porto Alegre, supervisora de atendimento de farmácia, contida e irônica), ficha completa (região, história, rotina) e banco de memórias."
+base = "v2-persona-memorias"
+muda = ["persona_id"]
+controle = "controle-helena-porto-alegre"
+
+[hipotese]
+hipotese = '''Com a persona Helena, ficha completa e memórias da região e da vida dela, a mente em camadas soa mais humana que um único LLM com a mesma persona por prompt.'''
+fonte = '''docs/personas-e-memoria.md e docs/ideias-do-idealizador.md ("a personalidade nasce das memórias").'''
+metrica = '''Placar do juiz cego contra controle-helena-porto-alegre; taxa de turnos com memória acesa.'''
+confirma = '''O juiz prefere a mente em camadas em 60% ou mais dos pares.'''
+refuta = '''O juiz prefere a mente em camadas em 50% ou menos dos pares.'''
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa"
+op = ">="
+valor = 0.6
+
+[[hipotese.refuta_se]]
+metrica = "juiz_taxa"
+op = "<="
+valor = 0.5
+
+[persona]
+id = "helena-porto-alegre"
+
+[config]
+personagem_em = "ambos"
+memorias = "ligadas"
