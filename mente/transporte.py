@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import time
 import os
 import urllib.error
 import urllib.request
@@ -111,17 +112,40 @@ class _TransporteHttp(Transporte):
         return resp.get("data", resp)
 
 
+TENTATIVAS_REDE = int(os.environ.get("MENTE_TENTATIVAS_REDE", "6"))
+ESPERA_BASE_S = float(os.environ.get("MENTE_ESPERA_BASE_S", "2"))
+
+
+def _transitorio(codigo: int | None) -> bool:
+    """Erros que passam sozinhos: limite de taxa, falha do servidor ou do gateway, queda de rede (codigo None)."""
+    return codigo is None or codigo == 429 or codigo >= 500
+
+
 def _http(url: str, metodo: str, corpo: dict | None, cabecalhos: dict) -> dict:
+    """Uma chamada HTTP com novas tentativas em erro transitório (espera 2, 4, 8, 16, 32 s por padrão).
+
+    Uma queda de rede de poucos segundos não pode derrubar uma rodada inteira: na primeira bateria real, 2 s sem rede
+    fizeram 14 versões serem puladas. Erro definitivo (400, 401, 403, 404) sai na hora.
+    """
     dados = json.dumps(corpo).encode() if corpo is not None else None
-    req = urllib.request.Request(url, data=dados, headers=cabecalhos, method=metodo)
-    try:
-        with urllib.request.urlopen(req, timeout=120) as r:
-            return json.loads(r.read())
-    except urllib.error.HTTPError as e:
-        detalhe = e.read()[:300].decode("utf-8", "replace")
-        raise ErroTransporte(f"HTTP {e.code}: {detalhe}") from e
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
-        raise ErroTransporte(f"falha de rede/JSON: {e}") from e
+    ultimo: ErroTransporte | None = None
+    for tentativa in range(TENTATIVAS_REDE):
+        if tentativa:
+            time.sleep(ESPERA_BASE_S * 2 ** (tentativa - 1))
+        req = urllib.request.Request(url, data=dados, headers=cabecalhos, method=metodo)
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            detalhe = e.read()[:300].decode("utf-8", "replace")
+            ultimo = ErroTransporte(f"HTTP {e.code}: {detalhe}")
+            if not _transitorio(e.code):
+                raise ultimo from e
+        except (urllib.error.URLError, TimeoutError) as e:
+            ultimo = ErroTransporte(f"falha de rede: {e}")
+        except json.JSONDecodeError as e:
+            raise ErroTransporte(f"resposta não é JSON: {e}") from e
+    raise ultimo or ErroTransporte("falha de rede sem detalhe")
 
 
 class TransporteOpenRouter(_TransporteHttp):

@@ -103,6 +103,9 @@ def escrever(rodada_id: str, pasta: Path | None = None) -> Path:
         L += ["", "## Placar do juiz cego", "", "| par | vitórias a | vitórias b | empates | n | taxa de a | IC95 |", "|---|---|---|---|---|---|---|"]
         for x in jul:
             p = metricas.placar(con, rodada_id, x["versao_a"], x["versao_b"])
+            if p is None:
+                L.append(f"| {x['versao_a']} × {x['versao_b']} | - | - | - | 0 válidos de {x['n']} | - | - |")
+                continue
             L.append(f"| {p['a']} × {p['b']} | {p['vitorias_a']} | {p['vitorias_b']} | {p['empates']} | {p['n']} | {p['taxa_a']} | {p['ic95_a']} |")
     con.close()
     destino = (pasta or db.pasta_saidas()) / f"caderno-{rodada_id}.md"
