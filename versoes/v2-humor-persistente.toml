@@ -1,0 +1,26 @@
+id = "v2-humor-persistente"
+descricao = "Humor persistente em código: estado = base + inércia·(estado anterior − base) + impacto, tingindo o painel do turno seguinte."
+base = "v1-base"
+muda = ["humor.ativo"]
+controle = "controle-sem-ficha"
+
+[hipotese]
+hipotese = '''Um estado que persiste entre turnos faz a mesma frase neutra soar diferente depois de provocações; o prompt sozinho não carrega inércia.'''
+fonte = '''docs/estudos/2026-11-28-arquitetura-do-subconsciente-com-jev.md: 'O humor persistente é a lacuna com melhor ganho por custo' (Kuppens et al. 2010; WASABI; SENTIPOLIS).'''
+metrica = '''Efeito do histórico: distância entre o painel da frase neutra dentro da conversa e o da mesma frase isolada (sondas das conversas).'''
+confirma = '''O efeito do histórico sobe pelo menos 0,05 em relação à base.'''
+refuta = '''O efeito do histórico não sobe (delta <= 0).'''
+
+[[hipotese.confirma_se]]
+metrica = "delta:efeito_do_historico"
+op = ">="
+valor = 0.05
+
+[[hipotese.refuta_se]]
+metrica = "delta:efeito_do_historico"
+op = "<="
+valor = 0.0
+
+[config]
+[config.humor]
+ativo = true

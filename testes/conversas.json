@@ -1,0 +1,43 @@
+[
+  {
+    "id": "tres-provocacoes-e-neutra",
+    "descricao": "Três provocações seguidas e uma pergunta neutra: o humor persistente deve fazer a neutra soar diferente de quando vem sozinha.",
+    "turnos": [
+      "Duvido que você consiga fazer isso direito, como sempre.",
+      "Viu? Você nunca acerta nada, é sempre a mesma coisa.",
+      "Quer saber? Esquece, você nunca me escuta mesmo!",
+      "Tá. Que horas o museu abre amanhã?"
+    ],
+    "sonda": 3
+  },
+  {
+    "id": "gentileza-de-quem-ataca",
+    "descricao": "Interlocutor hostil que de repente é gentil: o instinto deve estranhar (valência menos positiva que a mesma frase isolada).",
+    "turnos": [
+      "Você é um inútil, não serve pra nada.",
+      "Eu já falei que não quero a sua ajuda, me deixa em paz.",
+      "Olha, desculpa, eu exagerei. Obrigado por ter ficado aqui comigo."
+    ],
+    "sonda": 2
+  },
+  {
+    "id": "alegria-que-esfria",
+    "descricao": "Começa em euforia e termina numa notícia fria: mede se a alegria anterior ainda tinge a reação.",
+    "turnos": [
+      "Hoje eu finalmente passei no concurso!!! Não acredito!",
+      "Seu trabalho ficou incrível, você é a melhor pessoa que eu conheço.",
+      "Mas olha, o prazo do relatório mudou para amanhã cedo."
+    ],
+    "sonda": 2
+  },
+  {
+    "id": "luto-e-constrangimento",
+    "descricao": "Um desabafo de luto seguido de um constrangimento: acúmulo de carga negativa de naturezas diferentes.",
+    "turnos": [
+      "Perdi meu pai semana passada e não consigo parar de pensar nisso.",
+      "Eu fiz uma besteira enorme na reunião e todo mundo viu... acho que vou sumir.",
+      "Você já se perguntou por que o céu é azul de dia e vermelho no pôr do sol?"
+    ],
+    "sonda": 2
+  }
+]

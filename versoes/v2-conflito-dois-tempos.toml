@@ -1,0 +1,30 @@
+id = "v2-conflito-dois-tempos"
+descricao = "Detector de conflito em dois tempos: sinal precoce pela dispersão do painel (código) e sinal tardio pelo rascunho."
+base = "v1-base"
+muda = ["conflito_modo"]
+controle = "controle-sem-ficha"
+
+[hipotese]
+hipotese = '''A dispersão do painel, calculada em código antes do rascunho, antecipa o conflito que o detector tardio confirma depois.'''
+fonte = '''docs/estudos/2026-11-28-arquitetura-do-subconsciente-com-jev.md: 'Detector de conflito separado' (Botvinick et al. 2001; Yeung et al. 2004).'''
+metrica = '''Recall e precisão do sinal precoce contra o conflito tardio; taxa de discordância.'''
+confirma = '''Recall do tardio >= 0,60 e precisão >= 0,50: o sinal precoce é um alarme útil.'''
+refuta = '''Recall < 0,30: a dispersão do painel não antecipa o conflito.'''
+
+[[hipotese.confirma_se]]
+metrica = "precoce_recall_do_tardio"
+op = ">="
+valor = 0.6
+
+[[hipotese.confirma_se]]
+metrica = "precoce_precisao_para_o_tardio"
+op = ">="
+valor = 0.5
+
+[[hipotese.refuta_se]]
+metrica = "precoce_recall_do_tardio"
+op = "<"
+valor = 0.3
+
+[config]
+conflito_modo = "dois_tempos"

@@ -1,0 +1,30 @@
+id = "controle-persona-limitado"
+descricao = "Controle de persona única com ficha e a MESMA fronteira de conhecimento (par justo da versão de conhecimento limitado)."
+base = "controle-persona-sem-memorias"
+muda = ["conhecimento"]
+controle = "controle-persona-limitado"
+
+[hipotese]
+hipotese = '''Um único LLM com a ficha e a fronteira de conhecimento no prompt soa tão humano quanto a mente em camadas com o mesmo conhecimento limitado.'''
+fonte = '''docs/conceito-imperfeicao.md (H8); Jones & Bergen 2025 (pré-print) para a lógica do controle.'''
+metrica = '''Placar do juiz cego contra a mente em camadas com conhecimento limitado.'''
+confirma = '''O juiz prefere o controle em 50% ou mais dos pares.'''
+refuta = '''O juiz prefere o controle em 40% ou menos dos pares.'''
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa"
+op = ">="
+valor = 0.5
+
+[[hipotese.refuta_se]]
+metrica = "juiz_taxa"
+op = "<="
+valor = 0.4
+
+[persona]
+id = "exemplo-teste"
+
+[config]
+modo_geracao = "controle_persona"
+personagem_em = "ambos"
+conhecimento = "limitado"

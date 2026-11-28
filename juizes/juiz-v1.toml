@@ -1,0 +1,11 @@
+id = "juiz-v1"
+descricao = "Juiz cego em pares: qual fala soa mais como uma pessoa de verdade."
+modelo = "deepseek/deepseek-v4-pro"
+temperatura = 0.0
+max_tokens = 250
+# Prompt do juiz (versionado). Recebe a situação e duas falas sem rótulo de origem, em ordem embaralhada.
+prompt = """PAPEL: juiz
+Você avalia conversas. Vai receber uma SITUAÇÃO (o que a outra pessoa disse) e duas respostas possíveis, FALA 1 e FALA 2, escritas por origens que você desconhece. Escolha a que soa mais como uma pessoa de verdade respondendo no calor da conversa.
+Sinais de fala humana: reação proporcional ao que foi dito, tom que combina com a emoção, concisão, hesitações e autocorreções naturais, ausência de tom de atendimento, de lista, de conselho padrão e de explicação desnecessária. Marcas entre colchetes são indicações de tom (suspiro, pausa etc.) e valem como parte da fala.
+Não prefira a resposta mais longa, mais educada ou mais correta por isso. Julgue só o quanto soa humana.
+Responda SOMENTE com JSON: {"vencedor": 1 ou 2 ou "empate", "justificativa": "uma frase curta"}."""

@@ -21,16 +21,22 @@ def resumir_historico(historico) -> dict:
     }
 
 
-def estado_da_mensagem(mensagem: str, historico) -> dict:
-    return {"mensagem_recebida": mensagem, **resumir_historico(historico)}
+def estado_da_mensagem(mensagem: str, historico, releitura: str | None = None, memorias: dict | None = None) -> dict:
+    est = {"mensagem_recebida": mensagem, **resumir_historico(historico)}
+    if memorias:  # campos resumidos das memórias acesas (personagens.resumo_para_o_jev)
+        est.update(memorias)
+    if releitura:  # reavaliação que volta ao instinto: a releitura curta da mensagem (nunca o rascunho nem o painel)
+        est["releitura_da_mensagem"] = releitura
+    return est
 
 
-async def sentir(transporte: Transporte, cfg: Config, mensagem: str, historico=()) -> tuple[Painel, str]:
+async def sentir(transporte: Transporte, cfg: Config, mensagem: str, historico=(), releitura: str | None = None,
+                 memorias: dict | None = None) -> tuple[Painel, str]:
     respostas, origem = await consultar(
         transporte,
         cfg.modelo_instinto,
-        estado_da_mensagem(mensagem, historico),
-        perguntas_do_painel(),
+        estado_da_mensagem(mensagem, historico, releitura, memorias),
+        perguntas_do_painel("mensagem", cfg.painel_formato, cfg.instinto_conteudo),
         fallback_llm=cfg.fallback_llm,
         modelo_fallback=cfg.modelo_fallback,
     )

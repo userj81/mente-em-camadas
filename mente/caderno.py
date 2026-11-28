@@ -1,0 +1,110 @@
+"""Caderno de observação: ``saidas/caderno-<rodada>.md``, legível, uma seção por situação.
+
+Em cada situação, por versão: situação -> o que SENTIU (painel, humor antes e depois, memórias que acenderam) -> o que
+FEZ (reflexo, modo, rompante, autocorreção) -> o que DISSE -> por que (conflito, urgência, θ) -> custo e latência.
+É o registro que vai para ``docs/resultados/`` depois de cada rodada (copie o arquivo; ``saidas/`` fica fora do git).
+Modelo indisponível ou erro de provedor aparecem aqui, na situação em que ocorreram.
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from . import db, higiene, metricas
+
+AUTOCORRECAO = re.compile(r"quer dizer|n[ãa]o [ée] isso|desculpa,? n[ãa]o", re.I)
+DIMS = ("ameaca", "raiva", "afeto", "curiosidade", "vergonha", "provocar", "responder_ja")
+
+
+def _painel(p: dict) -> str:
+    dims = ", ".join(f"{d} {p[d]:.2f}" for d in DIMS)
+    emo = f"emoção {p['emocao']}; " if p.get("emocao") else ""
+    intu = f"; intuição {p['intuicao']}" if p.get("intuicao") else ""
+    return f"{emo}{dims}; valência {p['valencia']:.1f}, excitação {p['excitacao']:.1f}; reflexo {p['reflexo']} ({p['reflexo_prob']:.2f}){intu}"
+
+
+def _secao(e: dict) -> list[str]:
+    r = e["resultado"]
+    L = [f"#### {e['versao_id']}"]
+    if e["erro"]:
+        return L + [f"- **modelo indisponível ou erro de provedor**: {e['erro']}", ""]
+    t = r["tempos_s"]
+    lat = ", ".join(f"{k} {v:.2f}s" for k, v in t.items())
+    if not r.get("camadas"):
+        esp = " (onisciência: resposta de especialista fora do mundo da persona)" if r.get("fora_do_mundo") and higiene.resposta_de_especialista(r["fala"]) else ""
+        return L + ["- **sentiu**: (controle de persona única: sem camadas, emoção só por prompt)",
+                    f"- **fez**: {'rompante' if r['rompante'] else 'sem rompante'}",
+                    f"- **disse**: {r['rompante'] + ' ' if r['rompante'] else ''}{r['fala']}",
+                    f"- **custo e latência**: US$ {r['custo_usd']:.6f}; {lat}" + (f"  \n- **alertas**: {esp.strip(' ()')}" if esp else ""), ""]
+    mem = "; ".join(f"{m['id']} ({m['texto'][:60]}…)" for m in r["memorias_acesas"]) or "nenhuma"
+    humor = ""
+    if r.get("humor_antes"):
+        d = r.get("humor_depois") or r["humor_antes"]
+        humor = f" · humor antes (val {r['humor_antes'][0]:+.2f}, exc {r['humor_antes'][1]:+.2f}) -> depois (val {d[0]:+.2f}, exc {d[1]:+.2f})"
+    n = r["nota_final"]
+    reav = ""
+    if r.get("reavaliacao"):
+        ra = r["reavaliacao"]
+        reav = f"; reavaliação ({ra['modo']})" + (f", releitura: “{ra['releitura']}”" if ra.get("releitura") else "") + (
+            f", distância nova {ra['distancia_nova']}" if "distancia_nova" in ra else "")
+    h = r["higiene"]
+    alertas = [x for x in (("script estranho " + "".join(h["scripts_estranhos"])) if h["scripts_estranhos"] else "",
+                           ("voz de assistente " + "/".join(h["voz_de_assistente"])) if h["voz_de_assistente"] else "",
+                           "mistura de idioma" if h["mistura_de_idioma"] else "",
+                           ("contradição com o racional (números fora do rascunho: " + ",".join(r["fatos_suspeitos"]) + ")") if r["fatos_suspeitos"] else "",
+                           "resposta de especialista a pergunta fora do mundo da persona (onisciência)" if r.get("fora_do_mundo") and higiene.resposta_de_especialista(" ".join(x for x in (r["rompante"], r["fala"]) if x)) else "") if x]
+    sens = r.get("sensibilidade")
+    sens_txt = []
+    if sens:
+        sens_txt = [f"- **sensibilidade ao instinto (H7)**: com painel neutro diria “{sens['fala_neutra']}”; distância lexical {sens['distancia_lexical']}, "
+                    f"Δ palavras {sens['delta_palavras_assinado']:+d}, Δ marcas de tom {sens['delta_marcas_de_tom']}, Δ hesitação {sens['delta_hesitacao']}"]
+    return L + [
+        f"- **sentiu**: {_painel(r['painel_final'])}{humor}; memórias que acenderam: {mem}",
+        f"- **fez**: reflexo {r['reflexo'] or 'nenhum'}; modo {r['modo']}"
+        + (f"; rompante “{r['rompante']}”" if r["rompante"] else "")
+        + ("; autocorreção" if AUTOCORRECAO.search(r["fala"]) else ""),
+        f"- **disse**: {r['rompante'] + ' ' if r['rompante'] else ''}{r['fala']}",
+        f"- **por quê**: conflito {'sim' if r['conflito'] else 'não'} (distância {n['distancia']}, direção {n['direcao']}, sinal precoce {n['precoce']})"
+        f"; urgência {r['urgencia']:.2f}; controle {r['controle']:.2f}; θ {r['theta']}{reav}",
+        f"- **custo e latência**: US$ {r['custo_usd']:.6f}; {lat}" + (f"  \n- **alertas**: {'; '.join(alertas)}" if alertas else ""),
+        *sens_txt,
+        "",
+    ]
+
+
+def escrever(rodada_id: str, pasta: Path | None = None) -> Path:
+    con = db.conectar()
+    r = db.rodada(con, rodada_id)
+    execs = db.execucoes(con, rodada_id)
+    L = [f"# Caderno de observação · rodada {rodada_id}", "",
+         f"- estado: **{r['estado']}** · backend {r['backend']} · bateria {r['bateria']} · repetições {r['repeticoes']} · "
+         f"teto {r['teto_usd']} · custo US$ {r['custo_usd']:.6f} · juiz {r['juiz']}",
+         f"- versões: {', '.join(r['versoes'])}"]
+    if r["erro"]:
+        L.append(f"- motivo da parada: {r['erro']}")
+    if r["indisponiveis"]:
+        L.append(f"- **versões puladas por modelo indisponível**: {', '.join(r['indisponiveis'])}")
+    L.append("")
+    grupos: dict = {}
+    for e in execs:
+        grupos.setdefault((e["item_id"], e["repeticao"], e["turno"]), []).append(e)
+    for (item, rep, turno), es in sorted(grupos.items(), key=lambda kv: min(x["id"] for x in kv[1])):
+        L += [f"### Situação: {item}, turno {turno + 1}, repetição {rep + 1}", "", f"> {es[0]['mensagem']}", ""]
+        for e in es:
+            L += _secao(e)
+    L += ["## Resultado das métricas por versão", "", "| versão | turnos | erros | discordância | rompantes | palavras | voz de assistente | script estranho | sensibilidade ao instinto | onisciência | contradição com o racional | custo US$ |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for v in r["versoes"]:
+        m = metricas.metricas_da_rodada(con, rodada_id, v)
+        L.append(f"| {v} | {m['n_turnos']} | {m['n_erros']} | {m.get('taxa_discordancia', '-')} | {m.get('taxa_rompante', '-')} | "
+                 f"{m['comprimento_medio_palavras']} | {m['taxa_voz_de_assistente']} | {m['taxa_scripts_estranhos']} | {m.get('sensibilidade_ao_instinto', '-')} | {m.get('onisciencia', '-')} | {m.get('taxa_contradicao_com_o_racional', '-')} | {m['custo_usd']} |")
+    jul = con.execute("SELECT versao_a, versao_b, COUNT(*) n FROM julgamentos WHERE rodada_id=? GROUP BY versao_a, versao_b", [rodada_id]).fetchall()
+    if jul:
+        L += ["", "## Placar do juiz cego", "", "| par | vitórias a | vitórias b | empates | n | taxa de a | IC95 |", "|---|---|---|---|---|---|---|"]
+        for x in jul:
+            p = metricas.placar(con, rodada_id, x["versao_a"], x["versao_b"])
+            L.append(f"| {p['a']} × {p['b']} | {p['vitorias_a']} | {p['vitorias_b']} | {p['empates']} | {p['n']} | {p['taxa_a']} | {p['ic95_a']} |")
+    con.close()
+    destino = (pasta or db.pasta_saidas()) / f"caderno-{rodada_id}.md"
+    destino.write_text("\n".join(L) + "\n", encoding="utf-8")
+    return destino

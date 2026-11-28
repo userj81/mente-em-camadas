@@ -1,0 +1,30 @@
+id = "v2-comprimento-proporcional"
+descricao = "Limite de palavras no integrador, menor quanto maior a excitação ou a urgência (de 60 a 12 palavras)."
+base = "v1-base"
+muda = ["limite_comprimento"]
+controle = "controle-sem-ficha"
+
+[hipotese]
+hipotese = '''Falas curtas quando a reação é forte soam mais humanas e não perdem o conteúdo.'''
+fonte = '''Primeira rodada real da V1: falas longas demais para conversa. Proposta do projeto (sem base na literatura).'''
+metrica = '''Comprimento médio em palavras; placar do juiz contra a base.'''
+confirma = '''O comprimento médio cai pelo menos 10 palavras e o juiz prefere a versão em 50% ou mais dos pares.'''
+refuta = '''O juiz prefere a versão em 40% ou menos dos pares.'''
+
+[[hipotese.confirma_se]]
+metrica = "delta:comprimento_medio_palavras"
+op = "<="
+valor = -10
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa"
+op = ">="
+valor = 0.5
+
+[[hipotese.refuta_se]]
+metrica = "juiz_taxa"
+op = "<="
+valor = 0.4
+
+[config]
+limite_comprimento = "proporcional"

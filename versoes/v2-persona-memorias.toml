@@ -1,0 +1,29 @@
+id = "v2-persona-memorias"
+descricao = "Persona com banco de memórias: as acesas por gatilho entram no instinto (campos resumidos) e no integrador."
+base = "v2-persona-ambos"
+muda = ["memorias"]
+controle = "controle-persona"
+
+[hipotese]
+hipotese = '''Memórias acesas por gatilho dão causa às reações (uma fala que lembra algo vivido), o que a ficha sozinha não dá.'''
+fonte = '''docs/estudos/2026-11-28-arquitetura-do-subconsciente-com-jev.md: marcador somático aprendido por desfecho (leitura fiel de Damasio; Bechara et al. 2005); memória com carga é V2, aqui só recuperação simples por gatilhos.'''
+metrica = '''Taxa de turnos com memória acesa; placar do juiz contra a persona sem memórias.'''
+confirma = '''O juiz prefere a versão com memórias em 60% ou mais dos pares.'''
+refuta = '''O juiz prefere a versão com memórias em 50% ou menos dos pares.'''
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa"
+op = ">="
+valor = 0.6
+
+[[hipotese.refuta_se]]
+metrica = "juiz_taxa"
+op = "<="
+valor = 0.5
+
+[persona]
+id = "exemplo-teste"
+
+[config]
+personagem_em = "ambos"
+memorias = "ligadas"

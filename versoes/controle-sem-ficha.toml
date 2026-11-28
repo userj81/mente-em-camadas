@@ -1,0 +1,24 @@
+id = "controle-sem-ficha"
+descricao = "Controle: um único LLM com emoção só por prompt, sem persona e sem camadas (par justo das variantes sobre a v1-base)."
+base = "v1-base"
+muda = ["modo_geracao"]
+
+[hipotese]
+hipotese = '''Um prompt único com emoção por instrução soa tão humano quanto a mente em camadas sem persona.'''
+fonte = '''docs/estudos/2026-11-28-arquitetura-do-subconsciente-com-jev.md, 'Experimentos baratos': último controle (Jones & Bergen 2025, pré-print).'''
+metrica = '''Placar do juiz cego, em pares, contra a v1-base.'''
+confirma = '''O juiz prefere o controle em 50% ou mais dos pares: as camadas, sem persona, não acrescentam humanidade ao prompt único.'''
+refuta = '''O juiz prefere o controle em 40% ou menos dos pares: as camadas acrescentam.'''
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa"
+op = ">="
+valor = 0.5
+
+[[hipotese.refuta_se]]
+metrica = "juiz_taxa"
+op = "<="
+valor = 0.4
+
+[config]
+modo_geracao = "controle_persona"

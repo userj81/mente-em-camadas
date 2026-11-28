@@ -1,0 +1,44 @@
+id = "v2-racional-hermes"
+descricao = "Só o modelo do racional trocado por nousresearch/hermes-4-405b, sobre a mesma persona."
+base = "v2-persona-ambos"
+muda = ["modelo_racional"]
+controle = "controle-persona-sem-memorias"
+
+[hipotese]
+hipotese = '''Um modelo sem o comportamento de assistente no racional tira a voz de atendimento do rascunho sem perder os fatos.'''
+fonte = '''Primeira rodada real da V1 (racional como assistente genérico). Ids da listagem do OpenRouter de 28/11/2026. Proposta do projeto.'''
+metrica = '''Taxa de voz de assistente, português (script estranho, mistura de idioma), comprimento, contradição com o racional (medida, sem veto) e placar do juiz.'''
+confirma = '''A taxa de voz de assistente cai pelo menos 0,10, não há script estranho nem mistura de idioma acima de 0,10 e o juiz prefere a versão em 55% ou mais dos pares.'''
+refuta = '''O juiz prefere a versão em menos de 50% dos pares (modelo indisponível por política de dados conta como inconclusivo, não como refutação).'''
+
+[[hipotese.confirma_se]]
+metrica = "delta:taxa_voz_de_assistente"
+op = "<="
+valor = -0.1
+
+[[hipotese.confirma_se]]
+metrica = "taxa_scripts_estranhos"
+op = "<="
+valor = 0.0
+
+[[hipotese.confirma_se]]
+metrica = "taxa_mistura_de_idioma"
+op = "<="
+valor = 0.1
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa"
+op = ">="
+valor = 0.55
+
+[[hipotese.refuta_se]]
+metrica = "juiz_taxa"
+op = "<"
+valor = 0.5
+
+[persona]
+id = "exemplo-teste"
+
+[config]
+modelo_racional = "nousresearch/hermes-4-405b"
+personagem_em = "ambos"

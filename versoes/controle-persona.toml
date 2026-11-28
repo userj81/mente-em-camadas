@@ -1,0 +1,30 @@
+id = "controle-persona"
+descricao = "Controle obrigatório: um único LLM com a MESMA ficha e as MESMAS memórias acesas em texto, emoção só por prompt, sem camadas."
+base = "v2-persona-memorias"
+muda = ["modo_geracao"]
+controle = "controle-persona"
+
+[hipotese]
+hipotese = '''Um único LLM com persona e emoção só por prompt soa tão humano quanto a mente em camadas com a mesma persona e memórias (hipótese nula da tese).'''
+fonte = '''docs/estudos/2026-11-28-arquitetura-do-subconsciente-com-jev.md: 'Teste cego de humanidade' (Jones & Bergen 2025, pré-print): sem essa linha de base, qualquer ganho pode ser efeito de persona.'''
+metrica = '''Placar do juiz cego, em pares, contra a mente em camadas com persona e memórias.'''
+confirma = '''O juiz prefere o controle em 50% ou mais dos pares: as camadas não acrescentam humanidade; a tese cai.'''
+refuta = '''O juiz prefere o controle em 40% ou menos dos pares: as camadas acrescentam humanidade além do prompt de persona.'''
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa"
+op = ">="
+valor = 0.5
+
+[[hipotese.refuta_se]]
+metrica = "juiz_taxa"
+op = "<="
+valor = 0.4
+
+[persona]
+id = "exemplo-teste"
+
+[config]
+modo_geracao = "controle_persona"
+personagem_em = "ambos"
+memorias = "ligadas"

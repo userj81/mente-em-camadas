@@ -16,6 +16,7 @@ from .jev import extrair_json
 from .painel import Painel
 from .portao import ROMPANTE
 from .racional import Rascunho
+from .personagem import prompt_da_persona, texto_das_memorias
 from .transporte import Transporte
 from .verbalizacao import regras_em_texto
 
@@ -44,8 +45,18 @@ class Fala:
     prompt: list[dict]
 
 
-def montar_mensagens(mensagem: str, rascunho: Rascunho, painel: Painel, nota: Nota, modo: str, cortes: dict | None = None) -> list[dict]:
-    """Só entra aqui o que o princípio 4 permite: texto do rascunho (sem raciocínio), painel, nota e modo."""
+def limite_de_palavras(painel: Painel, comprimento: dict) -> int:
+    """Quanto mais excitada ou urgente a reação, mais curta a fala (de ``palavras_max`` a ``palavras_min``)."""
+    intensidade = max(painel.urgencia(), (painel.excitacao - 1) / 4)
+    lo, hi = comprimento["palavras_min"], comprimento["palavras_max"]
+    return round(hi - (hi - lo) * min(1.0, max(0.0, intensidade)))
+
+
+def montar_mensagens(mensagem: str, rascunho: Rascunho, painel: Painel, nota: Nota, modo: str, cortes: dict | None = None,
+                     personagem: str | None = None, memorias: list[dict] | None = None, limite_palavras: int | None = None) -> list[dict]:
+    """Só entra aqui o que o princípio 4 permite: texto do rascunho (sem raciocínio), painel, nota e modo.
+
+    Opcionais (por versão): ficha da persona, memórias acesas e limite de comprimento."""
     if modo == ROMPANTE:
         instrucao_modo = (
             "MODO: rompante. O instinto passou do limite. Escreva em 'rompante' uma frase curta que nasce do instinto "
@@ -65,7 +76,12 @@ def montar_mensagens(mensagem: str, rascunho: Rascunho, painel: Painel, nota: No
         f"REGRAS DE FORMA ATIVAS:\n{regras_em_texto(painel, cortes)}\n\n"
         f"{instrucao_modo}"
     )
-    return [{"role": "system", "content": SISTEMA}, {"role": "user", "content": usuario}]
+    if memorias:
+        usuario += "\n\nMEMÓRIAS QUE ACENDERAM (lembranças da pessoa que esta mensagem despertou; podem tingir o tom, nunca os fatos):\n" + texto_das_memorias(memorias)
+    if limite_palavras:
+        usuario += f"\n\nLIMITE DE COMPRIMENTO: no máximo {limite_palavras} palavras no total (rompante e fala somados). Conversa é curta."
+    sistema = SISTEMA + ("\nPERSONAGEM: " + personagem if personagem else "")
+    return [{"role": "system", "content": sistema}, {"role": "user", "content": usuario}]
 
 
 def _interpretar(texto: str, modo: str) -> tuple[str | None, str]:
@@ -79,9 +95,13 @@ def _interpretar(texto: str, modo: str) -> tuple[str | None, str]:
         return None, texto.strip()
 
 
-async def falar(transporte: Transporte, cfg: Config, mensagem: str, rascunho: Rascunho, painel: Painel, nota: Nota, modo: str) -> Fala:
-    msgs = montar_mensagens(mensagem, rascunho, painel, nota, modo, cfg.cortes)
-    texto = await transporte.chat(cfg.modelo_integrador, msgs, max_tokens=cfg.max_tokens_integrador, temperatura=0.8)
+async def falar(transporte: Transporte, cfg: Config, mensagem: str, rascunho: Rascunho, painel: Painel, nota: Nota, modo: str,
+                memorias: list[dict] | None = None) -> Fala:
+    pers = prompt_da_persona(cfg, "integrador")
+    lim = limite_de_palavras(painel, cfg.comprimento) if cfg.limite_comprimento == "proporcional" else None
+    msgs = montar_mensagens(mensagem, rascunho, painel, nota, modo, cfg.cortes, pers, memorias, lim)
+    maxtok = cfg.max_tokens_integrador if lim is None else min(cfg.max_tokens_integrador, max(80, int(lim * 3.5)))
+    texto = await transporte.chat(cfg.modelo_integrador, msgs, max_tokens=maxtok, temperatura=0.8)
     romp, fala = _interpretar(texto, modo)
     return Fala(romp, fala, msgs)
 

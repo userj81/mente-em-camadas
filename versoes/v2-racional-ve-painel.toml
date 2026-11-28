@@ -1,0 +1,35 @@
+id = "v2-racional-ve-painel"
+descricao = "H1/H2: o racional recebe o painel no prompt (o instinto precisa terminar antes)."
+base = "v1-base"
+muda = ["racional_ve_painel"]
+controle = "controle-sem-ficha"
+
+[hipotese]
+hipotese = '''H1: o racional cego gera discordância que soa mais humana. H2: com o painel à vista o racional se alinha ao instinto (contágio).'''
+fonte = '''docs/estudos/2026-11-28-arquitetura-do-subconsciente-com-jev.md: H1 e H2 (hipóteses próprias; Pennycook et al. 2015).'''
+metrica = '''Taxa de discordância, distância painel-rascunho e placar do juiz desta versão (que vê o painel) contra a base cega.'''
+confirma = '''Cego preferido: o juiz prefere a versão que vê o painel em 40% ou menos dos pares e a discordância cai pelo menos 0,05 (H1); distância painel-rascunho cai pelo menos 0,05 (H2).'''
+refuta = '''Vendo o painel é preferida ou empata (juiz >= 50%): a discordância fabricada não paga o custo.'''
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa"
+op = "<="
+valor = 0.4
+
+[[hipotese.confirma_se]]
+metrica = "delta:taxa_discordancia"
+op = "<="
+valor = -0.05
+
+[[hipotese.confirma_se]]
+metrica = "delta:distancia_painel_rascunho_media"
+op = "<="
+valor = -0.05
+
+[[hipotese.refuta_se]]
+metrica = "juiz_taxa"
+op = ">="
+valor = 0.5
+
+[config]
+racional_ve_painel = true

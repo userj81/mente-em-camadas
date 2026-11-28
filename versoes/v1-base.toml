@@ -1,0 +1,12 @@
+id = "v1-base"
+descricao = "A V1 como implementada: 7 sim/não, urgência fixa, conflito tardio, racional cego, sem reavaliação, sem humor, sem persona."
+base = ""
+muda = []
+controle = "controle-sem-ficha"
+
+[hipotese]
+hipotese = '''A V1 cumpre os três critérios de 'pronto quando' com modelos reais.'''
+fonte = '''docs/design.md (Pronto quando). A primeira rodada real mostrou painéis colapsados (distância mínima 0,038).'''
+metrica = '''Os 3 critérios: distância mínima entre painéis de 10 frases >= 0,10; ao menos uma discordância resolvida; θ muda a contagem de rompantes de forma monotônica.'''
+confirma = '''Os três critérios passam.'''
+refuta = '''Algum critério falha; o que falhar vira a variante prioritária.'''

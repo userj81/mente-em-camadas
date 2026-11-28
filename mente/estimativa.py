@@ -1,0 +1,129 @@
+"""Estimativa de custo de uma rodada ANTES de gastar: tokens × preço.
+
+Os tokens de entrada saem dos prompts reais montados pelo pipeline com o backend mock (caracteres ÷ 3,5, heurística para
+português); os de saída são suposições por papel (``SAIDA``). Os preços vêm de ``precos.toml`` (com a fonte de cada um).
+Modelo sem preço na tabela custa o maior preço conhecido (conservador). Nada aqui chama a rede.
+
+Uso: ``python -m mente.estimativa --versoes a,b --bateria todas --repeticoes 1 --teto 0.50``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import copy
+import json
+import tomllib
+from pathlib import Path
+
+from . import bateria as bat, juiz as juiz_mod, rodada as rod, versoes as vs
+from .config import Config
+from .estado import EstadoConversa
+from .mock import TransporteMock
+from . import pipeline
+
+CARACTERES_POR_TOKEN = 3.5
+SAIDA = {"racional": 250, "integrador": 200, "controle": 200, "juiz": 80, "fallback": 300}  # tokens de saída supostos
+FALA_TOKENS = 120  # tamanho suposto de uma fala real, para o prompt do juiz
+FALA_TOKENS_CURTA = 40
+CUSTO_MEDIDO_V1_POR_TURNO = 0.000589  # primeira rodada real da V1 (gateway, 10 frases = US$ 0,004916 / 10 ≈ 0,00049; 0,000589 reportado)
+
+
+def precos(caminho: str = "precos.toml") -> dict:
+    return tomllib.loads(Path(caminho).read_text(encoding="utf-8"))["modelos"]
+
+
+def _tok(chars: int) -> float:
+    return chars / CARACTERES_POR_TOKEN
+
+
+def _preco(tab: dict, modelo: str) -> tuple[float, float, bool]:
+    if modelo in tab:
+        return tab[modelo]["entrada"], tab[modelo]["saida"], True
+    return max(m["entrada"] for m in tab.values()), max(m["saida"] for m in tab.values()), False
+
+
+def _papel(sistema: str) -> str:
+    for p in ("racional", "integrador", "controle", "juiz"):
+        if f"PAPEL: {p}" in sistema:
+            return p
+    return "fallback"
+
+
+async def _turnos_da_versao(cfg: Config, itens, tab: dict, sensibilidade: bool = False) -> dict:
+    """Custo estimado de 1 repetição da bateria nesta versão (sem juiz)."""
+    t = TransporteMock()
+    for item in itens:
+        estado, hist = EstadoConversa(), []
+        for msg in item.turnos:
+            r = await pipeline.executar(t, cfg, msg, hist, estado=estado, sensibilidade=sensibilidade)
+            hist += [("outro", msg), ("eu", r.texto_final)]
+    custo, sem_preco = 0.0, set()
+    for c in t.registro:
+        if c["tipo"] == "decidir":
+            ent = _tok(len(json.dumps(c["estado"], ensure_ascii=False)) + len(json.dumps(c["perguntas"], ensure_ascii=False)))
+            e, s, ok = _preco(tab, c["modelo"])
+            custo += ent * e / 1e6
+        else:
+            papel = _papel(c["mensagens"][0]["content"])
+            ent = _tok(sum(len(m["content"]) for m in c["mensagens"]))
+            saida = SAIDA[papel]
+            if papel == "integrador" and cfg.limite_comprimento == "proporcional":
+                saida = 60  # fala curta por construção
+            e, s, ok = _preco(tab, c["modelo"])
+            custo += (ent * e + saida * s) / 1e6
+        if not ok:
+            sem_preco.add(c["modelo"])
+    return {"custo": custo, "chamadas": len(t.registro), "sem_preco": sem_preco}
+
+
+def estimar(versoes: list[str], bateria: str, repeticoes: int, pares="ambos", juiz_id: str | None = "juiz-v1", caminho_precos: str = "precos.toml",
+            sensibilidade=False) -> dict:
+    tab = precos(caminho_precos)
+    itens = bat.carregar(bateria)
+    turnos = bat.total_de_turnos(itens)
+    carregadas = {i: vs.carregar(i) for i in versoes}
+    por_versao, sem_preco = {}, set()
+    for i, v in carregadas.items():
+        sens = sensibilidade is True or (isinstance(sensibilidade, list) and i in sensibilidade)
+        r = asyncio.run(_turnos_da_versao(copy.deepcopy(v.config), itens, tab, sens))
+        por_versao[i] = r["custo"] * repeticoes
+        sem_preco |= r["sem_preco"]
+    juiz_custo, n_pares = 0.0, 0
+    if juiz_id:
+        jz = juiz_mod.carregar(juiz_id)
+        e, s, ok = _preco(tab, jz.modelo)
+        if not ok:
+            sem_preco.add(jz.modelo)
+        for a, b in rod.resolver_pares(carregadas, pares):
+            n_pares += 1
+            curta = carregadas[a].config.limite_comprimento == "proporcional"
+            fala = FALA_TOKENS_CURTA if curta else FALA_TOKENS
+            ent = _tok(len(jz.prompt)) + _tok(120) + fala + FALA_TOKENS
+            juiz_custo += (ent * e + SAIDA["juiz"] * s) / 1e6 * turnos * repeticoes
+    total = sum(por_versao.values()) + juiz_custo
+    return {"turnos_por_repeticao": turnos, "repeticoes": repeticoes, "por_versao_usd": {k: round(v, 5) for k, v in por_versao.items()},
+            "juiz_usd": round(juiz_custo, 5), "pares_julgados": n_pares, "total_usd": round(total, 4),
+            "modelos_sem_preco_na_tabela": sorted(sem_preco)}
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(prog="python -m mente.estimativa")
+    p.add_argument("--versoes", required=True)
+    p.add_argument("--bateria", default="todas")
+    p.add_argument("--repeticoes", type=int, default=1)
+    p.add_argument("--pares", default="ambos")
+    p.add_argument("--juiz", default="juiz-v1")
+    p.add_argument("--teto", type=float, default=None)
+    p.add_argument("--sensibilidade", default="nenhuma", help="nenhuma | todas | ids separados por vírgula")
+    a = p.parse_args(argv)
+    sens = False if a.sensibilidade == "nenhuma" else True if a.sensibilidade == "todas" else a.sensibilidade.split(",")
+    e = estimar(a.versoes.split(","), a.bateria, a.repeticoes, a.pares, None if a.juiz == "nenhum" else a.juiz, sensibilidade=sens)
+    print(json.dumps(e, ensure_ascii=False, indent=1))
+    if a.teto is not None:
+        print("cabe no teto" if e["total_usd"] <= a.teto else f"NÃO cabe: estimativa US$ {e['total_usd']} > teto US$ {a.teto}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

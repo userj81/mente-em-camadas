@@ -3,7 +3,7 @@ name = "mente-em-camadas"
 version = "0.1.0"
 description = "Instinto, razão e integrador: uma fala que nasce do conflito entre duas mentes de velocidades diferentes."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { text = "MIT" }
 dependencies = []
 

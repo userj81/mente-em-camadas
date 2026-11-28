@@ -1,0 +1,25 @@
+id = "v2-reavalia-instinto"
+descricao = "Reavaliação que volta ao instinto: o racional faz uma releitura curta da mensagem, o instinto lê de novo e o painel é novo."
+base = "v2-reavalia-racional"
+muda = ["reavaliacao"]
+controle = "controle-sem-ficha"
+
+[hipotese]
+hipotese = '''A reavaliação fiel muda a emoção (painel novo), não só o rascunho; por isso deve soar mais humana que devolver ao racional.'''
+fonte = '''docs/estudos/2026-11-28-arquitetura-do-subconsciente-com-jev.md: 'Reavaliação' (Gross 1998; Richards & Gross 2000): ajuste sugerido, classe 2.'''
+metrica = '''Placar do juiz contra a reavaliação só ao racional; distância painel-rascunho após a releitura; custo extra.'''
+confirma = '''O juiz prefere a volta ao instinto em 55% ou mais dos pares.'''
+refuta = '''O juiz prefere a volta ao instinto em 45% ou menos dos pares.'''
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa"
+op = ">="
+valor = 0.55
+
+[[hipotese.refuta_se]]
+metrica = "juiz_taxa"
+op = "<="
+valor = 0.45
+
+[config]
+reavaliacao = "instinto"

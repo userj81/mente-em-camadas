@@ -32,15 +32,23 @@ class Nota:
     direcao: str  # chave de DIRECOES
     origem: str = "jev"
     painel_rascunho: Painel | None = field(default=None, repr=False)  # só para o rastro; nunca vai ao integrador
+    precoce: float = 0.0  # sinal precoce (dispersão do painel), sempre registrado
+    precoce_ativo: bool = False  # só vale como conflito na versão de dois tempos
+    precoce_alto: bool = False
+    diverge_conteudo: bool | None = None  # H3: intuição do instinto difere da do rascunho (None = não medido)
 
     def conflito(self, limiar: float) -> bool:
-        return self.distancia >= limiar and self.direcao != "sem_conflito"
+        tardio = self.distancia >= limiar and self.direcao != "sem_conflito"
+        return tardio or (self.precoce_ativo and self.precoce_alto)
 
     def para_texto(self) -> str:
         return f"distância entre o que o instinto sentiu e o que o rascunho expressa: {self.distancia:.2f}; direção: {DIRECOES[self.direcao]}"
 
     def para_dict(self) -> dict:
-        d = {"distancia": round(self.distancia, 3), "direcao": self.direcao, "origem": self.origem}
+        d = {"distancia": round(self.distancia, 3), "direcao": self.direcao, "origem": self.origem,
+             "precoce": round(self.precoce, 3), "precoce_alto": self.precoce_alto}
+        if self.diverge_conteudo is not None:
+            d["diverge_conteudo"] = self.diverge_conteudo
         if self.painel_rascunho is not None:
             d["painel_do_rascunho"] = self.painel_rascunho.para_dict()
         return d
@@ -67,17 +75,29 @@ def direcao(instinto: Painel, rascunho: Painel) -> str:
 
 
 async def detectar(transporte: Transporte, cfg: Config, mensagem: str, rascunho: str, painel: Painel) -> Nota:
-    """``painel`` (do instinto) fica só no cálculo local: nunca é enviado ao Jev."""
+    """``painel`` (do instinto) fica só no cálculo local: nunca é enviado ao Jev.
+
+    O sinal precoce (dispersão do painel) é calculado sempre e registrado; só conta como conflito se
+    ``cfg.conflito_modo == "dois_tempos"``.
+    """
     estado = {"mensagem_recebida": mensagem, "resposta_candidata": rascunho}
     resp, origem = await consultar(
         transporte,
         cfg.modelo_conflito,
         estado,
-        perguntas_do_painel("rascunho"),
+        perguntas_do_painel("rascunho", cfg.painel_formato, cfg.instinto_conteudo),
         fallback_llm=cfg.fallback_llm,
         modelo_fallback=cfg.modelo_fallback,
     )
     p_rascunho = painel_de_respostas(resp)
     dist = distancia(painel, p_rascunho)
     dirc = direcao(painel, p_rascunho) if dist >= cfg.limiar_conflito else "sem_conflito"
-    return Nota(dist, dirc, origem, p_rascunho)
+    precoce = painel.dispersao()
+    alto = precoce >= cfg.limiar_precoce
+    ativo = cfg.conflito_modo == "dois_tempos"
+    if ativo and alto and dirc == "sem_conflito":
+        dirc = "diferente"  # só o sinal precoce acusou: sem direção clara
+    diverge = None
+    if painel.intuicao and p_rascunho.intuicao:
+        diverge = painel.intuicao != p_rascunho.intuicao
+    return Nota(dist, dirc, origem, p_rascunho, precoce, ativo, alto, diverge)

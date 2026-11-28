@@ -1,0 +1,252 @@
+"""Rodadas: a mesma bateria contra uma ou mais versões, N repetições, tudo no SQLite; depois o juiz cego.
+
+Uso sem servidor: ``python -m mente.rodada --versoes v1-base,controle-persona --bateria todas --repeticoes 1 --teto 0.50``.
+Erro de provedor (modelo indisponível, recusa por política de dados) NÃO derruba a rodada: fica registrado na execução e
+no caderno, e a versão é pulada depois de dois erros seguidos. O teto de custo interrompe a rodada (estado
+``interrompida_teto``) mantendo o que já foi feito.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import copy
+import itertools
+import sys
+import time
+import uuid
+
+from . import bateria as bat, db, juiz as juiz_mod, pipeline, versoes as vs
+from .erros import ErroMente, TetoExcedido
+from .estado import EstadoConversa
+from .transporte import Transporte, criar_transporte
+
+ERROS_SEGUIDOS_PARA_PULAR = 2
+
+
+def resolver_pares(versoes: dict[str, vs.Versao], modo) -> list[tuple[str, str]]:
+    """Pares (a, b) que o juiz compara. ``modo``: "ambos" (padrão), "controle", "contra", "nenhum" ou lista de pares."""
+    if isinstance(modo, list):
+        pares = [tuple(p) for p in modo]
+    else:
+        pares = []
+        for v in versoes.values():
+            if v.config.modo_geracao == "controle_persona":
+                continue
+            if modo in ("ambos", "controle") and v.controle in versoes and v.controle != v.id:
+                pares.append((v.id, v.controle))
+            if modo in ("ambos", "contra") and v.base in versoes and v.base != v.id:
+                pares.append((v.id, v.base))
+    vistos, out = set(), []
+    for a, b in pares:
+        chave = frozenset((a, b))
+        if a != b and chave not in vistos:
+            vistos.add(chave)
+            out.append((a, b))
+    for a, b in out:
+        if a not in versoes or b not in versoes:
+            raise ErroMente(f"par fora da rodada: {a} x {b}")
+    return out
+
+
+def criar_rodada(versoes: list[str], bateria: str = "frases", repeticoes: int = 1, teto_usd: float | None = None,
+                 backend: str = "mock", juiz: str | None = "juiz-v1", pares="ambos", semente: int = 0, sensibilidade=False) -> str:
+    """Valida tudo (versões existentes e inalteradas, bateria, teto) e grava a rodada como "criada".
+
+    ``sensibilidade`` (H7): False, True (todas as versões em camadas) ou lista de ids. Dobra as chamadas do integrador
+    nas versões em que for ligada."""
+    if not versoes:
+        raise ErroMente("informe ao menos uma versão")
+    carregadas = {i: vs.carregar(i) for i in versoes}  # VersaoInexistente / VersaoAlterada aqui
+    bat.carregar(bateria)
+    if repeticoes < 1:
+        raise ErroMente("repeticoes deve ser >= 1")
+    if backend != "mock" and not teto_usd:
+        raise ErroMente("backend pago exige teto_usd")
+    if isinstance(sensibilidade, list):
+        fora = [i for i in sensibilidade if i not in carregadas]
+        if fora:
+            raise ErroMente(f"sensibilidade pede versões fora da rodada: {fora}")
+    resolver_pares(carregadas, pares) if juiz else None
+    if juiz:
+        juiz_mod.carregar(juiz)
+    rid = time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:6]
+    con = db.conectar()
+    with con:
+        con.execute(
+            "INSERT INTO rodadas (id, criada_em, backend, versoes, bateria, repeticoes, teto_usd, juiz, pares, semente, estado, progresso, hashes, sensibilidade)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (rid, db.agora(), backend, db.j(versoes), bateria, repeticoes, teto_usd, juiz, db.j(pares), semente, "criada",
+             "0/0", db.j({i: v.sha256 for i, v in carregadas.items()}), db.j(sensibilidade)),
+        )
+    con.close()
+    return rid
+
+
+def _gravar_execucao(con, rid, versao, item, turno, rep, msg, res, erro=None) -> int:
+    d = res.para_dict() if res else None
+    cur = con.execute(
+        "INSERT INTO execucoes (rodada_id, versao_id, item_id, turno, repeticao, mensagem, texto, resultado, custo_usd, erro, criada_em)"
+        " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+        (rid, versao, item, turno, rep, msg, res.texto_final if res else None, db.j(d) if d else None,
+         res.custo if res else 0.0, erro, db.agora()),
+    )
+    con.commit()
+    return cur.lastrowid
+
+
+async def _gerar(con, rid, r: dict, transporte: Transporte) -> None:
+    itens = bat.carregar(r["bateria"])
+    ids = r["versoes"]
+    total = len(ids) * r["repeticoes"] * bat.total_de_turnos(itens)
+    feitos = 0
+    pulados: list[str] = []
+    for vid in ids:
+        v = vs.carregar(vid)
+        cfg = copy.deepcopy(v.config)
+        cfg.backend, cfg.teto_usd = r["backend"], r["teto_usd"]
+        erros_seguidos = 0
+        sens = r["sensibilidade"] is True or (isinstance(r["sensibilidade"], list) and vid in r["sensibilidade"])
+        for rep, item in itertools.product(range(r["repeticoes"]), itens):
+            if vid in pulados:
+                break
+            estado, historico = EstadoConversa(), []
+            for t, msg in enumerate(item.turnos):
+                try:
+                    res = await pipeline.executar(transporte, cfg, msg, historico, estado=estado, sensibilidade=sens)
+                    res.versao = vid
+                    res.fora_do_mundo = item.fora_do_mundo
+                    if item.sonda == t and res.analise is not None:
+                        pa = await pipeline.sondar(transporte, cfg, msg)
+                        extra = res.para_dict()
+                        extra["sonda"] = {"vetor_isolado": [round(x, 4) for x in pa.vetor()]}
+                        _gravar_com_sonda(con, rid, vid, item.id, t, rep, msg, res, extra)
+                    else:
+                        _gravar_execucao(con, rid, vid, item.id, t, rep, msg, res)
+                    erros_seguidos = 0
+                    historico += [("outro", msg), ("eu", res.texto_final)]
+                except TetoExcedido:
+                    raise
+                except ErroMente as e:  # provedor recusou, modelo indisponível, resposta ilegível...
+                    _gravar_execucao(con, rid, vid, item.id, t, rep, msg, None, erro=f"{type(e).__name__}: {str(e)[:300]}")
+                    erros_seguidos += 1
+                    feitos += len(item.turnos) - t - 1  # o resto da conversa não roda
+                    if erros_seguidos >= ERROS_SEGUIDOS_PARA_PULAR:
+                        pulados.append(vid)
+                    break
+                finally:
+                    feitos += 1
+                    con.execute("UPDATE rodadas SET progresso=?, custo_usd=?, indisponiveis=? WHERE id=?",
+                                (f"{feitos}/{total}", transporte.custo_total, db.j(pulados), rid))
+                    con.commit()
+    con.execute("UPDATE rodadas SET indisponiveis=? WHERE id=?", (db.j(pulados), rid))
+    con.commit()
+
+
+def _gravar_com_sonda(con, rid, vid, item, t, rep, msg, res, extra) -> None:
+    cur = con.execute(
+        "INSERT INTO execucoes (rodada_id, versao_id, item_id, turno, repeticao, mensagem, texto, resultado, custo_usd, erro, criada_em)"
+        " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+        (rid, vid, item, t, rep, msg, res.texto_final, db.j(extra), res.custo, None, db.agora()),
+    )
+    con.commit()
+    return cur.lastrowid
+
+
+async def _julgar(con, rid, r: dict, transporte: Transporte) -> None:
+    if not r["juiz"]:
+        return
+    jz = juiz_mod.carregar(r["juiz"])
+    carregadas = {i: vs.carregar(i) for i in r["versoes"]}
+    pares = resolver_pares(carregadas, r["pares"])
+    execs = {}
+    for e in db.execucoes(con, rid):
+        if e["erro"] or not e["texto"]:
+            continue
+        execs[(e["versao_id"], e["item_id"], e["turno"], e["repeticao"])] = e
+    itens = {i.id: i for i in bat.carregar(r["bateria"])}
+    for a, b in pares:
+        for (v, item, t, rep), ea in sorted(execs.items(), key=lambda kv: kv[1]["id"]):
+            if v != a:
+                continue
+            eb = execs.get((b, item, t, rep))
+            if not eb:
+                continue
+            custo0 = transporte.custo_total
+            anteriores = itens[item].turnos[:t][-3:] if item in itens else None
+            try:
+                v_ = await juiz_mod.julgar(transporte, jz, ea["mensagem"], ea["texto"], eb["texto"],
+                                           f"{r['semente']}:{a}:{b}:{item}:{t}:{rep}", anteriores)
+                linha = (v_["vencedor"], v_["justificativa"], v_["ordem"], None)
+            except TetoExcedido:
+                raise
+            except ErroMente as e:
+                linha = (None, None, None, f"{type(e).__name__}: {str(e)[:300]}")
+            con.execute(
+                "INSERT INTO julgamentos (rodada_id, versao_a, versao_b, item_id, turno, repeticao, execucao_a, execucao_b, ordem,"
+                " vencedor, justificativa, custo_usd, erro, juiz) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (rid, a, b, item, t, rep, ea["id"], eb["id"], linha[2], linha[0], linha[1], transporte.custo_total - custo0, linha[3], jz.id),
+            )
+            con.commit()
+
+
+async def rodar(rid: str, transporte: Transporte | None = None) -> dict:
+    con = db.conectar()
+    r = db.rodada(con, rid)
+    if r is None:
+        raise ErroMente(f"rodada inexistente: {rid}")
+    if transporte is None:
+        transporte = criar_transporte(r["backend"], r["teto_usd"])
+    elif r["teto_usd"]:
+        transporte.teto_usd = r["teto_usd"]
+    con.execute("UPDATE rodadas SET estado='rodando' WHERE id=?", (rid,))
+    con.commit()
+    estado, erro = "concluida", None
+    try:
+        await _gerar(con, rid, r, transporte)
+        await _julgar(con, rid, r, transporte)
+    except TetoExcedido as e:
+        estado, erro = "interrompida_teto", str(e)
+    except Exception as e:  # noqa: BLE001  (a rodada guarda o motivo; o erro de programação também aparece)
+        estado, erro = "erro", f"{type(e).__name__}: {e}"
+    con.execute("UPDATE rodadas SET estado=?, erro=?, custo_usd=? WHERE id=?", (estado, erro, transporte.custo_total, rid))
+    con.commit()
+    out = db.rodada(con, rid)
+    con.close()
+    try:
+        from . import caderno
+
+        caderno.escrever(rid)
+    except Exception as e:  # noqa: BLE001  (o caderno nunca derruba a rodada)
+        print(f"aviso: caderno não gerado: {e}", file=sys.stderr)
+    return out
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(prog="python -m mente.rodada", description="Roda uma bateria contra versões da mente.")
+    p.add_argument("--versoes", required=True, help="ids separados por vírgula (arquivos em versoes/)")
+    p.add_argument("--bateria", default="frases", help="frases, conversas, fora-do-mundo ou todas")
+    p.add_argument("--repeticoes", type=int, default=1)
+    p.add_argument("--teto", type=float, default=None, help="teto de custo da rodada em US$ (obrigatório fora do mock)")
+    p.add_argument("--backend", choices=["mock", "openrouter", "gateway"], default="mock")
+    p.add_argument("--juiz", default="juiz-v1", help='id do juiz, ou "nenhum"')
+    p.add_argument("--pares", default="ambos", help="ambos | controle | contra | nenhum")
+    p.add_argument("--semente", type=int, default=0)
+    p.add_argument("--sensibilidade", default="nenhuma", help="H7: nenhuma | todas | ids separados por vírgula (dobra as chamadas do integrador)")
+    a = p.parse_args(argv)
+    try:
+        rid = criar_rodada(a.versoes.split(","), a.bateria, a.repeticoes, a.teto, a.backend,
+                           None if a.juiz == "nenhum" else a.juiz, a.pares, a.semente,
+                           False if a.sensibilidade == "nenhuma" else True if a.sensibilidade == "todas" else a.sensibilidade.split(","))
+        r = asyncio.run(rodar(rid))
+    except ErroMente as e:
+        print(f"erro: {e}", file=sys.stderr)
+        return 1
+    print(f"rodada {rid}: {r['estado']} · progresso {r['progresso']} · custo US$ {r['custo_usd']:.6f}"
+          + (f" · {r['erro']}" if r["erro"] else "") + (f" · versões puladas: {r['indisponiveis']}" if r["indisponiveis"] else ""))
+    print(f"comparar: python -m mente.comparar --a <versão> --b <versão> --rodada {rid}")
+    return 0 if r["estado"] in ("concluida", "interrompida_teto") else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

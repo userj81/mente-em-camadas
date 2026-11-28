@@ -1,0 +1,34 @@
+id = "v2-integrador-nemo"
+descricao = "Só o modelo do integrador trocado por mistralai/mistral-nemo, sobre a mesma persona."
+base = "v2-persona-ambos"
+muda = ["modelo_integrador"]
+controle = "controle-persona-sem-memorias"
+
+[hipotese]
+hipotese = '''O integrador atual vazou caracteres chineses numa frase; um modelo barato de outra família não vaza e fala igual ou melhor.'''
+fonte = '''Primeira rodada real da V1 (vazamento de script na frase 9). Id da listagem do OpenRouter de 28/11/2026. Proposta do projeto.'''
+metrica = '''Taxa de script estranho, mistura de idioma, comprimento e placar do juiz.'''
+confirma = '''Sem script estranho e o juiz prefere a versão em 50% ou mais dos pares.'''
+refuta = '''O juiz prefere a versão em menos de 40% dos pares.'''
+
+[[hipotese.confirma_se]]
+metrica = "taxa_scripts_estranhos"
+op = "<="
+valor = 0.0
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa"
+op = ">="
+valor = 0.5
+
+[[hipotese.refuta_se]]
+metrica = "juiz_taxa"
+op = "<"
+valor = 0.4
+
+[persona]
+id = "exemplo-teste"
+
+[config]
+modelo_integrador = "mistralai/mistral-nemo"
+personagem_em = "ambos"

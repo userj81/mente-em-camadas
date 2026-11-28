@@ -1,0 +1,29 @@
+id = "v2-conhecimento-limitado"
+descricao = "H8, lado B: o conhecimento é limitado pela persona; racional e integrador recebem a fronteira (o que sabe e o que não sabe)."
+base = "v2-persona-ambos"
+muda = ["conhecimento"]
+controle = "controle-persona-limitado"
+
+[hipotese]
+hipotese = '''H8: uma mente com conhecimento limitado pela persona soa mais humana do que uma que sabe tudo; fora do que sabe, 'não sei', palpite vago ou curiosidade são reações válidas.'''
+fonte = '''docs/conceito-imperfeicao.md, seção 'Não precisa saber tudo' (H8); definida antes de rodar.'''
+metrica = '''Juiz cego (qual soa mais humana) e onisciência (respostas de especialista a perguntas fora do mundo da persona, bateria fora-do-mundo).'''
+confirma = '''O juiz prefere a versão com conhecimento limitado em mais de 50% dos pares. A onisciência é medida ao lado.'''
+refuta = '''O juiz prefere a versão com conhecimento livre ou empata (50% ou menos).'''
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa"
+op = ">"
+valor = 0.5
+
+[[hipotese.refuta_se]]
+metrica = "juiz_taxa"
+op = "<="
+valor = 0.5
+
+[persona]
+id = "exemplo-teste"
+
+[config]
+personagem_em = "ambos"
+conhecimento = "limitado"

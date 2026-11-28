@@ -1,0 +1,25 @@
+id = "v2-reavalia-racional"
+descricao = "Reavaliação devolvida só ao racional, com a nota de conflito, antes do integrador."
+base = "v1-base"
+muda = ["reavaliacao"]
+controle = "controle-sem-ficha"
+
+[hipotese]
+hipotese = '''Devolver a nota de conflito ao racional melhora a fala sem fazer o racional ver o painel.'''
+fonte = '''docs/estudos/2026-11-28-arquitetura-do-subconsciente-com-jev.md: 'Reavaliação' (Gross 1998), na forma que a V1 já tinha como opção.'''
+metrica = '''Placar do juiz cego contra a base; custo extra por turno; contradição com o racional.'''
+confirma = '''O juiz prefere a reavaliação em 55% ou mais dos pares.'''
+refuta = '''O juiz prefere a reavaliação em 45% ou menos dos pares.'''
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa"
+op = ">="
+valor = 0.55
+
+[[hipotese.refuta_se]]
+metrica = "juiz_taxa"
+op = "<="
+valor = 0.45
+
+[config]
+reavaliacao = "racional"

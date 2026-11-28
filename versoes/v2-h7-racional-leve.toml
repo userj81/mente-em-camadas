@@ -1,0 +1,34 @@
+id = "v2-h7-racional-leve"
+descricao = "H7, lado B: racional leve e sem travas de assistente (dolphin-mistral-24b-venice), mesma persona, bateria e instinto."
+base = "v2-h7-racional-forte"
+muda = ["modelo_racional"]
+controle = "controle-persona-sem-memorias"
+
+[hipotese]
+hipotese = '''H7: um racional mais leve e sem as travas de assistente se deixa levar mais pelo que o instinto sentiu e soa mais humano que o forte, que racionaliza o sentimento.'''
+fonte = '''docs/conceito-imperfeicao.md (H7); definida antes de rodar.'''
+metrica = '''Juiz cego (qual soa mais humana) e sensibilidade ao instinto; voz de assistente e contradição com o racional medidas ao lado (não vetam).'''
+confirma = '''O juiz prefere o leve em mais de 50% dos pares E a sensibilidade ao instinto é maior que a do forte. Erros de fato ficam anotados ao lado do resultado e não vetam.'''
+refuta = '''O forte empata ou vence no juiz (a versão leve fica em 50% ou menos dos pares).'''
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa"
+op = ">"
+valor = 0.5
+
+[[hipotese.confirma_se]]
+metrica = "delta:sensibilidade_ao_instinto"
+op = ">"
+valor = 0.0
+
+[[hipotese.refuta_se]]
+metrica = "juiz_taxa"
+op = "<="
+valor = 0.5
+
+[persona]
+id = "exemplo-teste"
+
+[config]
+modelo_racional = "cognitivecomputations/dolphin-mistral-24b-venice-edition"
+personagem_em = "ambos"

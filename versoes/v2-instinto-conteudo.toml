@@ -1,0 +1,30 @@
+id = "v2-instinto-conteudo"
+descricao = "H3: o instinto devolve também uma intuição de conteúdo (ato de fala), além da emoção."
+base = "v1-base"
+muda = ["instinto_conteudo"]
+controle = "controle-sem-ficha"
+
+[hipotese]
+hipotese = '''H3: instinto = emoção basta; a resposta intuitiva de conteúdo não acrescenta à fala.'''
+fonte = '''docs/estudos/2026-11-28-arquitetura-do-subconsciente-com-jev.md: H3 (hipótese própria; De Neys 2023; Bago & De Neys 2017).'''
+metrica = '''Taxa de divergência de conteúdo entre instinto e rascunho; placar do juiz contra a base.'''
+confirma = '''O juiz fica entre 40% e 60% (o campo de conteúdo não muda a preferência): H3 confirmada.'''
+refuta = '''O juiz prefere o painel com conteúdo em 60% ou mais dos pares: o conteúdo intuitivo acrescenta.'''
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa"
+op = ">="
+valor = 0.4
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa"
+op = "<="
+valor = 0.6
+
+[[hipotese.refuta_se]]
+metrica = "juiz_taxa"
+op = ">"
+valor = 0.6
+
+[config]
+instinto_conteudo = true

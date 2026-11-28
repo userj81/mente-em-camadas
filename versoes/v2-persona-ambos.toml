@@ -1,0 +1,33 @@
+id = "v2-persona-ambos"
+descricao = "Persona (ficha) aplicada ao racional e ao integrador."
+base = "v1-base"
+muda = ["persona_id", "personagem_em"]
+controle = "controle-persona-sem-memorias"
+
+[hipotese]
+hipotese = '''A persona nos dois papéis tira a voz de assistente já no rascunho, e a fala final fica mais humana que com persona só no integrador.'''
+fonte = '''Primeira rodada real da V1. Proposta do projeto.'''
+metrica = '''Taxa de voz de assistente, comprimento e placar do juiz contra a base.'''
+confirma = '''A taxa de voz de assistente cai pelo menos 0,10 e o juiz prefere a persona em 60% ou mais dos pares.'''
+refuta = '''O juiz prefere a persona em 50% ou menos dos pares.'''
+
+[[hipotese.confirma_se]]
+metrica = "delta:taxa_voz_de_assistente"
+op = "<="
+valor = -0.1
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa"
+op = ">="
+valor = 0.6
+
+[[hipotese.refuta_se]]
+metrica = "juiz_taxa"
+op = "<="
+valor = 0.5
+
+[persona]
+id = "exemplo-teste"
+
+[config]
+personagem_em = "ambos"

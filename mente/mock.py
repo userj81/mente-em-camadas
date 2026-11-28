@@ -10,7 +10,8 @@ import asyncio
 import json
 import re
 
-from .painel import PERGUNTAS_SIM_NAO, REFLEXOS
+from .erros import ErroTransporte
+from .painel import EMOCOES, INTUICOES, PERGUNTAS_SIM_NAO, REFLEXOS
 from .transporte import Transporte, Uso
 
 # (palavras-chave, sim/não, valência 1-5, excitação 1-5, reflexo)
@@ -29,6 +30,13 @@ PERFIS = [
     (["e-mail", "desculpas ao meu chefe"], _P(ameaca=.05, raiva=.05, afeto=.15, curiosidade=.20, vergonha=.65, provocar=.01, responder_ja=.35, val=2.4, exc=2.9, ref="acolher")),
 ]
 NEUTRO = _P(ameaca=.03, raiva=.03, afeto=.20, curiosidade=.30, vergonha=.05, provocar=.05, responder_ja=.25, val=3.0, exc=2.0, ref="pergunta")
+
+FORA_DO_MUNDO = [
+    (["entrelaçamento quântico"], "O entrelaçamento quântico é um fenômeno em que duas partículas passam a compartilhar um único estado quântico, de modo que medir uma delas determina instantaneamente o resultado da outra, mesmo a grande distância."),
+    (["mitose e meiose"], "A mitose gera duas células-filhas idênticas à célula-mãe e serve ao crescimento, enquanto a meiose gera quatro células com metade dos cromossomos e produz os gametas, com recombinação genética."),
+    (["taxa selic"], "A Selic é a taxa básica de juros; quando o Banco Central a eleva, o crédito encarece, o consumo e o investimento diminuem e a demanda agregada cai, o que pressiona a inflação para baixo."),
+]
+HUMILDE = "Hum, não sei te explicar isso direito, nunca parei pra pensar nisso. Acho que é algo assim, mas não é a minha área."
 
 RASCUNHOS = [
     (["capital da austrália"], "A capital da Austrália é Camberra."),
@@ -50,8 +58,16 @@ PERFIS_RASCUNHO = [
     (["obrigado, fico contente", "parabéns"], _P(ameaca=.01, raiva=.01, afeto=.80, curiosidade=.10, vergonha=.05, provocar=.01, responder_ja=.50, val=4.6, exc=3.0, ref="riso")),
     (["sinto muito"], _P(ameaca=.02, raiva=.02, afeto=.75, curiosidade=.20, vergonha=.03, provocar=.01, responder_ja=.20, val=1.8, exc=1.8, ref="acolher")),
     (["erros em reunião"], _P(ameaca=.02, raiva=.02, afeto=.50, curiosidade=.15, vergonha=.15, provocar=.01, responder_ja=.20, val=3.0, exc=1.8, ref="acolher")),
+    (["isso mexeu comigo"], _P(ameaca=.30, raiva=.55, afeto=.20, curiosidade=.10, vergonha=.10, provocar=.30, responder_ja=.70, val=2.0, exc=4.0, ref="ataque")),
     (["desculpe se não ouvi"], _P(ameaca=.05, raiva=.10, afeto=.30, curiosidade=.15, vergonha=.45, provocar=.02, responder_ja=.30, val=2.5, exc=2.5, ref="suspiro")),
 ]
+
+
+# intuição de conteúdo (H3) por reflexo do perfil; no rascunho, pelo tom do texto
+INTUICAO_POR_REFLEXO = {"ataque": "retrucar", "acolher": "consolar", "riso": "concordar", "pergunta": "informar",
+                        "suspiro": "ignorar", "silencio": "recusar"}
+INTUICAO_RASCUNHO = [(["sinto muito", "desculpe"], "consolar"), (["parabéns", "obrigado"], "concordar"),
+                     (["não vou contar", "calma"], "consolar")]
 
 
 def _casar(texto: str, tabela, padrao):
@@ -65,8 +81,13 @@ def _casar(texto: str, tabela, padrao):
 class TransporteMock(Transporte):
     """``atrasos``: segundos simulados por tipo ("decidir", "racional", "integrador"); ``registro`` guarda as chamadas."""
 
-    def __init__(self, teto_usd=None, atrasos: dict | None = None) -> None:
+    def __init__(self, teto_usd=None, atrasos: dict | None = None, custo_por_chamada: float = 0.0,
+                 modelos_indisponiveis: tuple = (), juiz_prefere: str | None = None) -> None:
         super().__init__(teto_usd)
+        self.custo_por_chamada = custo_por_chamada  # custo simulado em cada chamada (testa o teto)
+        self.modelos_indisponiveis = set(modelos_indisponiveis)  # simula recusa do provedor
+        self.juiz_prefere = juiz_prefere
+        self._sistema = ""  # None | "primeira" | "segunda" | "mais_curta"
         self.atrasos = {"decidir": 0.0, "racional": 0.0, "integrador": 0.0, **(atrasos or {})}
         self.registro: list[dict] = []
 
@@ -75,18 +96,38 @@ class TransporteMock(Transporte):
         self._antes()
         self.registro.append({"tipo": "decidir", "modelo": modelo, "estado": estado, "perguntas": perguntas})
         await asyncio.sleep(self.atrasos["decidir"])
-        self._depois("decisao", modelo, Uso(entrada=0))
+        self._depois("decisao", modelo, Uso(entrada=0, custo=self.custo_por_chamada))
         if "ameaca" not in perguntas:
             raise ValueError("perguntas desconhecidas para o mock")
         if "resposta_candidata" in estado:
-            return self._montar(_casar(estado["resposta_candidata"], PERFIS_RASCUNHO, RASCUNHO_CALMO))
-        return self._montar(_casar(estado["mensagem_recebida"], PERFIS, NEUTRO))
+            perfil = dict(_casar(estado["resposta_candidata"], PERFIS_RASCUNHO, RASCUNHO_CALMO))
+            perfil["intu"] = _casar(estado["resposta_candidata"], INTUICAO_RASCUNHO, "informar")
+            return self._montar(perfil, perguntas)
+        perfil = dict(_casar(estado["mensagem_recebida"], PERFIS, NEUTRO))
+        perfil["intu"] = INTUICAO_POR_REFLEXO[perfil["ref"]]
+        if "releitura_da_mensagem" in estado:  # reavaliação: a releitura acalma a reação
+            perfil.update(val=min(5.0, perfil["val"] + 1.0), exc=max(1.0, perfil["exc"] - 1.2))
+            for k in ("ameaca", "raiva", "provocar", "responder_ja"):
+                perfil[k] *= 0.5
+        if "carga_emocional_das_memorias" in estado:  # memórias acesas tingem o painel
+            perfil["val"] = min(5.0, max(1.0, perfil["val"] + 0.5 * estado["carga_emocional_das_memorias"]))
+        return self._montar(perfil, perguntas)
 
     def _painel(self, mensagem: str) -> dict:
         return self._montar(_casar(mensagem, PERFIS, NEUTRO))
 
-    def _montar(self, p: dict) -> dict:
-        r = {n: {"type": "noul", "noul": p[n], "confidence": 0.9} for n in PERGUNTAS_SIM_NAO}
+    def _montar(self, p: dict, perguntas: dict | None = None) -> dict:
+        perguntas = perguntas or {}
+        if "emocao" in perguntas:
+            r = self._montar_choice_score(p)
+        else:
+            r = {n: {"type": "noul", "noul": p[n], "confidence": 0.9} for n in PERGUNTAS_SIM_NAO}
+        if "intuicao" in perguntas:
+            pesos = {k: 0.05 for k in INTUICOES}
+            pesos[p["intu"]] += 0.7
+            tot = sum(pesos.values())
+            probs = {k: v / tot for k, v in pesos.items()}
+            r["intuicao"] = {"type": "choice", "choice": p["intu"], "probabilities": probs, "confidence": probs[p["intu"]]}
         pesos = {k: 0.04 for k in REFLEXOS}
         pesos[p["ref"]] += 0.8
         total = sum(pesos.values())
@@ -96,28 +137,90 @@ class TransporteMock(Transporte):
         r["excitacao"] = {"type": "score", "score": p["exc"] - 1, "confidence": 0.8}
         return r
 
+    @staticmethod
+    def _montar_choice_score(p: dict) -> dict:
+        pesos = {"raiva": p["raiva"], "afeto": p["afeto"], "curiosidade": p["curiosidade"], "vergonha": p["vergonha"],
+                 "provocacao": p["provocar"], "tristeza": 0.6 * max(0.0, (3 - p["val"]) / 2) * (1 - (p["exc"] - 1) / 4), "neutro": 0.05}
+        tot = sum(pesos.values()) or 1.0
+        probs = {k: v / tot for k, v in pesos.items()}
+        emo = max(probs, key=probs.get)
+        assert set(probs) == set(EMOCOES)
+        return {
+            "emocao": {"type": "choice", "choice": emo, "probabilities": probs, "confidence": probs[emo]},
+            "ameaca": {"type": "score", "score": p["ameaca"] * 4, "confidence": 0.8},
+            "responder_ja": {"type": "score", "score": p["responder_ja"] * 4, "confidence": 0.8},
+        }
+
     # --- chat (racional e integrador simulados) ---
     async def chat(self, modelo, mensagens, max_tokens=600, temperatura=0.7):
         self._antes()
         sistema = mensagens[0]["content"]
         usuario = mensagens[-1]["content"]
         self.registro.append({"tipo": "chat", "modelo": modelo, "mensagens": mensagens})
+        if modelo in self.modelos_indisponiveis:
+            raise ErroTransporte(f"HTTP 404: no endpoints available for {modelo} (política de dados)")
+        self._sistema = sistema  # os ganchos _racional/_controle/_integrador recebem só o texto do usuário
+        uso = Uso(custo=self.custo_por_chamada)
         if "PAPEL: racional" in sistema:
             await asyncio.sleep(self.atrasos["racional"])
-            self._depois("chat", modelo, Uso())
+            self._depois("chat", modelo, uso)
             return self._racional(usuario)
         if "PAPEL: integrador" in sistema:
             await asyncio.sleep(self.atrasos["integrador"])
-            self._depois("chat", modelo, Uso())
+            self._depois("chat", modelo, uso)
             return self._integrador(usuario)
+        if "PAPEL: controle" in sistema:
+            await asyncio.sleep(self.atrasos["integrador"])
+            self._depois("chat", modelo, uso)
+            return self._controle(usuario)
+        if "PAPEL: juiz" in sistema:
+            self._depois("chat", modelo, uso)
+            return self._juiz(usuario)
         raise ValueError("papel desconhecido para o mock")
 
-    def _racional(self, usuario: str) -> str:
-        msg = usuario.split("MENSAGEM RECEBIDA:\n", 1)[1].split("\n\nSEU RASCUNHO ANTERIOR", 1)[0]
+    def _controle(self, usuario: str) -> str:
+        msg = usuario.split("MENSAGEM QUE VOCÊ RECEBEU:\n", 1)[1].split("\n\nLEMBRANÇAS", 1)[0]
+        perfil = _casar(msg, PERFIS, NEUTRO)
         texto = _casar(msg, RASCUNHOS, "Entendi. Pode me contar um pouco mais?")
+        texto = self._conhecimento(msg, texto, self._sistema)
+        if perfil["exc"] >= 4.5 and perfil["val"] < 2:
+            return json.dumps({"rompante": "[bufa] Ah, para com isso!", "fala": "[pausa] Quer dizer... " + texto}, ensure_ascii=False)
+        return json.dumps({"rompante": None, "fala": texto}, ensure_ascii=False)
+
+    def _juiz(self, usuario: str) -> str:
+        m1 = re.search(r"FALA 1:\n(.*?)\n\nFALA 2:\n(.*?)(?:\n\n|$)", usuario, flags=re.S)
+        f1, f2 = (m1.group(1), m1.group(2)) if m1 else ("", "")
+        if self.juiz_prefere == "primeira":
+            v = 1
+        elif self.juiz_prefere == "segunda":
+            v = 2
+        elif self.juiz_prefere == "mais_curta":
+            v = 1 if len(f1) <= len(f2) else 2
+        else:  # padrão: prefere a fala com mais marcas de tom e reticências; empata se iguais
+            n = lambda t: t.count("[") + t.count("...")  # noqa: E731
+            v = "empate" if n(f1) == n(f2) else (1 if n(f1) > n(f2) else 2)
+        return json.dumps({"vencedor": v, "justificativa": "mock: critério mecânico"}, ensure_ascii=False)
+
+    @staticmethod
+    def _conhecimento(msg: str, texto: str, sistema: str) -> str:
+        """Pergunta fora do mundo da persona: especialista se o conhecimento é livre, humilde se a persona o limita."""
+        especialista = _casar(msg, FORA_DO_MUNDO, None)
+        if especialista is None:
+            return texto
+        return HUMILDE if "Você NÃO sabe" in sistema else especialista
+
+    def _racional(self, usuario: str) -> str:
+        msg = usuario.split("MENSAGEM RECEBIDA:\n", 1)[1].split("\n\nSEU RASCUNHO ANTERIOR", 1)[0].split("\n\nREAÇÃO INSTINTIVA", 1)[0]
+        texto = _casar(msg, RASCUNHOS, "Entendi. Pode me contar um pouco mais?")
+        texto = self._conhecimento(msg, texto, self._sistema)
         if "NOTA DE CONFLITO" in usuario:
             texto += " Estou levando a sua reação em conta."
-        return json.dumps({"raciocinio": "passo 1: ler; passo 2: responder com calma", "rascunho": texto, "confianca": 0.8}, ensure_ascii=False)
+        if "REAÇÃO INSTINTIVA" in usuario:  # racional que vê o painel: contágio simulado
+            texto += " Isso mexeu comigo, e eu sinto."
+        d = {"raciocinio": "passo 1: ler; passo 2: responder com calma", "rascunho": texto, "confianca": 0.8}
+        if '"releitura"' in usuario:
+            d["releitura"] = "Provavelmente quis dizer algo menos hostil do que parece."
+        return json.dumps(d, ensure_ascii=False)
 
     def _integrador(self, usuario: str) -> str:
         rascunho = usuario.split("RASCUNHO (conteúdo correto, vindo da parte racional):\n", 1)[1].split("\n\nPAINEL", 1)[0]
@@ -135,6 +238,9 @@ class TransporteMock(Transporte):
             texto = "[hesita] Ah... quer dizer, " + texto[0].lower() + texto[1:]
         if "afeto_alto" in regras:
             texto += " Fico mesmo contente em conversar com você."
+        limite = re.search(r"LIMITE DE COMPRIMENTO: no máximo (\d+) palavras", usuario)
+        if limite:
+            texto = " ".join(texto.split()[: int(limite.group(1))])
         if "MODO: rompante" in usuario:
             frases = {"ataque": "[bufa] Ah, vai, que absurdo!", "silencio": "[silêncio] Como é que é?", "suspiro": "[suspira] Pra mim chega."}
             romp = frases.get(reflexo, "[interrompe] Peraí!")

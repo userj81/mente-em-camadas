@@ -1,0 +1,19 @@
+id = "v2-h7-racional-forte"
+descricao = "H7, lado A: racional forte com treinamento de assistente (o modelo mais forte da configuração), sobre a persona de teste."
+base = "v2-persona-ambos"
+muda = []
+controle = "controle-persona-sem-memorias"
+
+[hipotese]
+hipotese = '''H7 (lado A): o racional forte racionaliza o sentimento do instinto e soa menos humano.'''
+fonte = '''docs/conceito-imperfeicao.md (H7). O modelo é o padrão forte da configuração (minimax/minimax-m3).'''
+metrica = '''Sensibilidade ao instinto (painel real contra painel neutro), voz de assistente, contradição com o racional e placar do juiz.'''
+confirma = '''Ver a ficha do lado B (v2-h7-racional-leve): é lá que o veredito é calculado.'''
+refuta = '''Idem.'''
+
+[persona]
+id = "exemplo-teste"
+
+[config]
+modelo_racional = "minimax/minimax-m3"
+personagem_em = "ambos"

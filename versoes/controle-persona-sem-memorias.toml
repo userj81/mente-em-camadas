@@ -1,0 +1,29 @@
+id = "controle-persona-sem-memorias"
+descricao = "Controle de persona única só com a ficha (sem memórias), par justo das versões sem memórias."
+base = "v2-persona-ambos"
+muda = ["modo_geracao"]
+controle = "controle-persona-sem-memorias"
+
+[hipotese]
+hipotese = '''Um único LLM com a ficha soa tão humano quanto a mente em camadas com a mesma ficha.'''
+fonte = '''docs/estudos/2026-11-28-arquitetura-do-subconsciente-com-jev.md: 'Teste cego de humanidade' (Jones & Bergen 2025, pré-print).'''
+metrica = '''Placar do juiz cego contra a mente em camadas com ficha.'''
+confirma = '''O juiz prefere o controle em 50% ou mais dos pares.'''
+refuta = '''O juiz prefere o controle em 40% ou menos dos pares.'''
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa"
+op = ">="
+valor = 0.5
+
+[[hipotese.refuta_se]]
+metrica = "juiz_taxa"
+op = "<="
+valor = 0.4
+
+[persona]
+id = "exemplo-teste"
+
+[config]
+modo_geracao = "controle_persona"
+personagem_em = "ambos"

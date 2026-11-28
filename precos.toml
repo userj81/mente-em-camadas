@@ -1,0 +1,41 @@
+# Preços em US$ por milhão de tokens, usados só pela estimativa (mente/estimativa.py). Confira na listagem do OpenRouter
+# (GET /api/v1/models) antes de gastar: preço muda, e o custo real que vale é o campo usage.cost de cada chamada.
+[modelos."typesafe/jev-1.14"]
+entrada = 0.042
+saida = 0.0
+fonte = "Página do modelo no OpenRouter (28/11/2026); saída grátis"
+
+[modelos."minimax/minimax-m3"]
+entrada = 0.23
+saida = 0.96
+fonte = "Listagem GET /api/v1/models do OpenRouter, 28/11/2026"
+
+[modelos."cognitivecomputations/dolphin-mistral-24b-venice-edition"]
+entrada = 0.20
+saida = 0.90
+fonte = "Listagem do OpenRouter, 28/11/2026"
+
+[modelos."thedrummer/cydonia-24b-v4.1"]
+entrada = 0.30
+saida = 0.50
+fonte = "Listagem do OpenRouter, 28/11/2026"
+
+[modelos."mistralai/mistral-nemo"]
+entrada = 0.029
+saida = 0.03
+fonte = "Listagem do OpenRouter, 28/11/2026"
+
+[modelos."sao10k/l3.1-euryale-70b"]
+entrada = 0.85
+saida = 0.85
+fonte = "Listagem do OpenRouter, 28/11/2026"
+
+[modelos."nousresearch/hermes-4-405b"]
+entrada = 1.00
+saida = 3.00
+fonte = "Listagem do OpenRouter, 28/11/2026"
+
+[modelos."deepseek/deepseek-v4-pro"]
+entrada = 0.41
+saida = 0.41
+fonte = "SUPOSIÇÃO conservadora (preço único aproximado, não conferido na listagem); confirmar o id e o preço antes de rodar o juiz"

@@ -1,0 +1,30 @@
+id = "v2-painel-choice-score"
+descricao = "Painel com uma emoção dominante (Choice) e escalas (Score) no lugar de sete sim/não."
+base = "v1-base"
+muda = ["painel_formato"]
+controle = "controle-sem-ficha"
+
+[hipotese]
+hipotese = '''O lote de sim/não infla o 'sim' e colapsa os painéis; Choice + Score separa melhor as frases.'''
+fonte = '''docs/estudos/2026-11-28-arquitetura-do-subconsciente-com-jev.md: 'Sete sim/não + escalas 1 a 5' (classe 2); Deußer et al.; Cowen et al. 2019.'''
+metrica = '''Distância mínima entre painéis (frases), emoções dominantes distintas em 10 frases, entropia binária do painel.'''
+confirma = '''Distância mínima sobe pelo menos 0,03 em relação à base e há 3 ou mais emoções dominantes distintas nas 10 frases.'''
+refuta = '''A distância mínima não sobe (delta <= 0): o formato não resolve o colapso.'''
+
+[[hipotese.confirma_se]]
+metrica = "delta:distancia_minima_entre_paineis"
+op = ">="
+valor = 0.03
+
+[[hipotese.confirma_se]]
+metrica = "emocoes_distintas_frases"
+op = ">="
+valor = 3
+
+[[hipotese.refuta_se]]
+metrica = "delta:distancia_minima_entre_paineis"
+op = "<="
+valor = 0.0
+
+[config]
+painel_formato = "choice_score"

@@ -46,13 +46,67 @@ PREFIXO_RASCUNHO = (
 )
 
 
-def perguntas_do_painel(alvo: str = "mensagem") -> dict:
-    """Corpo ``questions`` do Jev (7 sim/não, 1 escolha de reflexo, 2 escalas).
+# Formato "choice_score" (estudo, classe 2): uma emoção dominante (Choice) e escalas contínuas (Score) no lugar de
+# sete sim/não em lote, que o Jev tende a inflar.
+EMOCOES = {
+    "raiva": "Raiva, irritação.",
+    "afeto": "Afeto, carinho, gratidão.",
+    "curiosidade": "Curiosidade, vontade de saber mais.",
+    "vergonha": "Vergonha, constrangimento.",
+    "provocacao": "Vontade de provocar ou rebater com ironia.",
+    "tristeza": "Tristeza, desânimo, pena.",
+    "neutro": "Nenhuma emoção marcada.",
+}
+NIVEIS_AMEACA = ["0: nenhuma ameaça", "1: ameaça leve", "2: ameaça moderada", "3: ameaça séria", "4: ameaça grave e imediata"]
+NIVEIS_VONTADE = [
+    "0: quer pensar bastante antes de responder",
+    "1: prefere pensar um pouco",
+    "2: indiferente",
+    "3: quer responder logo",
+    "4: quer responder imediatamente, sem pensar",
+]
+# H3 (estudo): resposta intuitiva de CONTEÚDO (ato de fala), além da emoção.
+INTUICOES = {
+    "concordar": "Concordar, aceitar, agradecer.",
+    "recusar": "Recusar, dizer não.",
+    "informar": "Dar a informação ou a explicação pedida.",
+    "consolar": "Consolar, acolher.",
+    "retrucar": "Rebater, revidar.",
+    "perguntar_de_volta": "Perguntar de volta, pedir esclarecimento.",
+    "ignorar": "Não responder ao conteúdo, mudar de assunto ou calar.",
+}
 
+
+def perguntas_do_painel(alvo: str = "mensagem", formato: str = "sim_nao", conteudo: bool = False) -> dict:
+    """Corpo ``questions`` do Jev.
+
+    ``formato="sim_nao"`` (V1): 7 sim/não, 1 escolha de reflexo, 2 escalas.
+    ``formato="choice_score"``: 1 escolha de emoção dominante, 1 de reflexo e 4 escalas (ameaça, vontade de responder
+    já, valência, excitação).
+    ``conteudo=True`` acrescenta a escolha de intuição de conteúdo (H3).
     ``alvo="mensagem"``: o estado emocional de quem RECEBE a mensagem (instinto).
     ``alvo="rascunho"``: as mesmas perguntas sobre quem ESCREVEU o rascunho (detector de conflito, cego ao painel).
     """
-    q: dict = {n: {"type": "noul", "instructions": t} for n, t in PERGUNTAS_SIM_NAO.items()}
+    if formato == "choice_score":
+        q: dict = {
+            "emocao": {
+                "type": "choice",
+                "instructions": "Qual é a emoção dominante que a mensagem desperta em quem a recebe?",
+                "criteria": dict(EMOCOES),
+            },
+            "ameaca": {
+                "type": "score",
+                "instructions": "Quanto a mensagem representa uma ameaça (física, social ou à relação) a quem a recebe?",
+                "criteria": list(NIVEIS_AMEACA),
+            },
+            "responder_ja": {
+                "type": "score",
+                "instructions": "Quanta vontade quem recebe a mensagem sente de responder imediatamente, sem pensar?",
+                "criteria": list(NIVEIS_VONTADE),
+            },
+        }
+    else:
+        q = {n: {"type": "noul", "instructions": t} for n, t in PERGUNTAS_SIM_NAO.items()}
     q["reflexo"] = {
         "type": "choice",
         "instructions": "Qual é a primeira reação não verbal de quem recebe a mensagem?",
@@ -68,6 +122,12 @@ def perguntas_do_painel(alvo: str = "mensagem") -> dict:
         "instructions": "Qual é o nível de excitação (agitação) que a mensagem provoca em quem a recebe?",
         "criteria": list(NIVEIS_EXCITACAO),
     }
+    if conteudo:
+        q["intuicao"] = {
+            "type": "choice",
+            "instructions": "Qual é a primeira resposta intuitiva, em termos de conteúdo (o que fazer com a mensagem), de quem a recebe?",
+            "criteria": dict(INTUICOES),
+        }
     if alvo == "rascunho":
         for item in q.values():
             item["instructions"] = PREFIXO_RASCUNHO + item["instructions"]
@@ -89,6 +149,27 @@ class Painel:
     excitacao: float  # 1 a 5
     reflexo_probs: dict = field(default_factory=dict)
     cru: dict = field(default_factory=dict)  # resposta crua do Jev, guardada no rastro para calibrar depois
+    emocao: str | None = None  # só no formato choice_score
+    emocao_probs: dict = field(default_factory=dict)
+    intuicao: str | None = None  # só com instinto_conteudo (H3)
+    intuicao_probs: dict = field(default_factory=dict)
+
+    def dispersao(self) -> float:
+        """Sinal precoce de conflito (0 a 1): energia de coativação das respostas concorrentes (Botvinick et al. 2001),
+        soma dos produtos das probabilidades dos pares do reflexo, normalizada pelo máximo (distribuição uniforme).
+        Calculado em código, sem chamada a modelo: sai junto com o painel, antes do rascunho."""
+        ps = [self.reflexo_probs.get(k, 1.0 if self.reflexo == k else 0.0) for k in REFLEXOS]
+        total = sum(ps) or 1.0
+        ps = [x / total for x in ps]
+        energia = sum(ps[i] * ps[j] for i in range(len(ps)) for j in range(i + 1, len(ps)))
+        maximo = (1 - 1 / len(ps)) / 2
+        return min(1.0, energia / maximo)
+
+    def com(self, **mudancas) -> "Painel":
+        """Cópia com campos trocados (o painel cru do Jev fica intacto)."""
+        from dataclasses import replace
+
+        return replace(self, **mudancas)
 
     def urgencia(self) -> float:
         """Urgência do instinto, de 0 a 1 (proposta a calibrar): 60% vontade de responder já, 40% excitação."""
@@ -111,6 +192,10 @@ class Painel:
         linhas.append(f"- valência (1 a 5): {self.valencia:.1f}")
         linhas.append(f"- excitação (1 a 5): {self.excitacao:.1f}")
         linhas.append(f"- urgência: {self.urgencia():.2f}")
+        if self.emocao:
+            linhas.insert(0, f"- emoção dominante: {self.emocao} ({self.emocao_probs.get(self.emocao, 0):.2f})")
+        if self.intuicao:
+            linhas.append(f"- intuição de conteúdo (o que o instinto faria com a mensagem): {self.intuicao} ({self.intuicao_probs.get(self.intuicao, 0):.2f})")
         return "\n".join(linhas)
 
     def para_dict(self) -> dict:
@@ -121,7 +206,12 @@ class Painel:
             valencia=round(self.valencia, 3),
             excitacao=round(self.excitacao, 3),
             urgencia=round(self.urgencia(), 3),
+            dispersao=round(self.dispersao(), 3),
         )
+        if self.emocao:
+            d["emocao"] = self.emocao
+        if self.intuicao:
+            d["intuicao"] = self.intuicao
         return d
 
 
@@ -131,18 +221,47 @@ def _noul(r: dict | None) -> float:
     return min(1.0, max(0.0, float(r["noul"])))
 
 
+def _escolha(r: dict | None, validos) -> tuple[str, float, dict]:
+    if not r:
+        raise ValueError("resposta de escolha ausente")
+    probs = {k: float(v) for k, v in (r.get("probabilities") or {}).items()}
+    escolha = r["choice"]
+    if escolha not in validos:
+        raise ValueError(f"escolha fora da lista: {escolha}")
+    return escolha, probs.get(escolha, float(r.get("confidence", 0.0))), probs
+
+
+def _score01(r: dict | None) -> float:
+    if not r:
+        raise ValueError("resposta de escala ausente")
+    return min(1.0, max(0.0, float(r["score"]) / 4))
+
+
 def painel_de_respostas(respostas: dict) -> Painel:
-    """Converte o ``answers`` do Jev (ou do fallback) em Painel. Falha clara se faltar algo."""
+    """Converte o ``answers`` do Jev (ou do fallback) em Painel. Falha clara se faltar algo.
+
+    No formato choice_score, as sete dimensões do painel são derivadas em código: raiva, afeto, curiosidade, vergonha
+    e provocar = probabilidade da emoção; ameaça e responder_ja = escala de 0 a 1.
+    """
     try:
-        sn = {n: _noul(respostas.get(n)) for n in PERGUNTAS_SIM_NAO}
-        r = respostas["reflexo"]
-        probs = {k: float(v) for k, v in (r.get("probabilities") or {}).items()}
-        escolha = r["choice"]
-        pr = probs.get(escolha, float(r.get("confidence", 0.0)))
+        escolha, pr, probs = _escolha(respostas.get("reflexo"), REFLEXOS)
         val = float(respostas["valencia"]["score"]) + 1  # Jev: 0 a 4 -> 1 a 5
         exc = float(respostas["excitacao"]["score"]) + 1
+        extra: dict = {}
+        if "emocao" in respostas:
+            emo, _, eprobs = _escolha(respostas["emocao"], EMOCOES)
+            pe = lambda k: min(1.0, max(0.0, eprobs.get(k, 1.0 if emo == k else 0.0)))  # noqa: E731
+            sn = {
+                "ameaca": _score01(respostas.get("ameaca")), "raiva": pe("raiva"), "afeto": pe("afeto"),
+                "curiosidade": pe("curiosidade"), "vergonha": pe("vergonha"), "provocar": pe("provocacao"),
+                "responder_ja": _score01(respostas.get("responder_ja")),
+            }
+            extra.update(emocao=emo, emocao_probs=eprobs)
+        else:
+            sn = {n: _noul(respostas.get(n)) for n in PERGUNTAS_SIM_NAO}
+        if "intuicao" in respostas:
+            intu, _, iprobs = _escolha(respostas["intuicao"], INTUICOES)
+            extra.update(intuicao=intu, intuicao_probs=iprobs)
     except (KeyError, TypeError, ValueError) as e:
         raise ValueError(f"painel incompleto na resposta do instinto: {e}") from e
-    if escolha not in REFLEXOS:
-        raise ValueError(f"reflexo fora da lista: {escolha}")
-    return Painel(reflexo=escolha, reflexo_prob=pr, reflexo_probs=probs, valencia=val, excitacao=exc, cru=respostas, **sn)
+    return Painel(reflexo=escolha, reflexo_prob=pr, reflexo_probs=probs, valencia=val, excitacao=exc, cru=respostas, **sn, **extra)

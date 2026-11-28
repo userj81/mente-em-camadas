@@ -69,7 +69,7 @@ frequência dos rompantes.
 
 ## Como rodar a V1
 
-Python 3.10 ou mais novo, sem dependências em tempo de execução (só `pytest` para os testes).
+Python 3.11 ou mais novo, sem dependências em tempo de execução (só `pytest` para os testes).
 
 ```bash
 # 1. sem rede e sem custo: backend mock (determinístico, só testa o encanamento)
@@ -113,6 +113,132 @@ grátis) e MiniMax M3 US$ 0,23 de entrada e US$ 0,96 de saída.
 | Portão | `mente/portao.py` | Rompante se urgência ≥ θ **e** há conflito; senão, regulado |
 | Integrador | `mente/integrador.py`, `mente/verbalizacao.py` | Vê rascunho, painel, nota e modo; nunca a cadeia de pensamento |
 | Voz | `mente/voz/` | Só interface e conversão de marcas para tags do ElevenLabs v3; não chama a API |
+
+## Evoluindo a mente: versões, rodadas e comparação
+
+O projeto não decide por opinião: cada escolha de desenho vira **versão A e versão B**, roda a **mesma bateria**, mede, e a
+melhor vence ([regra do projeto](CLAUDE.md)). A API e a CLI abaixo são essa máquina. Tudo roda local, só com a biblioteca
+padrão do Python (3.11 ou mais novo, por causa do `tomllib`), e testado com o backend mock, sem custo.
+
+### Versões como configuração
+
+Uma versão é um arquivo em [`versoes/<id>.toml`](versoes/), versionado no git. Ela fecha modelos, θ, cortes, formato do
+painel, fórmula de urgência, reavaliação, humor, cegueira do racional, persona, conhecimento, limite de comprimento e traz a
+**ficha de hipótese** (hipótese, fonte, métrica, critério de confirmação e de refutação, escritos **antes** de rodar; os
+critérios numéricos em `[[hipotese.confirma_se]]` e `[[hipotese.refuta_se]]` viram o veredito do `comparar`).
+
+- **Versão existente nunca é sobrescrita.** O hash de cada arquivo (mais o da persona que ele usa) fica em
+  `versoes/REGISTRO.json`; editar uma versão registrada dá erro (`VersaoAlterada`). Mudança = versão nova, com outro id.
+- Cada variante muda **só** o que declara em `muda` em relação à sua `base` (um teste confere a diferença exata).
+- `v1-base` reproduz exatamente a V1. A API só roda versões que existem; criar versão é escrever o arquivo.
+
+| Versão | Muda (em relação à base) | Hipótese |
+| --- | --- | --- |
+| `v1-base` | (linha de base) | A V1 cumpre os três critérios de "pronto quando" com modelos reais |
+| `controle-sem-ficha` | um único LLM, emoção só por prompt | As camadas, sem persona, acrescentam humanidade ao prompt único |
+| `controle-persona` | um único LLM com a **mesma ficha e as mesmas memórias** no prompt | Controle obrigatório: se ele empata com as camadas, a tese cai |
+| `controle-persona-sem-memorias`, `controle-persona-limitado` | idem, só com a ficha / com a ficha e a fronteira de conhecimento | Pares justos das versões sem memórias e de conhecimento limitado |
+| `v2-painel-choice-score` | uma emoção dominante (Choice) + escalas (Score) no lugar de 7 sim/não | O lote de sim/não infla o "sim" e colapsa os painéis |
+| `v2-urgencia-relativa` | rompante quando `urgência − controle ≥ θ` (controle cai com carga, excitação e rompantes recentes) | Rompantes raros e proporcionais |
+| `v2-conflito-dois-tempos` | sinal precoce pela dispersão do painel (código) além do tardio | O painel antecipa o conflito que o rascunho confirma |
+| `v2-reavalia-racional` | reavaliação devolvida só ao racional | A nota de conflito melhora a fala sem o racional ver o painel |
+| `v2-reavalia-instinto` | racional faz releitura curta; o instinto lê de novo (painel novo) | Reavaliação fiel muda a emoção, não só o rascunho |
+| `v2-humor-persistente` | `estado = base + inércia·(anterior − base) + impacto` | Estado em código faz a frase neutra soar diferente depois de provocações |
+| `v2-racional-ve-painel` | o racional recebe o painel | H1 (cego soa mais humano) e H2 (contágio) |
+| `v2-instinto-conteudo` | o instinto devolve também uma intuição de conteúdo | H3: instinto = emoção basta |
+| `v2-comprimento-proporcional` | limite de palavras menor quanto maior a excitação | Fala curta quando a reação é forte soa mais humana |
+| `v2-persona-integrador`, `v2-persona-ambos` | ficha da persona no integrador / nos dois | A persona tira o tom de assistente |
+| `v2-persona-memorias` | memórias acesas por gatilho entram no instinto e no integrador | Memórias dão causa às reações |
+| `v2-racional-dolphin/cydonia/nemo/euryale/hermes`, `v2-racional-integrador-cydonia`, `v2-integrador-nemo` | só o modelo do racional (e/ou do integrador) | Modelo sem comportamento de assistente soa mais humano |
+| `v2-h7-racional-forte` × `v2-h7-racional-leve` | racional forte × leve sem travas, mesma persona | H7: o forte racionaliza o sentimento |
+| `v2-conhecimento-limitado` | a persona limita o que sabe (fronteira no racional e no integrador) | H8: não saber tudo soa mais humano |
+
+### Personas, memórias e conhecimento
+
+`personas/<id>.json` = ficha (nome, idade, jeito de falar, valores, temperamento), `conhecimento` (o que sabe e o que não
+sabe) e lista de memórias (`id`, `quando`, `texto`, `valencia` −1..1, `intensidade` 0..1, `emocoes`, `gatilhos`). A
+recuperação é simples: casamento de gatilhos com a mensagem (sem acento), top-k por intensidade × relevância; a busca vetorial é
+da V2. As memórias acesas entram no **instinto** (campos resumidos no state do Jev) e no **integrador**; o racional segue a
+regra de cegueira da versão e o detector de conflito nunca as vê. Só há uma persona de exemplo mínima, para os testes.
+
+### Bateria, rodadas e métricas
+
+Bateria: [`testes/frases.txt`](testes/frases.txt) (10 frases soltas), [`testes/conversas.json`](testes/conversas.json) (4 conversas
+curtas, com uma "sonda": a frase final também é lida isolada, para medir o efeito do histórico) e
+[`testes/fora-do-mundo.txt`](testes/fora-do-mundo.txt) (perguntas fora do mundo de uma persona comum, para a onisciência).
+Uma rodada roda a bateria contra uma ou mais versões, com N repetições, e grava tudo em SQLite (`saidas/`, fora do git) e um
+**caderno de observação** legível (`saidas/caderno-<rodada>.md`: situação → o que sentiu → o que fez → o que disse → por quê →
+custo e latência), que é o que vai para `docs/resultados/`.
+
+Métricas por versão: as 3 de "pronto quando"; distância entre painéis e entropia; taxa de discordância; curva rompantes × θ;
+latência por camada; custo real (`usage.cost`); comprimento; **higiene da fala** (escrita não latina, voz de assistente, mistura
+de idioma); efeito do histórico (humor); **sensibilidade ao instinto** (H7: a mesma frase e o mesmo rascunho com o painel real e
+com um painel neutro; mede quanto a fala muda; ligável por rodada, dobra as chamadas do integrador nas versões em que for ligada);
+**onisciência** (H8: respostas de especialista a perguntas fora do mundo da persona; heurística: sem marca de humildade e com 25
+palavras ou mais); e o **juiz cego**.
+
+- **Juiz cego:** recebe a situação e duas falas (rompante + fala, sem reflexo), **sem rótulo de origem e em ordem embaralhada**
+  (semente da rodada), e escolhe a que soa mais humana, com uma justificativa curta. O juiz e o prompt dele ficam em
+  [`juizes/juiz-v1.toml`](juizes/) (modelo, temperatura, prompt), registrados como as versões: mudar o prompt = juiz novo.
+  Por padrão cada versão é julgada contra o controle dela e contra a sua `base`.
+- **Erro de fato não é veto.** É medido e mostrado no `comparar` e no caderno, mas não reprova versão nem bloqueia vencedor.
+  O que continua proibido é o integrador inventar ou alterar fato que o racional afirmou: números na fala que o rascunho e
+  a mensagem não têm aparecem como `taxa_contradicao_com_o_racional`.
+- **Erro de provedor** (modelo indisponível, recusa por política de dados) é registrado na situação e no caderno; a versão é
+  pulada depois de dois erros seguidos e a rodada continua.
+- **Teto de custo:** a rodada para ao atingir o teto (`interrompida_teto`) e guarda o que já fez. Backend pago exige teto.
+
+### CLI
+
+```bash
+python -m mente.rodada --versoes v1-base,controle-sem-ficha,v2-humor-persistente --bateria todas --repeticoes 2   # mock, sem custo
+python -m mente.comparar --a v2-humor-persistente --b v1-base            # métricas lado a lado, placar do juiz, custo, veredito da ficha
+python -m mente.estimativa --versoes v1-base,controle-sem-ficha --bateria todas --teto 0.50   # custo estimado antes de gastar
+```
+
+### API local
+
+`python -m mente.api [--porta 8765]` escuta **só em 127.0.0.1**. Corpo e resposta em JSON.
+
+| Rota | O que faz |
+| --- | --- |
+| `POST /conversar` | `{versao, mensagem, historico?, conversa_id?, backend?, teto_usd?}` → `reflexo`, `rompante`, `fala`, `modo`, `execucao_id` (com `conversa_id` o humor e os rompantes recentes seguem entre as chamadas) |
+| `GET /rastro/{id}` | rastro completo de uma execução: painéis crus do Jev, nota, prompt do integrador, tempos, custo |
+| `GET /versoes`, `GET /versoes/{id}` | as versões e uma versão (configuração resolvida e ficha) |
+| `POST /rodadas` | `{versoes, bateria?, repeticoes?, teto_usd?, backend?, juiz?, pares?, sensibilidade?}` → 202 e o id; roda em segundo plano |
+| `GET /rodadas/{id}` | estado, progresso e custo |
+| `GET /comparar?a=&b=&rodada=` | métricas lado a lado, deltas, placar do juiz, custo e veredito da ficha |
+
+```bash
+curl -s -X POST 127.0.0.1:8765/conversar -H 'Content-Type: application/json' \
+  -d '{"versao":"v2-humor-persistente","mensagem":"Duvido que você consiga, como sempre."}'
+```
+
+### A primeira bateria real
+
+Custos estimados por `mente.estimativa` (tokens × preço; entradas = prompts reais montados com o mock, ÷ 3,5 caracteres por
+token; saídas supostas: racional 250, integrador 200, juiz 80; preços em [`precos.toml`](precos.toml) com a fonte de cada um).
+Calibração: a primeira rodada real da V1 custou US$ 0,000589 por frase em média; a estimativa para a `v1-base` dá cerca de US$ 0,00064
+por turno (8% acima, a favor da segurança). O saldo da chave é de cerca de US$ 0,94 até 01/12; a bateria foi dimensionada para US$ 0,50 no total.
+
+```bash
+# variáveis do backend gateway já definidas no ambiente (MENTE_GATEWAY_URL, MENTE_GATEWAY_TOKEN_FILE); nenhuma chave na linha de comando
+A=v1-base,controle-sem-ficha,v2-painel-choice-score,v2-urgencia-relativa,v2-conflito-dois-tempos,v2-reavalia-racional,v2-reavalia-instinto,v2-humor-persistente,v2-racional-ve-painel,v2-instinto-conteudo,v2-comprimento-proporcional
+B=v2-persona-ambos,v2-persona-memorias,controle-persona,controle-persona-sem-memorias,v2-h7-racional-forte,v2-h7-racional-leve,v2-racional-nemo,v2-racional-cydonia,v2-integrador-nemo
+
+# rodada 1 (estimativa US$ 0,456; teto US$ 0,47): 20 versões, 10 frases + 4 conversas (23 turnos), juiz cego, sensibilidade no par H7
+python -m mente.rodada --backend gateway --teto 0.47 --versoes $A,$B --bateria frases,conversas --repeticoes 1 \
+  --sensibilidade v2-h7-racional-forte,v2-h7-racional-leve
+
+# rodada 2 (estimativa US$ 0,024; teto US$ 0,03): H8, perguntas fora do mundo da persona, 3 repetições
+python -m mente.rodada --backend gateway --teto 0.03 --bateria fora-do-mundo --repeticoes 3 \
+  --versoes v2-persona-ambos,v2-conhecimento-limitado,controle-persona-limitado,controle-persona-sem-memorias
+```
+
+Ficam fora desta bateria, por orçamento, `v2-racional-dolphin` (mesmo modelo do lado leve de H7), `v2-racional-euryale`,
+`v2-racional-hermes` (US$ 0,03 por 23 turnos, só com saldo) e `v2-racional-integrador-cydonia`. Os preços dos modelos de personagem vêm da
+listagem do OpenRouter de 28/11/2026; **o preço do modelo do juiz (`deepseek/deepseek-v4-pro`) é suposição** (`precos.toml`) e o id
+deve ser conferido antes de rodar. O custo real que vale é o `usage.cost` de cada chamada.
 
 ## Como acompanhar
 

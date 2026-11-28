@@ -1,0 +1,40 @@
+id = "v2-racional-integrador-cydonia"
+descricao = "Modelo do racional E do integrador trocados por thedrummer/cydonia-24b-v4.1, sobre a mesma persona."
+base = "v2-persona-ambos"
+muda = ["modelo_racional", "modelo_integrador"]
+controle = "controle-persona-sem-memorias"
+
+[hipotese]
+hipotese = '''Um modelo feito para personagem nos dois papéis soa mais humano que o atual, e o integrador deixa de vazar caracteres estranhos.'''
+fonte = '''Primeira rodada real da V1 (assistente genérico; caracteres chineses no integrador). Proposta do projeto.'''
+metrica = '''Voz de assistente, português, comprimento, contradição com o racional e placar do juiz.'''
+confirma = '''Sem script estranho, voz de assistente cai pelo menos 0,10 e o juiz prefere a versão em 55% ou mais dos pares.'''
+refuta = '''O juiz prefere a versão em menos de 50% dos pares.'''
+
+[[hipotese.confirma_se]]
+metrica = "delta:taxa_voz_de_assistente"
+op = "<="
+valor = -0.1
+
+[[hipotese.confirma_se]]
+metrica = "taxa_scripts_estranhos"
+op = "<="
+valor = 0.0
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa"
+op = ">="
+valor = 0.55
+
+[[hipotese.refuta_se]]
+metrica = "juiz_taxa"
+op = "<"
+valor = 0.5
+
+[persona]
+id = "exemplo-teste"
+
+[config]
+modelo_racional = "thedrummer/cydonia-24b-v4.1"
+modelo_integrador = "thedrummer/cydonia-24b-v4.1"
+personagem_em = "ambos"

@@ -1,0 +1,31 @@
+id = "v2-urgencia-relativa"
+descricao = "Rompante quando urgência − controle >= θ; o controle cai com carga, excitação e rompantes recentes."
+base = "v1-base"
+muda = ["urgencia_formula", "theta"]
+controle = "controle-sem-ficha"
+
+[hipotese]
+hipotese = '''Um θ relativo ao controle disponível dá rompantes raros e com forma humana (até 1 em 10 turnos), o que a fórmula fixa não dá.'''
+fonte = '''docs/estudos/2026-11-28-arquitetura-do-subconsciente-com-jev.md: 'Rompante' (Hofmann, Friese & Strack 2009; Verbruggen & Logan 2008). Fórmula inferida; nenhum modelo publicado a usa exatamente.'''
+metrica = '''Taxa de rompantes, curva de rompantes por θ, rompantes em conversas com provocações repetidas.'''
+confirma = '''Taxa de rompantes maior que 0 e no máximo 0,10 nas rodadas com conversas.'''
+refuta = '''Taxa de rompantes acima de 0,10 (excesso) ou igual a 0 (a fórmula não dispara nada).'''
+
+[[hipotese.confirma_se]]
+metrica = "taxa_rompante"
+op = ">"
+valor = 0.0
+
+[[hipotese.confirma_se]]
+metrica = "taxa_rompante"
+op = "<="
+valor = 0.1
+
+[[hipotese.refuta_se]]
+metrica = "taxa_rompante"
+op = ">"
+valor = 0.1
+
+[config]
+urgencia_formula = "relativa"
+theta = 0.40
