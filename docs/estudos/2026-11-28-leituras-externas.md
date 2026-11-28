@@ -1,0 +1,51 @@
+# 28/11/2026 · Duas leituras externas do projeto
+
+O idealizador pediu duas análises independentes: uma pelas lentes da neurologia, da psiquiatria e da psicanálise, e outra
+filosófica (esta última leu só o README). Aqui fica o que cada uma apontou, o que foi conferido contra o código e os
+dados, e o que vira teste. As referências teóricas citadas nas análises não foram conferidas na fonte primária neste
+projeto.
+
+## Conferência contra o que foi rodado
+
+| Afirmação | Conferência |
+| --- | --- |
+| As camadas perderam (35 × 103 e 31 × 107) porque o racional é cego ao instinto e a pauta nasce fria | **Não procede.** As versões que perderam têm `racional_ve_painel = true`: o racional via o painel |
+| O limite de tamanho (20 a 25 palavras) trava a fala | **Suspeita aberta**, já registrada no README e em teste (versões sem o limite) |
+| Blindar os fatos deixa a pauta fria | **Hipótese nova.** O racional recebe a instrução de listar "fatos objetivos que importam" e não inventar. Nunca testamos deixar a emoção escolher e pesar os fatos |
+| Falta o freio de cima para baixo antes do rompante | A peça existe (urgência relativa ao controle) e foi testada uma vez, sem diferença (11 × 12) e com rompantes demais (30%). Não está na versão atual |
+
+Um dado vai na direção contrária da síntese: pelo juiz-v3, as versões que **venceram** o modelo único (19 × 4 e 13 × 10)
+tinham o racional **cego** e **sem** limite de tamanho. Elas usavam outra persona e outra bateria, então isso é indício,
+não conclusão.
+
+## Neurologia, psiquiatria e psicanálise
+
+O que acrescenta:
+
+- **O afeto escolhe os fatos** (memória congruente com o humor, viés sob emoção). Vira a **H11**: a emoção seleciona,
+  omite e dá peso aos fatos da pauta, sem afirmar nada falso. No atendimento (preço, produto), os fatos continuam
+  intactos.
+- **Transferência:** a memória acesa não serve só para informar; ela colore a leitura da mensagem atual ("isso me lembra
+  alguém"). Vira a **H12**.
+- A analogia das duas vias (LeDoux) já está no [estudo](2026-11-28-arquitetura-do-subconsciente-com-jev.md) com a ressalva
+  do próprio LeDoux: o circuito rápido não é o sentimento vivido.
+
+Cuidado: as três lentes explicam o resultado **depois** de visto. Explicação não é medida; nenhuma delas considerou o viés
+do juiz, que prefere fala longa. O que vale é o teste.
+
+## Leitura filosófica
+
+| Ponto | Resposta do projeto |
+| --- | --- |
+| "Conflito" precisa de definição: hoje é distância entre distribuições, não vontades incompatíveis | Procede. O detector mede a distância entre o painel e a avaliação da pauta. Vira a **H13** (conflito de intenção: o instinto quer uma coisa, a razão propõe outra), depois das sinapses |
+| O integrador é "o único que fala", mas o reflexo sai direto | Procede. O README passa a distinguir emissão reflexa de fala deliberada |
+| Preferir uma fala não é medir humanidade, e expressar emoção não é senti-la | Procede. O que se mede é **qual fala soa mais como gente para quem vota**. O projeto não afirma sentimento nem consciência |
+| Memória e personalidade influenciam uma à outra | Fica para quando a mente criar as próprias memórias |
+| A unidade da mente seria original, ou resultado da integração de processos que nunca foram unos? | É a pergunta que o projeto pode investigar: aqui a unidade da fala é **produzida** pelo integrador, sem uma instância anterior |
+
+## O que vira teste, em ordem
+
+1. Sem limite de tamanho (já em construção).
+2. H11, a pauta afetiva.
+3. H12, a transferência pela memória.
+4. H13, conflito de intenção, e o freio de cima para baixo: depois do atendente.

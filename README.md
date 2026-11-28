@@ -27,7 +27,7 @@ pensar, a correção logo depois. Eles aparecem quando partes da mente discordam
 | --- | --- | --- |
 | **Instinto** | Sistema 1 (Kahneman) | Rápido e em probabilidades (modelo [Jev](https://docs.typesafe.ai)). Lê a mensagem e devolve um painel: ameaça, afeto, raiva, curiosidade, vontade de responder já |
 | **Racional** | Sistema 2 (Kahneman) | Lento, em cadeia de pensamento. Entrega a **pauta**: os fatos, o que precisa ser dito, o que sabe e o que não sabe |
-| **Integrador** | Intérprete (Gazzaniga), espaço de trabalho global (Baars) | O único que fala. A fala nasce do sentimento e das memórias, com a pauta como material |
+| **Integrador** | Intérprete (Gazzaniga), espaço de trabalho global (Baars) | O único que fala de forma deliberada. A fala nasce do sentimento e das memórias, com a pauta como material |
 
 ```mermaid
 flowchart LR
@@ -41,7 +41,8 @@ flowchart LR
     X --> F
 ```
 
-O **reflexo** (um "hm", um suspiro, um silêncio) sai direto para a fala antes de o racional terminar. Quando a urgência
+O **reflexo** (um "hm", um suspiro, um silêncio) é uma emissão automática: sai direto, por regra fixa, antes de o racional
+terminar. Quando a urgência
 passa do limite e há conflito, a mente entra em **rompante**.
 
 ### Os princípios
@@ -56,10 +57,11 @@ passa do limite e há conflito, a mente entra em **rompante**.
 7. **Teste no lugar de opinião.** Duas formas de fazer? Fazem-se as duas, mede-se, e a melhor fica.
 
 O desenho original previa o racional **cego** ao painel do instinto. Isso virou hipótese em teste (H1): há versões com e
-sem essa cegueira.
+sem essa cegueira, e as versões atuais com persona deixam o racional **ver** o painel.
 
 Não é uma tentativa de criar sentimento ou consciência. É uma **simulação funcional**: a pergunta é se a estrutura muda a
-forma como o sistema fala.
+forma como o sistema fala. O que os testes medem é qual fala **soa mais como gente** para quem julga, e isso não é o mesmo
+que humanidade, nem que sentir.
 
 ### As ideias que o projeto está testando
 
@@ -71,6 +73,8 @@ forma como o sistema fala.
 | **O sentimento dito em palavras** (H10) | Um modelo leve traduz o painel em "o que estou sentindo" para a fala ter mais impacto |
 | **Sinapses** (H6) | Palavras e memórias acendem conceitos e sentimentos; várias cadeias rodam ao mesmo tempo e poucas ficam em foco |
 | **O Jev escolhe o conceito certo** (H9) | No atendimento, o banco traz produtos, preços e respostas anteriores, e o Jev aponta o que serve |
+| **O afeto escolhe os fatos** (H11) | A emoção seleciona e dá peso ao que entra na resposta, sem afirmar nada falso |
+| **Transferência** (H12) | A memória acesa colore a leitura da mensagem atual |
 
 As ideias nas palavras do idealizador: [ideias-do-idealizador.md](docs/ideias-do-idealizador.md). O estado de cada
 hipótese, com os números: [quadro das hipóteses](docs/hipoteses.md).
@@ -132,6 +136,8 @@ limite e compara de novo.
 
 - [Diário](docs/diario/): cada passo e cada bateria, com números e exemplos.
 - [Resultados](docs/resultados/): os cadernos de observação (o que a mente sentiu, fez e disse em cada situação).
+- [Leituras externas](docs/estudos/2026-11-28-leituras-externas.md): neurologia, psiquiatria, psicanálise e filosofia,
+  conferidas contra os dados.
 - [Documento de design](docs/design.md) · [catálogo de situações](docs/catalogo-de-situacoes.md) ·
   [imperfeição](docs/conceito-imperfeicao.md) · [personas e memória](docs/personas-e-memoria.md) ·
   [banco de conceitos](docs/v2-banco-de-conceitos.md).

@@ -25,6 +25,10 @@ Construído de uma vez, numa versão só (V6):
 **Regra:** a V6 fica se vencer a V5 (juiz-v3 e voto humano). Se não vencer, o banco de conceitos sai e fica só a
 memória vetorial, que se mede à parte na mesma bateria.
 
+**Antes da V6, uma bateria de base (~US$ 0,50):** versão atual × sem limite de tamanho × pauta afetiva (H11) × controle,
+com as três personas. A que vencer no voto humano vira a base das sinapses. A transferência pela memória (H12) entra na
+bateria das sinapses. Origem: [leituras externas](estudos/2026-11-28-leituras-externas.md).
+
 ## 3 · Atendente (~US$ 0,60)
 
 - Banco de trabalho: produtos, preços datados (o vigente vence) e respostas anteriores; o Jev escolhe o que serve (H9).
