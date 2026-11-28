@@ -39,11 +39,23 @@ def rodada_padrao(con, a: str, b: str) -> str:
 
 def _valor(metrica: str, dono: str, contra: str, planos: dict, con, rid: str):
     if metrica.startswith("delta:"):
-        x, y = planos[dono].get(metrica[6:]), planos[contra].get(metrica[6:])
+        x, y = (planos.get(dono) or {}).get(metrica[6:]), (planos.get(contra) or {}).get(metrica[6:])
         return None if x is None or y is None else x - y
     if metrica == "juiz_taxa":
         p = metricas.placar(con, rid, dono, contra)
         return p["taxa_a"] if p else None
+    if metrica in ("juiz_taxa_consenso", "juiz_taxa_equilibrado"):  # Etapa 0: só pares em que os juízes concordam / de tamanho parecido
+        p = metricas.placar(con, rid, dono, contra, filtro=metrica.rsplit("_", 1)[1])
+        return p["taxa_a"] if p else None
+    if metrica.startswith("juiz_taxa_consenso_vs:"):
+        p = metricas.placar(con, rid, dono, metrica.split(":", 1)[1], filtro="consenso")
+        return p["taxa_a"] if p else None
+    if metrica == "juiz_concordancia":
+        c = metricas.concordancia(con, rid, dono, contra)
+        return c["taxa"] if c else None
+    if metrica == "juiz_vies_de_comprimento":
+        c = metricas.vies_de_comprimento(con, rid, dono, contra)
+        return c["taxa"] if c else None
     if metrica.startswith("juiz_taxa_vs:"):
         p = metricas.placar(con, rid, dono, metrica.split(":", 1)[1])
         return p["taxa_a"] if p else None
@@ -51,12 +63,19 @@ def _valor(metrica: str, dono: str, contra: str, planos: dict, con, rid: str):
 
 
 def veredito(con, rid: str, dono: str, contra: str, planos: dict) -> dict:
-    h = vs.carregar(dono).hipotese
+    v_ = vs.carregar(dono)
+    h = v_.hipotese
+    na_rodada = db.rodada(con, rid)["versoes"]
+
     def avaliar(crits):
         out = []
         for c in crits:
-            obs = _valor(c["metrica"], dono, contra, planos, con, rid)
-            out.append({"metrica": c["metrica"], "op": c["op"], "valor": c["valor"], "observado": obs,
+            # critério com ``contra = "base" | "controle"`` vale contra essa versão; sem a chave, vale contra o par comparado
+            alvo = {"base": v_.base, "controle": v_.controle}.get(c.get("contra"), contra)
+            if alvo not in planos and alvo in na_rodada:
+                planos[alvo] = _achatar(metricas.metricas_da_rodada(con, rid, alvo))
+            obs = _valor(c["metrica"], dono, alvo, planos, con, rid) if alvo in na_rodada else None
+            out.append({"metrica": c["metrica"], "contra": alvo, "op": c["op"], "valor": c["valor"], "observado": obs,
                         "ok": None if obs is None else bool(_OPS[c["op"]](obs, c["valor"]))})
         return out
 
@@ -91,12 +110,15 @@ def comparar(a: str, b: str, rodada: str | None = None, con=None) -> dict:
         pl = metricas.placar(con, rid, a, b)
         ver = None
         for dono, contra in ((a, b), (b, a)):
-            if vs.carregar(dono).base == contra:
+            v_ = vs.carregar(dono)
+            # a ficha diz contra quem vale: padrão a base; ``contra = "controle"`` na [hipotese] manda comparar com o controle
+            alvo = v_.controle if v_.hipotese.get("contra") == "controle" else v_.base
+            if alvo == contra:
                 ver = veredito(con, rid, dono, contra, {a: pa, b: pb})
                 break
         return {
             "rodada": rid, "estado_da_rodada": r["estado"], "a": a, "b": b,
-            "metricas": {a: ma, b: mb}, "delta_a_menos_b": deltas, "placar_do_juiz": pl,
+            "metricas": {a: ma, b: mb}, "delta_a_menos_b": deltas, "placar_do_juiz": pl, "juizes": metricas.resumo_do_juiz(con, rid, a, b),
             "juiz_nao_rodou_para_este_par": pl is None,
             "custo_usd": {a: ma["custo_usd"], b: mb["custo_usd"], "juiz_deste_par": pl["custo_usd"] if pl else 0.0},
             "veredito_da_ficha": ver,
@@ -117,10 +139,21 @@ def texto(c: dict) -> str:
     p = c["placar_do_juiz"]
     linhas += ["", "juiz cego: " + (f"{a} {p['vitorias_a']} × {p['vitorias_b']} {b} (empates {p['empates']}, n={p['n']}, "
                                     f"taxa de {a} {p['taxa_a']}, IC95 {p['ic95_a']})" if p else "este par não foi julgado nesta rodada")]
+    r = c.get("juizes")
+    if r:
+        linhas.append(f"juízes: {', '.join(r['juizes'])}")
+        for j, x in r["por_juiz"].items():
+            linhas.append(f"  {j}: {a} {x['vitorias_a']} × {x['vitorias_b']} {b} (empates {x['empates']}, n={x['n']}, taxa de {a} {x['taxa_a']})")
+        k = r["concordancia"]
+        linhas.append("  concordância entre juízes: " + (f"{k['taxa']} ({k['concordam']} de {k['n_pares']} pares)" if k else "não medida (um juiz só)"))
+        for nome, x in (("consenso", r["consenso"]), ("equilibrado por tamanho", r["equilibrado"])):
+            linhas.append(f"  placar {nome}: " + (f"taxa de {a} {x['taxa_a']} (n={x['n']}, IC95 {x['ic95_a']})" if x else "sem pares"))
+        vi = r["vies_de_comprimento"]["geral"]
+        linhas.append("  viés de comprimento (vencedor é o mais curto): " + (f"{vi['taxa']} (n={vi['n']})" if vi else "não medido"))
     v = c["veredito_da_ficha"]
     if v:
         linhas += ["", f"ficha de {v['dono']} (contra {v['contra']}): {v['resultado']}"]
-        linhas += [f"  - {x['metrica']} {x['op']} {x['valor']}: observado {x['observado']} -> {x['ok']}" for x in v["confirma_se"] + v["refuta_se"]]
+        linhas += [f"  - {x['metrica']} (contra {x['contra']}) {x['op']} {x['valor']}: observado {x['observado']} -> {x['ok']}" for x in v["confirma_se"] + v["refuta_se"]]
     linhas += ["", f"custo US$ {c['custo_usd']}"]
     return "\n".join(linhas)
 

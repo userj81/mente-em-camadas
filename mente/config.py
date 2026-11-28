@@ -25,6 +25,9 @@ OPCOES = {
     "limite_comprimento": ("nenhum", "proporcional"),
     "memorias": ("desligadas", "ligadas"),
     "conhecimento": ("livre", "limitado"),
+    "saida_racional": ("rascunho", "pauta"),
+    "cacoetes": ("regras", "nenhum"),
+    "voz_interior": ("nenhuma", "do_painel", "da_mensagem"),
 }
 
 
@@ -78,6 +81,11 @@ class Config:
     memorias_banco: list = field(default_factory=list)
     conhecimento: str = "livre"  # H8: "limitado" = a persona define o que sabe e o que não sabe (racional, integrador e controle recebem a fronteira)
     persona_conhecimento: dict = field(default_factory=dict)  # {"sabe", "nao_sabe"} da persona
+    saida_racional: str = "rascunho"  # "pauta": o racional entrega fatos e pontos (sem frases prontas) e o integrador escreve a fala
+    cacoetes: str = "regras"  # "nenhum": a verbalização não injeta marcas fixas nem "quer dizer" por regra; o integrador decide
+    voz_interior: str = "nenhuma"  # H10: "do_painel" | "da_mensagem": o sentimento em palavras, por modelo leve, para o integrador
+    modelo_voz_interior: str = field(default_factory=lambda: _env("MENTE_MODELO_VOZ_INTERIOR", "mistralai/mistral-nemo"))
+    max_tokens_voz_interior: int = 120
     limite_comprimento: str = "nenhum"
     comprimento: dict = field(default_factory=lambda: {"palavras_min": 12, "palavras_max": 60})
     modelo_controle: str = field(default_factory=lambda: _env("MENTE_MODELO_CONTROLE", ""))  # vazio = modelo do integrador

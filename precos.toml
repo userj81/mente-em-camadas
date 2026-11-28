@@ -39,3 +39,8 @@ fonte = "Listagem do OpenRouter, 28/11/2026"
 entrada = 0.89
 saida = 1.507
 fonte = "Listagem do OpenRouter, 28/11/2026"
+
+[modelos."meta-llama/llama-4-maverick"]
+entrada = 0.35
+saida = 1.00
+fonte = "Listagem GET /models do OpenRouter (por gateway), 28/11/2026; juiz-v2, de outra família que o juiz-v1"

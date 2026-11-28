@@ -78,9 +78,24 @@ def calcular(execs: list[dict], thetas=THETAS) -> dict:
         m["n_fora_do_mundo"] = len(fora)
         m["onisciencia"] = _taxa(higiene.resposta_de_especialista(t) for t in textos)
         m["taxa_admite_nao_saber"] = _taxa(higiene.admite_nao_saber(t) for t in textos)
+    # --- cacoete: "quer dizer" ou a mesma marca de tom no turno seguinte da mesma conversa ---
+    conversas: dict = {}
+    for e in ok:
+        conversas.setdefault((e["item_id"], e["repeticao"]), []).append((e["turno"], e["texto"] or ""))
+    cacoetes, quer_dizer = [], []
+    for turnos in conversas.values():
+        anterior: set = set()
+        for _, txt in sorted(turnos):
+            marcas = higiene.marcas(txt)
+            qd = higiene.tem_quer_dizer(txt)
+            quer_dizer.append(qd)
+            cacoetes.append(qd or bool(marcas & anterior))
+            anterior = marcas
+    m["taxa_cacoete"] = _taxa(cacoetes)
+    m["taxa_quer_dizer"] = _taxa(quer_dizer)
     # --- latência por camada ---
     lat: dict = {}
-    for camada in ("instinto", "racional", "reflexo", "conflito", "reavaliacao", "integrador", "controle"):
+    for camada in ("instinto", "racional", "voz_interior", "reflexo", "conflito", "reavaliacao", "integrador", "controle"):
         v = _media(r["tempos_s"].get(camada) for r in rs if camada in r["tempos_s"])
         if v is not None:
             lat[camada] = v
@@ -88,7 +103,7 @@ def calcular(execs: list[dict], thetas=THETAS) -> dict:
     for r in rs:
         t = r["tempos_s"]
         totais.append(t["controle"] if "controle" in t else
-                      max(t.get("instinto", 0), t.get("racional", 0)) + t.get("conflito", 0) + t.get("reavaliacao", 0) + t.get("integrador", 0))
+                      max(t.get("instinto", 0), t.get("racional", 0), t.get("voz_interior", 0)) + t.get("conflito", 0) + t.get("reavaliacao", 0) + t.get("integrador", 0))
     lat["total"] = _media(totais)
     m["latencia_s"] = lat
     if not cam:
@@ -113,6 +128,12 @@ def calcular(execs: list[dict], thetas=THETAS) -> dict:
     dc = [r["nota_conflito"].get("diverge_conteudo") for r in cam if r["nota_conflito"].get("diverge_conteudo") is not None]
     m["taxa_diverge_conteudo"] = _taxa(dc) if dc else None
     m["taxa_turnos_com_memoria"] = _taxa(bool(r["memorias_acesas"]) for r in cam)
+    copias = []
+    for r in cam:  # quanto da fala (sem marcas) vem das palavras do rascunho ou da pauta
+        pauta = r.get("pauta") or {}
+        fonte = " ".join([r["rascunho"], *pauta.get("sei", []), *pauta.get("nao_sei", [])])
+        copias.append(higiene.copia_do_racional(" ".join(x for x in (r["rompante"], r["fala"]) if x), fonte))
+    m["copia_do_racional"] = _media(copias)
     sens = [r["sensibilidade"] for r in cam if r.get("sensibilidade")]
     if sens:  # H7: sensibilidade ao instinto (só nas rodadas e versões em que foi ligada)
         m["n_sensibilidade"] = len(sens)
@@ -155,27 +176,129 @@ def calcular(execs: list[dict], thetas=THETAS) -> dict:
     return m
 
 
-def placar(con, rodada_id: str, a: str, b: str) -> dict | None:
-    """Placar do juiz cego de ``a`` contra ``b`` (vale o par nos dois sentidos). None se esse par não foi julgado."""
-    linhas = con.execute(
-        "SELECT versao_a, versao_b, vencedor FROM julgamentos WHERE rodada_id=? AND erro IS NULL AND "
-        "((versao_a=? AND versao_b=?) OR (versao_a=? AND versao_b=?))", [rodada_id, a, b, b, a]).fetchall()
+FAIXA_EQUILIBRADA = (0.67, 1.5)  # razão de palavras entre as duas falas dentro da qual o par conta como de tamanho parecido
+
+
+def _linhas_julgadas(con, rodada_id: str, a: str, b: str, juiz: str | None = None) -> list[dict]:
+    """Julgamentos válidos do par {a, b}, normalizados: ``vencedor`` é "a", "b" ou "empate" em relação às versões pedidas."""
+    q = ("SELECT j.versao_a, j.versao_b, j.vencedor, j.juiz, j.item_id, j.turno, j.repeticao, ea.texto AS ta, eb.texto AS tb "
+         "FROM julgamentos j JOIN execucoes ea ON ea.id=j.execucao_a JOIN execucoes eb ON eb.id=j.execucao_b "
+         "WHERE j.rodada_id=? AND j.erro IS NULL AND j.vencedor IS NOT NULL AND "
+         "((j.versao_a=? AND j.versao_b=?) OR (j.versao_a=? AND j.versao_b=?))")
+    args = [rodada_id, a, b, b, a]
+    if juiz:
+        q += " AND j.juiz=?"
+        args.append(juiz)
+    out = []
+    for x in con.execute(q + " ORDER BY j.id", args):
+        direto = x["versao_a"] == a
+        if x["vencedor"] == "empate":
+            v = "empate"
+        else:
+            v = "a" if (x["vencedor"] == "a") == direto else "b"
+        ta, tb = (x["ta"], x["tb"]) if direto else (x["tb"], x["ta"])
+        out.append({"juiz": x["juiz"], "chave": (x["item_id"], x["turno"], x["repeticao"]), "vencedor": v,
+                    "pa": len(higiene.palavras_da_fala(ta or "")), "pb": len(higiene.palavras_da_fala(tb or ""))})
+    return out
+
+
+def _equilibrado(linha: dict) -> bool:
+    if not linha["pa"] or not linha["pb"]:
+        return False
+    return FAIXA_EQUILIBRADA[0] <= linha["pa"] / linha["pb"] <= FAIXA_EQUILIBRADA[1]
+
+
+def _consenso(linhas: list[dict]) -> list[dict]:
+    """Pares em que dois ou mais juízes votaram e todos deram o mesmo veredito (uma linha por par)."""
+    por_par: dict = {}
+    for x in linhas:
+        por_par.setdefault(x["chave"], []).append(x)
+    return [v[0] for v in por_par.values() if len({y["juiz"] for y in v}) >= 2 and len({y["vencedor"] for y in v}) == 1]
+
+
+def _contar(linhas: list[dict], a: str, b: str) -> dict | None:
     if not linhas:
         return None
-    va = vb = e = 0
-    for x in linhas:
-        if x["vencedor"] == "empate":
-            e += 1
-        elif (x["vencedor"] == "a") == (x["versao_a"] == a):
-            va += 1
-        else:
-            vb += 1
-    n = va + vb + e
+    va = sum(1 for x in linhas if x["vencedor"] == "a")
+    vb = sum(1 for x in linhas if x["vencedor"] == "b")
+    e = len(linhas) - va - vb
+    n = len(linhas)
     taxa = (va + 0.5 * e) / n
     return {"a": a, "b": b, "vitorias_a": va, "vitorias_b": vb, "empates": e, "n": n, "taxa_a": round(taxa, 4),
-            "ic95_a": wilson(va + 0.5 * e, n), "custo_usd": round(sum(r[0] for r in con.execute(
-                "SELECT custo_usd FROM julgamentos WHERE rodada_id=? AND ((versao_a=? AND versao_b=?) OR (versao_a=? AND versao_b=?))",
-                [rodada_id, a, b, b, a])), 6)}
+            "ic95_a": wilson(va + 0.5 * e, n)}
+
+
+def placar(con, rodada_id: str, a: str, b: str, juiz: str | None = None, filtro: str | None = None) -> dict | None:
+    """Placar do juiz cego de ``a`` contra ``b`` (vale o par nos dois sentidos). None se esse par não foi julgado.
+
+    ``juiz``: só os votos de um juiz (padrão: todos os juízes da rodada juntos). ``filtro``: "equilibrado" (só pares cuja
+    razão de palavras entre as duas falas está em 0,67 a 1,5), "consenso" (só pares em que os juízes concordam; exige
+    dois ou mais juízes) ou "consenso+equilibrado"."""
+    linhas = _linhas_julgadas(con, rodada_id, a, b, juiz)
+    fs = (filtro or "").split("+")
+    if "consenso" in fs:
+        linhas = _consenso(linhas)
+    if "equilibrado" in fs:
+        linhas = [x for x in linhas if _equilibrado(x)]
+    r = _contar(linhas, a, b)
+    if r is None:
+        return None
+    r["custo_usd"] = round(sum(x[0] for x in con.execute(
+        "SELECT custo_usd FROM julgamentos WHERE rodada_id=? AND ((versao_a=? AND versao_b=?) OR (versao_a=? AND versao_b=?))"
+        + (" AND juiz=?" if juiz else ""), [rodada_id, a, b, b, a] + ([juiz] if juiz else []))), 6)
+    return r
+
+
+def juizes_da_rodada(con, rodada_id: str, a: str, b: str) -> list[str]:
+    return sorted({x["juiz"] for x in _linhas_julgadas(con, rodada_id, a, b) if x["juiz"]})
+
+
+def concordancia(con, rodada_id: str, a: str, b: str) -> dict | None:
+    """Entre os pares julgados por dois ou mais juízes: fração em que todos deram o mesmo vencedor (empate conta como veredito)."""
+    por_par: dict = {}
+    for x in _linhas_julgadas(con, rodada_id, a, b):
+        por_par.setdefault(x["chave"], []).append(x)
+    multi = [v for v in por_par.values() if len({y["juiz"] for y in v}) >= 2]
+    if not multi:
+        return None
+    ok = sum(1 for v in multi if len({y["vencedor"] for y in v}) == 1)
+    por_dupla: dict = {}
+    for v in multi:
+        for i, x in enumerate(v):
+            for y in v[i + 1:]:
+                if x["juiz"] != y["juiz"]:
+                    d = por_dupla.setdefault("|".join(sorted((x["juiz"], y["juiz"]))), [0, 0])
+                    d[0] += x["vencedor"] == y["vencedor"]
+                    d[1] += 1
+    return {"n_pares": len(multi), "concordam": ok, "taxa": round(ok / len(multi), 4),
+            "por_dupla": {k: round(v[0] / v[1], 4) for k, v in por_dupla.items()}}
+
+
+def vies_de_comprimento(con, rodada_id: str, a: str, b: str, juiz: str | None = None) -> dict | None:
+    """Fração dos pares decididos (sem empate e de tamanhos diferentes) em que o vencedor é a fala mais curta."""
+    linhas = [x for x in _linhas_julgadas(con, rodada_id, a, b, juiz) if x["vencedor"] != "empate" and x["pa"] != x["pb"]]
+    if not linhas:
+        return None
+    curtas = sum(1 for x in linhas if (x["vencedor"] == "a") == (x["pa"] < x["pb"]))
+    return {"n": len(linhas), "vencedor_mais_curto": curtas, "taxa": round(curtas / len(linhas), 4)}
+
+
+def resumo_do_juiz(con, rodada_id: str, a: str, b: str) -> dict | None:
+    """Tudo o que a Etapa 0 mede num par: placar por juiz, concordância, placar de consenso, placar equilibrado por
+    tamanho e viés de comprimento. None se o par não foi julgado."""
+    juizes = juizes_da_rodada(con, rodada_id, a, b)
+    if not juizes:
+        return None
+    return {
+        "juizes": juizes,
+        "por_juiz": {j: placar(con, rodada_id, a, b, juiz=j) for j in juizes},
+        "concordancia": concordancia(con, rodada_id, a, b),
+        "consenso": placar(con, rodada_id, a, b, filtro="consenso"),
+        "equilibrado": placar(con, rodada_id, a, b, filtro="equilibrado"),
+        "equilibrado_por_juiz": {j: placar(con, rodada_id, a, b, juiz=j, filtro="equilibrado") for j in juizes},
+        "vies_de_comprimento": {"geral": vies_de_comprimento(con, rodada_id, a, b),
+                                "por_juiz": {j: vies_de_comprimento(con, rodada_id, a, b, j) for j in juizes}},
+    }
 
 
 def metricas_da_rodada(con, rodada_id: str, versao: str) -> dict:

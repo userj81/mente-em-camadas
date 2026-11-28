@@ -7,24 +7,24 @@ que declaram ``racional_ve_painel = true`` e obriga o instinto a terminar antes 
 from __future__ import annotations
 
 from .config import Config
-from .racional import PAPEL, Rascunho, _interpretar, _personagem, _historico_texto, sistema_com_personagem, SISTEMA
+from .racional import PAPEL, Rascunho, _interpretar, _personagem, _historico_texto, sistema_com_personagem, sistema_do_racional, SISTEMA
 from .transporte import Transporte
 
 
-def montar_mensagens(mensagem: str, painel_em_texto: str, historico=(), personagem: str | None = None) -> list[dict]:
+def montar_mensagens(mensagem: str, painel_em_texto: str, historico=(), personagem: str | None = None, sistema: str = SISTEMA) -> list[dict]:
     usuario = ""
     if historico:
         usuario += "CONVERSA ATÉ AGORA:\n" + _historico_texto(historico) + "\n\n"
     usuario += (
         "MENSAGEM RECEBIDA:\n" + mensagem +
-        "\n\nREAÇÃO INSTINTIVA (feita por outra parte, em números; leve em conta ao escrever o rascunho):\n" + painel_em_texto
+        "\n\nREAÇÃO INSTINTIVA (feita por outra parte, em números; leve em conta ao escrever o rascunho ou a pauta):\n" + painel_em_texto
     )
-    return [{"role": "system", "content": sistema_com_personagem(SISTEMA, personagem)}, {"role": "user", "content": usuario}]
+    return [{"role": "system", "content": sistema_com_personagem(sistema, personagem)}, {"role": "user", "content": usuario}]
 
 
 async def pensar_informado(transporte: Transporte, cfg: Config, mensagem: str, painel_em_texto: str, historico=()) -> Rascunho:
     texto = await transporte.chat(
-        cfg.modelo_racional, montar_mensagens(mensagem, painel_em_texto, historico, _personagem(cfg)),
+        cfg.modelo_racional, montar_mensagens(mensagem, painel_em_texto, historico, _personagem(cfg), sistema_do_racional(cfg)),
         max_tokens=cfg.max_tokens_racional, temperatura=0.4,
     )
-    return _interpretar(texto)
+    return _interpretar(texto, cfg.saida_racional)

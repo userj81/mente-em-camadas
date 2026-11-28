@@ -164,15 +164,23 @@ class TransporteMock(Transporte):
         if "PAPEL: racional" in sistema:
             await asyncio.sleep(self.atrasos["racional"])
             self._depois("chat", modelo, uso)
+            self._sistema = sistema  # chamadas concorrentes (voz interior) podem ter trocado o estado durante a espera
             return self._racional(usuario)
         if "PAPEL: integrador" in sistema:
             await asyncio.sleep(self.atrasos["integrador"])
             self._depois("chat", modelo, uso)
+            self._sistema = sistema
             return self._integrador(usuario)
         if "PAPEL: controle" in sistema:
             await asyncio.sleep(self.atrasos["integrador"])
             self._depois("chat", modelo, uso)
+            self._sistema = sistema
             return self._controle(usuario)
+        if "PAPEL: voz interior" in sistema:
+            self._depois("chat", modelo, uso)
+            if "O QUE O SEU INSTINTO MEDIU" in usuario:
+                return "Sinto o peito apertar e uma vontade de responder logo."
+            return "Algo nisso me incomoda e eu não sei bem dizer o quê."
         if "PAPEL: juiz" in sistema:
             self._depois("chat", modelo, uso)
             return self._juiz(usuario)
@@ -217,13 +225,25 @@ class TransporteMock(Transporte):
             texto += " Estou levando a sua reação em conta."
         if "REAÇÃO INSTINTIVA" in usuario:  # racional que vê o painel: contágio simulado
             texto += " Isso mexeu comigo, e eu sinto."
+        if "SAÍDA EM PAUTA" in self._sistema:
+            partes = [x for x in re.split(r"(?<=[.!?]) +", texto) if x]
+            d = {"raciocinio": "passo 1: ler; passo 2: levantar o que importa", "fatos": partes[:1], "o_que_dizer": partes[1:] or partes,
+                 "sei": ["o essencial da pergunta"], "nao_sei": [], "confianca": 0.8}
+            if '"releitura"' in usuario:
+                d["releitura"] = "Provavelmente quis dizer algo menos hostil do que parece."
+            return json.dumps(d, ensure_ascii=False)
         d = {"raciocinio": "passo 1: ler; passo 2: responder com calma", "rascunho": texto, "confianca": 0.8}
         if '"releitura"' in usuario:
             d["releitura"] = "Provavelmente quis dizer algo menos hostil do que parece."
         return json.dumps(d, ensure_ascii=False)
 
     def _integrador(self, usuario: str) -> str:
-        rascunho = usuario.split("RASCUNHO (conteúdo correto, vindo da parte racional):\n", 1)[1].split("\n\nPAINEL", 1)[0]
+        if "PAUTA (material" in usuario:
+            bloco = usuario.split("O QUE PRECISA SER DITO:\n", 1)[1].split("\nO QUE A PARTE RACIONAL SABE", 1)[0]
+            rascunho = " ".join(x[2:].strip() for x in bloco.splitlines() if x.startswith("- "))
+        else:
+            rascunho = usuario.split("RASCUNHO (conteúdo correto, vindo da parte racional):\n", 1)[1].split("\n\nPAINEL", 1)[0]
+        sem_cacoete = "sem regras fixas de forma" in usuario
         regras = re.findall(r"^- \[(\w+)\]", usuario, flags=re.M)
         reflexo = re.search(r"reflexo escolhido: (\w+)", usuario)
         reflexo = reflexo.group(1) if reflexo else ""
@@ -244,6 +264,8 @@ class TransporteMock(Transporte):
         if "MODO: rompante" in usuario:
             frases = {"ataque": "[bufa] Ah, vai, que absurdo!", "silencio": "[silêncio] Como é que é?", "suspiro": "[suspira] Pra mim chega."}
             romp = frases.get(reflexo, "[interrompe] Peraí!")
+            if sem_cacoete:
+                return json.dumps({"rompante": romp, "fala": texto}, ensure_ascii=False)
             return json.dumps({"rompante": romp, "fala": "[pausa] Quer dizer... desculpa, não é isso. " + texto}, ensure_ascii=False)
         return json.dumps({"rompante": None, "fala": texto}, ensure_ascii=False)
 

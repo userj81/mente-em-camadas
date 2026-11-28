@@ -51,7 +51,15 @@ def regras_ativas(p: Painel, cortes: dict | None = None) -> list[Regra]:
     return ativas
 
 
-def regras_em_texto(p: Painel, cortes: dict | None = None) -> str:
+SEM_REGRAS = (
+    "(sem regras fixas de forma: o painel decide. Deixe o tom e a forma nascerem do que a pessoa sente, do jeito que "
+    "ela falaria. Não use marcas de tom nem autocorreção por hábito, e não repita a mesma marca de um turno para o outro.)"
+)
+
+
+def regras_em_texto(p: Painel, cortes: dict | None = None, cacoetes: str = "regras") -> str:
+    if cacoetes == "nenhum":
+        return SEM_REGRAS
     ativas = regras_ativas(p, cortes)
     if not ativas:
         return "(nenhuma regra de forma ativa: mantenha o tom do rascunho)"
