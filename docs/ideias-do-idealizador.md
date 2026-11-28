@@ -114,3 +114,10 @@ modelo parte dos dados do Jev, e outro em que ele lê a conversa direto. Palavra
 do que número.
 
 → Virou a hipótese H10 ("voz interior"), testada na etapa 1 do [plano da V2](plano-v2.md).
+
+### A base tem personalidade
+
+Votei às cegas em mais de 20 pares. De forma geral, gostei: a escrita está com uma personalidade melhor. Não é aquela
+fala de assistente, com as regras chatas da comunicação perfeita. Dá para manter essa base e trabalhar em cima dela.
+
+→ Os votos estão em [o primeiro juiz humano](diario/2026-11-28-primeiro-juiz-humano.md).
