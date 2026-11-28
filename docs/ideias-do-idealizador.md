@@ -1,0 +1,92 @@
+# Ideias do idealizador
+
+Este arquivo reúne, em primeira pessoa, as ideias e percepções do idealizador do projeto, tiradas das conversas de
+desenvolvimento e reescritas só para ficar mais claras. São perspectivas pessoais, não conclusões: algumas vêm de
+outras ideias que ainda não têm tanto fundamento. O projeto segue essa linha de raciocínio e testa cada uma delas.
+
+---
+
+## 28/11/2026
+
+### Uma conversa, não um tratado
+
+Eu posso estar completamente errado. Isto é uma conversa, e o conceito vem de outras ideias que eu ainda não estudei a
+fundo. Mas é essa a linha de raciocínio que eu estou seguindo, e por isso as minhas ideias entram aqui junto com o
+resto: elas mostram de onde o projeto vem.
+
+### A ciência é referência, não regra
+
+A gente busca racionalidade, mas precisa provar os nossos conceitos, mesmo os que ainda não têm base científica.
+O projeto é baseado na estrutura de uma IA, e a validação acontece em tempo real. Usamos como referência conceitos que
+já foram estudados, mas tudo aqui é pesquisa. Se descobrirmos uma forma nova de fazer e provarmos que ela é melhor, é
+ela que entra.
+
+### Teste, não achismo
+
+Não vou mais decidir com base em achismo. Eu já passei o conceito, o que eu acho e o que eu penso. O resto é teste. Não
+é escolher entre A e B: faz-se A, faz-se B, valida-se, e se A for melhor, fica A.
+
+### Sinapses: palavras e memórias causam sentimentos
+
+Todas as palavras têm significados, e os significados causam sentimentos. As memórias também: lembrar de algo que a
+gente viveu traz de volta o que a gente sentiu. Como o Jev é muito barato, dá para rodar várias cadeias de pensamento ao
+mesmo tempo.
+
+A ideia é ter um banco de conceitos e um banco vetorial. O banco de conceitos deixa a mente entender os problemas e as
+questões, e também "sentir", já que estamos simulando. O Jev puxa do banco vetorial, por exemplo por porcentagem:
+palavra X, sentimento Y. Isso dá corpo ao pensamento e mais corpo aos sentimentos.
+
+A loucura do pensamento humano é que a gente não pensa só X e Y: pensa todas as letras do alfabeto ao mesmo tempo,
+processa, sente, racionaliza e fala em questão de milissegundos. É daí que muitas vezes nasce a genialidade, a
+autenticidade, os sentimentos, a percepção e o senso.
+
+→ Virou a especificação da V2: [v2-banco-de-conceitos.md](v2-banco-de-conceitos.md).
+
+### Testar em muitas situações e anotar tudo
+
+Temos que testar a mente em situações diversas e anotar tudo, para entender como ela reage, o que faz e o que sente.
+Isso tem que ficar documentado, em rodadas de teste que servem para aperfeiçoar.
+
+→ Virou o [catálogo de situações](catalogo-de-situacoes.md) e o caderno de observação de cada rodada.
+
+### A personalidade nasce das memórias
+
+Não existe personalidade ruim. Podemos criar personas com histórias de vida, memórias, momentos ruins e momentos bons,
+e tudo isso entra na conversa, dentro do conceito de várias coisas acontecendo ao mesmo tempo. O banco de memórias é o
+que dá personalidade ao agente: ele responde com base no que viveu, assim como cada ser humano. É por isso que cada
+pessoa tem a sua particularidade.
+
+Mais para a frente, com o projeto rodando bem, a mente passa a criar e salvar memórias dela mesma: do trabalho que faz,
+do trabalho que já fez, das situações por que passou. No caso, o trabalho dela vai ser o de atendente.
+
+→ Virou [personas-e-memoria.md](personas-e-memoria.md).
+
+### O racional sem regras de assistente
+
+Para funcionar, o modelo racional precisa ser um modelo sem tantas regras e restrições. Senão, ele responde como
+assistente, e não como gente.
+
+### A imperfeição é humana
+
+Chegamos a uma era de modelos de IA treinados para serem perfeitos: saber tudo, saber agir, saber falar. Mas o ser
+humano não é feito para ser perfeito, e o próprio conceito de perfeição numa pessoa é estranho.
+
+Na minha visão, que vamos testar, um modelo mais leve e sem restrições age melhor. Imagine estar o tempo todo com regras
+e mais regras na cabeça: você age de um jeito diferente diante das situações. Os modelos muito fortes e muito
+inteligentes racionalizam demais o sentimento e perdem a sensibilidade, que é uma característica humana.
+
+O bom aqui não é o modelo ideal, que fala perfeito. É o que se parece mais com gente: mais humanizado, mais sensível,
+mais submetido aos próprios sentimentos.
+
+→ Virou a hipótese H7: [conceito-imperfeicao.md](conceito-imperfeicao.md).
+
+### Não precisa saber tudo
+
+Assim como um ser humano, a mente não precisa saber tudo. Se eu paro uma pessoa qualquer na rua e pergunto sobre um
+conceito de física, ela não vai responder na hora, porque não estudou isso, e nem por isso é menos humana.
+
+Se a mente tem esse corpo e esse raciocínio, depois eu passo para ela os conceitos de que precisa, pelo banco vetorial,
+e ela trabalha com o que recebeu. Se vai ser uma IA de atendimento ao público ou de qualquer outra coisa, ela recebe o
+conceito para aquele trabalho. Por isso, errar ou não errar não pesa 100% aqui: o objetivo é a humanização de fato.
+
+→ Virou a hipótese H8, na mesma página.
