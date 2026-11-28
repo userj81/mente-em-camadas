@@ -193,6 +193,11 @@ async def _julgar(con, rid, r: dict, transporte: Transporte) -> None:
             eb = execs.get((b, item, t, rep))
             if not eb:
                 continue
+            ja = con.execute(
+                "SELECT 1 FROM julgamentos WHERE rodada_id=? AND versao_a=? AND versao_b=? AND item_id=? AND turno=?"
+                " AND repeticao=? AND juiz=? AND erro IS NULL", (rid, a, b, item, t, rep, jz.id)).fetchone()
+            if ja:  # já julgado por este juiz: retomar e rejulgar não pagam duas vezes
+                continue
             custo0 = transporte.custo_total
             anteriores = itens[item].turnos[:t][-3:] if item in itens else None
             try:
