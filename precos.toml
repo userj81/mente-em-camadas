@@ -36,6 +36,6 @@ saida = 3.00
 fonte = "Listagem do OpenRouter, 28/11/2026"
 
 [modelos."deepseek/deepseek-v4-pro"]
-entrada = 0.41
-saida = 0.41
-fonte = "SUPOSIÇÃO conservadora (preço único aproximado, não conferido na listagem); confirmar o id e o preço antes de rodar o juiz"
+entrada = 0.89
+saida = 1.507
+fonte = "Listagem do OpenRouter, 28/11/2026"
