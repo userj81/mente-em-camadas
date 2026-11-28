@@ -32,7 +32,11 @@ descontada.
 - O integrador escreve a fala a partir do sentimento, das memórias e da persona, com a pauta como material.
 - Saem os cacoetes de regra fixa; o vazamento nasce do conflito entre o painel e a pauta.
 
-**A/B:** rascunho × pauta. **Pronto quando:** menos de 40% das palavras da fala vêm do racional, a frequência de cacoete
+- **H10 · voz interior:** um modelo leve, só de sentimento, traduz o painel do Jev em 1 a 3 frases do que a persona
+  sente, e o integrador recebe isso junto com os números. Dois braços: a voz parte do painel do Jev, ou lê a mensagem
+  direto, sem o Jev (para saber se o ganho vem do Jev ou só de ter o sentimento em palavras).
+
+**A/B:** rascunho × pauta; só painel × painel + voz interior (do Jev × da mensagem). **Pronto quando:** menos de 40% das palavras da fala vêm do racional, a frequência de cacoete
 cai a nível do controle, e a versão com pauta vence o controle nos dois juízes.
 
 ## Etapa 2 · Memória viva

@@ -105,3 +105,12 @@ Por enquanto, as personas podem ser simuladas, mas com detalhe total: histórias
 
 → Virou a hipótese H9 em [v2-banco-de-conceitos.md](v2-banco-de-conceitos.md) e as três personas simuladas em
 `personas/`.
+
+### O sentimento dito em palavras
+
+Em vez de usar só o Jev, dá para pôr um outro modelo leve, só para sentimento. Ele processa o que o Jev devolveu e, em
+vez de passar adiante só os números, passa o sentimento em palavras. E vale fazer dois testes juntos: um em que esse
+modelo parte dos dados do Jev, e outro em que ele lê a conversa direto. Palavra deve ter mais impacto na hora de falar
+do que número.
+
+→ Virou a hipótese H10 ("voz interior"), testada na etapa 1 do [plano da V2](plano-v2.md).
