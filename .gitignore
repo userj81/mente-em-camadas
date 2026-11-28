@@ -13,3 +13,4 @@ node_modules/
 .DS_Store
 # saídas locais de teste
 saidas/
+*.egg-info/

@@ -1,0 +1,23 @@
+[project]
+name = "mente-em-camadas"
+version = "0.1.0"
+description = "Instinto, razão e integrador: uma fala que nasce do conflito entre duas mentes de velocidades diferentes."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["mente*"]
+
+[tool.pytest.ini_options]
+testpaths = ["testes"]
+pythonpath = ["."]
+cache_dir = "saidas/.pytest_cache"
