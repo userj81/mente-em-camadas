@@ -1,0 +1,15 @@
+# segredos
+.env
+.env.*
+*.key
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# node
+node_modules/
+# sistema
+.DS_Store
+# saídas locais de teste
+saidas/
