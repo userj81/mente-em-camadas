@@ -1,0 +1,34 @@
+id = "v4-helena-porto-alegre"
+descricao = "Versão combinada com tudo que venceu a V1 na bateria A/B nº 1 (persona nos dois, memórias, comprimento proporcional, racional vendo o painel, humor persistente), com a persona simulada Helena."
+base = "v3-helena-porto-alegre"
+muda = ["humor.ativo", "limite_comprimento", "racional_ve_painel"]
+controle = "controle-helena-porto-alegre"
+
+[hipotese]
+hipotese = '''Somando as variantes que venceram a V1 isoladamente, a mente em camadas passa a vencer o controle com a mesma persona por prompt.'''
+fonte = '''docs/diario/2026-11-28-bateria-ab-1.md: persona 22×1, comprimento proporcional 19×4, racional vendo o painel 18×5, humor persistente 15×8 contra a V1; com persona, empate com o controle (12×11).'''
+metrica = '''Placar do juiz cego contra controle-helena-porto-alegre.'''
+confirma = '''O juiz prefere a versão combinada em 60% ou mais dos pares.'''
+refuta = '''O juiz prefere a versão combinada em 50% ou menos dos pares.'''
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa"
+op = ">="
+valor = 0.6
+
+[[hipotese.refuta_se]]
+metrica = "juiz_taxa"
+op = "<="
+valor = 0.5
+
+[persona]
+id = "helena-porto-alegre"
+
+[config]
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "proporcional"
+racional_ve_painel = true
+
+[config.humor]
+ativo = true
