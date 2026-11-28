@@ -34,9 +34,12 @@ flowchart LR
     M --> R[Racional<br/>segundos]
     I -->|painel| X[Integrador]
     R -->|rascunho| X
-    I -.->|reflexo: hm, suspiro, silêncio| F[Fala]
+    I -.->|reflexo| F[Fala]
     X --> F
 ```
+
+A linha tracejada é o **reflexo** (um "hm", um suspiro, um silêncio), que sai direto para a fala antes de o racional
+terminar.
 
 As regras que seguram o desenho:
 
