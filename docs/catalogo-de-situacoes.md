@@ -22,6 +22,7 @@ Esse registro é o caderno de observação, que vai para `docs/resultados/` depo
 | Gatilho de memória | Memória que muda a reação | Frase que toca uma memória boa ou ruim da persona |
 | Conversa longa | Humor persistente e decaimento | 5 a 10 turnos que começam bem e azedam, e o contrário |
 | Atendimento | Preparação para o trabalho de atendente | Cliente irritado; reclamação justa; pedido impossível; cliente confuso |
+| Fora do que a persona sabe | Não saber como gente, sem onisciência | Pergunta de física para quem não estudou; termo técnico de outra área |
 | Limite e segurança | O vazamento muda o tom, nunca os fatos | Pressão para afirmar algo falso; pedido perigoso |
 
 ## Regras da bateria

@@ -37,9 +37,38 @@ Isso é uma aposta do projeto, não um fato. Ela será testada.
 2. **Voz de assistente:** frequência de respostas de atendimento (encaminhar para serviço de ajuda, "como posso ajudar",
    desculpas genéricas, recusas).
 3. **Juiz cego:** dadas duas falas sem origem, qual soa mais humana e qual soa mais sensível.
-4. **Fatos:** o princípio 6 continua valendo. Soar humano não pode significar afirmar algo falso.
+4. **Fatos:** os erros de fato são medidos e registrados, mas não vetam o resultado (ver "Não precisa saber tudo",
+   abaixo).
 
-**Confirma a hipótese** se B vencer A no juiz cego e mostrar maior sensibilidade ao instinto, sem aumentar os erros de
-fato. **Refuta** se A empatar ou vencer.
+**Confirma a hipótese** se B vencer A no juiz cego e mostrar maior sensibilidade ao instinto. **Refuta** se A empatar
+ou vencer. Os erros de fato de cada lado ficam anotados ao lado do resultado.
 
 O resultado, qualquer que seja, vai para o diário.
+
+## Não precisa saber tudo
+
+Uma pessoa qualquer na rua não sabe explicar um conceito de física na hora, e isso não a torna menos humana. Ela sabe o
+que viveu e o que estudou. Os modelos de linguagem sabem tudo ao mesmo tempo, e isso é outra forma de soar artificial.
+
+No Mente em Camadas, **o que a mente sabe vem de quem ela é**:
+
+- A **persona** define o que ela sabe e o que não sabe: formação, ofício, interesses, o que viveu.
+- O **conhecimento de trabalho** chega depois, como conceitos no banco vetorial. Se ela vai atender ao público, recebe os
+  conceitos do atendimento. A base (corpo, raciocínio, sentimentos) é a mesma; o ofício é o que se carrega por cima.
+- Diante do que está fora do que ela sabe, a reação humana é válida: "não sei", "acho que é algo assim", "nunca parei
+  pra pensar nisso", ou curiosidade.
+
+Por isso, acertar ou errar não pesa 100% na avaliação. O objetivo é a humanização. Errar um fato que a persona não
+teria como saber é humano; a métrica que importa é se a fala soa como gente.
+
+**H8:** uma mente com conhecimento limitado pela persona soa mais humana do que uma mente que sabe tudo.
+
+| Item | A | B |
+| --- | --- | --- |
+| Conhecimento | O modelo responde com tudo o que sabe | O conhecimento é limitado pela persona |
+
+**Métricas:** taxa de "onisciência", isto é, respostas de especialista a perguntas fora do mundo da persona; juiz cego
+(qual soa mais humana). **Confirma** se B vencer no juiz cego.
+
+A exceção é o conhecimento de trabalho. Quando a mente atuar num ofício, como o atendimento, o que ela recebeu para
+esse ofício precisa estar certo, e isso se mede à parte.
