@@ -27,6 +27,7 @@ registro e não conta como prova. Hipóteses sobre soar como gente ficam sem tes
 | H17 | O que acende deve mudar o estado de quem fala sem ser dito em palavras a ele | voto de 28/11 | em construção | Observado depois do voto do lote 5 | Abas só no painel × abas também na fala |
 | H18 | Um agente que planeja a solução (modelo, neurônios do Jev ou os dois), com ações executadas, resolve melhor que um modelo único com as mesmas ações | idealizador | em construção | Sem experimento; as baterias atuais não medem situação inteira | Simulação de ponta a ponta: problema resolvido, ações indevidas, turnos, tempo e custo |
 | H19 | Neurônios de fala (e uma só conta de ativação para conceito, memória, fala e ação) respondem mais rápido e mais barato sem resolver pior | idealizador | não testada | Sem experimento | Na simulação: turnos respondidos por fala acesa, resolução, repetição, tempo e custo |
+| H20 | Bancos de conceitos de atendimento, venda e da própria persona resolvem mais situações que o banco geral | idealizador | não testada | Banco geral v2 rotulado (2.076 conceitos, US$ 0,046) | Simulação: resolvido, objeção contornada sem mentir, ações indevidas |
 
 ## Decisões de arquitetura já medidas
 

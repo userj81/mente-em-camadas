@@ -190,3 +190,13 @@ construção: um simulador em que o outro lado reage, com sucesso conferido pelo
 → Virou a hipótese H19. Proposta de partida: um só tipo de unidade para conceito, memória, fala e ação, cada uma com uma
 força calculada por relevância (Jev), proximidade (vetor), sintonia de humor, cansaço (usada há pouco) e histórico de
 acerto nas situações resolvidas. Fala que passa de um limiar alto pode sair direto, sem o modelo que pensa.
+
+## Conceitos de atendimento, venda e da própria persona (28/11/2026)
+
+> Personalizamos e criamos memórias, e isso ajudou o projeto. No banco de conceitos, podemos fazer versões com memórias
+> da persona e com técnicas de venda e atendimento, perspectivas para resolver problemas e respostas a objeções de venda.
+> Assim vamos treinando um modelo de atendimento muito bom. O conceito está levando para esse lado.
+
+→ Virou a hipótese H20. Bancos por camada: o geral (v2), um de atendimento (técnicas, caminhos de resolução, objeções e
+como responder, cada item com quando se aplica) e um da persona (o que ela viveu e sabe). Medida na simulação de ponta a
+ponta, contra o banco geral: problema resolvido, objeção contornada sem mentir, ações indevidas.
