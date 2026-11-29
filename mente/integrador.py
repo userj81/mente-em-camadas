@@ -64,6 +64,14 @@ def texto_da_pauta_para_o_integrador(r: Rascunho) -> str:
                        f"CONFIANÇA: {r.confianca:.2f}"])
 
 
+REGRA_DOS_RESULTADOS = (
+    "REGRA DOS RESULTADOS: afirme como feito SÓ o que está FEITO. AGUARDANDO CONFIRMAÇÃO não foi feito: em palavras suas, "
+    "diga o que vai fazer e pergunte se pode. PRECISA DO CLIENTE: peça esse dado. NEGADO: diga o motivo com naturalidade. "
+    "FALHOU: diga que o sistema não respondeu e o que acontece agora (conferir ou uma pessoa assumir); nunca invente o "
+    "resultado e nunca peça um momento sem dizer o que vem depois. Números, datas e valores só dos resultados."
+)
+
+
 @dataclass
 class Fala:
     rompante: str | None
@@ -107,7 +115,7 @@ def abas_em_texto(abas: list[dict]) -> str:
 def montar_mensagens(mensagem: str, rascunho: Rascunho, painel: Painel, nota: Nota, modo: str, cortes: dict | None = None,
                      personagem: str | None = None, memorias: list[dict] | None = None, limite_palavras: int | None = None,
                      voz_interior: str | None = None, saida: str = "rascunho", cacoetes: str = "regras",
-                     abas: list[dict] | None = None, memoria_uso: str = "informar") -> list[dict]:
+                     abas: list[dict] | None = None, memoria_uso: str = "informar", resultados: str | None = None) -> list[dict]:
     """Só entra aqui o que o princípio 4 permite: texto do rascunho (sem raciocínio), painel, nota e modo.
 
     Opcionais (por versão): ficha da persona, memórias acesas, abas em foco e limite de comprimento."""
@@ -162,6 +170,9 @@ def montar_mensagens(mensagem: str, rascunho: Rascunho, painel: Painel, nota: No
     if abas:
         usuario += ("\n\nABAS EM FOCO (o que está aceso na cabeça da pessoa agora; podem tingir o tom ou puxar um desvio, "
                     "nunca os fatos; não recite a lista):\n" + abas_em_texto(abas))
+    if resultados:  # H19: o que o sistema fez ANTES de você falar; os únicos fatos sobre ações
+        usuario += ("\n\nRESULTADOS DAS AÇÕES NESTE TURNO (o sistema já agiu antes de você falar; estes são os únicos fatos sobre o "
+                    "que foi feito):\n" + resultados + "\n\n" + REGRA_DOS_RESULTADOS)
     if limite_palavras:
         usuario += f"\n\nLIMITE DE COMPRIMENTO: no máximo {limite_palavras} palavras no total (rompante e fala somados). Conversa é curta."
     sistema = (SISTEMA_PAUTA if pauta else SISTEMA) + ("\nPERSONAGEM: " + personagem if personagem else "")
@@ -180,12 +191,13 @@ def _interpretar(texto: str, modo: str) -> tuple[str | None, str]:
 
 
 async def falar(transporte: Transporte, cfg: Config, mensagem: str, rascunho: Rascunho, painel: Painel, nota: Nota, modo: str,
-                memorias: list[dict] | None = None, voz_interior: str | None = None, abas: list[dict] | None = None) -> Fala:
+                memorias: list[dict] | None = None, voz_interior: str | None = None, abas: list[dict] | None = None,
+                resultados: str | None = None) -> Fala:
     pers = prompt_da_persona(cfg, "integrador")
     lim = limite_de_palavras(painel, cfg.comprimento) if cfg.limite_comprimento == "proporcional" else None
     em_palavras = abas if cfg.abas_na_fala else None  # H17: sem elas, as abas só chegam pelo painel já misturado
     msgs = montar_mensagens(mensagem, rascunho, painel, nota, modo, cfg.cortes, pers, memorias, lim, voz_interior,
-                            cfg.saida_racional, cfg.cacoetes, em_palavras, cfg.memoria_uso)
+                            cfg.saida_racional, cfg.cacoetes, em_palavras, cfg.memoria_uso, resultados)
     maxtok = cfg.max_tokens_integrador if lim is None else min(cfg.max_tokens_integrador, max(80, int(lim * 3.5)))
     texto = await transporte.chat(cfg.modelo_integrador, msgs, max_tokens=maxtok, temperatura=0.8)
     romp, fala = _interpretar(texto, modo)

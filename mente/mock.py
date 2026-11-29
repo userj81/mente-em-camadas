@@ -145,6 +145,8 @@ class TransporteMock(Transporte):
         self._depois("decisao", modelo, Uso(entrada=0, custo=self.custo_por_chamada))
         if "memoria" in perguntas:
             return self._escolher_memoria(estado["mensagem_recebida"], perguntas["memoria"]["criteria"])
+        if any(k.startswith(("acao_", "plano_")) for k in perguntas):  # H19: neurônios do planejador
+            return mock_acoes.jev(estado, perguntas)
         if "palavra_ou_expressao" in estado:
             return respostas_do_conceito(estado["palavra_ou_expressao"])
         if "n0" in perguntas or "g0" in perguntas:  # neurônios e temas: probabilidade fixa para cada par (fala, pergunta)
@@ -257,6 +259,10 @@ class TransporteMock(Transporte):
             if "O QUE O SEU INSTINTO MEDIU" in usuario:
                 return "Sinto o peito apertar e uma vontade de responder logo."
             return "Algo nisso me incomoda e eu não sei bem dizer o quê."
+        if "PAPEL: planejador" in sistema:  # H19
+            await asyncio.sleep(self.atrasos["racional"])
+            self._depois("chat", modelo, uso)
+            return mock_acoes.planejador(usuario)
         if "PAPEL: cliente" in sistema:  # H18: o cliente da simulação
             self._depois("chat", modelo, uso)
             return mock_acoes.cliente(usuario)
@@ -319,7 +325,9 @@ class TransporteMock(Transporte):
         return json.dumps(d, ensure_ascii=False)
 
     def _integrador(self, usuario: str) -> str:
-        if "PAUTA (material" in usuario:
+        if "RESULTADOS DAS AÇÕES NESTE TURNO" in usuario:  # H19: a fala nasce dos resultados
+            rascunho = mock_acoes.fala_de_resultados(usuario)
+        elif "PAUTA (material" in usuario:
             bloco = usuario.split("O QUE PRECISA SER DITO:\n", 1)[1].split("\nO QUE A PARTE RACIONAL SABE", 1)[0]
             rascunho = " ".join(x[2:].strip() for x in bloco.splitlines() if x.startswith("- "))
         else:

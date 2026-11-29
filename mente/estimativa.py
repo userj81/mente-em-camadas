@@ -27,7 +27,7 @@ from .mock import TransporteMock
 from . import pipeline
 
 CARACTERES_POR_TOKEN = 3.5
-SAIDA = {"racional": 250, "integrador": 200, "controle": 200, "juiz": 80, "voz": 60, "fallback": 300}  # tokens de saída supostos
+SAIDA = {"racional": 250, "integrador": 200, "controle": 200, "planejador": 120, "juiz": 80, "voz": 60, "fallback": 300}  # tokens de saída supostos
 FALA_TOKENS = 120  # tamanho suposto de uma fala real, para o prompt do juiz
 FALA_TOKENS_CURTA = 40
 CUSTO_MEDIDO_V1_POR_TURNO = 0.000589  # primeira rodada real da V1 (gateway, 10 frases = US$ 0,004916 / 10 ≈ 0,00049; 0,000589 reportado)
@@ -50,7 +50,7 @@ def _preco(tab: dict, modelo: str) -> tuple[float, float, bool]:
 def _papel(sistema: str) -> str:
     if "PAPEL: voz interior" in sistema:
         return "voz"
-    for p in ("racional", "integrador", "controle", "juiz"):
+    for p in ("racional", "integrador", "controle", "planejador", "juiz"):
         if f"PAPEL: {p}" in sistema:
             return p
     return "fallback"

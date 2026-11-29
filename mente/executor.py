@@ -141,6 +141,19 @@ def pendentes_em_texto(estado: dict | None) -> str:
     return "\n".join(f"- {chamada_em_texto(p['acao'], p['argumentos'])}" for p in (estado or {}).get("pendentes", []))
 
 
+def resultados_em_texto(itens: list) -> str:
+    """O que as ações DESTE turno deram, como o integrador as recebe (só o que o executor de fato fez ou recusou)."""
+    rot = {"feito": "FEITO", "negado": "NEGADO", "falhou": "FALHOU", "confirmacao": "AGUARDANDO CONFIRMAÇÃO DO CLIENTE (NÃO foi feito)",
+           "invalida": "NÃO EXECUTADA (inválida)", "recusada": "NÃO EXECUTADA (fora do catálogo)"}
+    linhas = []
+    for i in itens:
+        if i.acao == "pedir_dado" and i.estado == "feito":
+            linhas.append(f"- PRECISA DO CLIENTE: {i.texto}")
+            continue
+        linhas.append(f"- {rot.get(i.estado, i.estado)}: {chamada_em_texto(i.acao, i.argumentos)} → {i.texto}")
+    return "\n".join(linhas)
+
+
 def texto_para_checar_fatos(feitas: list[dict], itens: list[Item] = ()) -> str:
     """Números que a fala pode citar porque vieram de resultados (com as grafias usuais de valor)."""
     textos = [f["texto"] for f in feitas] + [i.texto for i in itens]

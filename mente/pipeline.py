@@ -19,7 +19,7 @@ import asyncio
 import time
 from dataclasses import dataclass, field
 
-from . import ativacao, conflito, controle as controle_mod, controle_acoes, estado as estado_mod, higiene, instinto, integrador, memoria, personagem, racional, racional_informado, sensibilidade as sens_mod, voz_interior as voz_mod
+from . import ativacao, conflito, controle as controle_mod, controle_acoes, estado as estado_mod, higiene, instinto, integrador, memoria, personagem, planejador, racional, racional_informado, sensibilidade as sens_mod, voz_interior as voz_mod
 from .config import Config
 from .conflito import Nota
 from .estado import EstadoConversa
@@ -53,6 +53,7 @@ class Analise:
     abas_resumo: dict | None = None  # consultas, quantos itens acenderam e hash do banco
     sinapses_rastro: dict | None = None  # H14: o que as peças das sinapses fizeram no turno (None = ligações fixas)
     sinapses_depois: dict | None = None  # H14: o que a conversa passa a ter aprendido; vai ao estado ao fim do turno
+    plano: object | None = None  # H19: planejador.Plano (ações já executadas neste turno); None = versão sem planejador
 
     def misturar_com_as_abas(self, painel: Painel, alfa: float) -> Painel:
         """``painel`` (da mensagem, antes do humor) misturado com os painéis das abas; sem abas, ele mesmo."""
@@ -239,6 +240,13 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
     t_rac = None if cfg.racional_ve_painel else asyncio.ensure_future(_racional())
     t_voz = asyncio.ensure_future(_voz()) if cfg.voz_interior == "da_mensagem" else None
     t_ativ = asyncio.ensure_future(_ativar()) if cfg.banco_conceitos else None
+
+    async def _planejar():
+        r = await planejador.ciclo(transporte, cfg, mensagem, historico, estado.acoes if estado else None)
+        tempos["plano"] = time.perf_counter() - t0
+        return r
+
+    t_plano = asyncio.ensure_future(_planejar()) if cfg.plano["forma"] in ("llm", "jev", "llm_jev") else None  # ao lado do racional
     t_abas = asyncio.ensure_future(_abas(t_ativ)) if cfg.banco_conceitos else None
     try:
         painel_cru, origem = await t_ins
@@ -257,8 +265,9 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
         voz = await t_voz if t_voz is not None else None
         abas, paineis, resumo, aprendizado = await t_abas if t_abas is not None else (None, [], None, None)
         acesas, rastro = await _acesas()
+        plano = await t_plano if t_plano is not None else None
     except BaseException:
-        pendentes = [t for t in (t_mem, t_ins, t_rac, t_voz, t_ativ, t_abas) if t is not None]
+        pendentes = [t for t in (t_mem, t_ins, t_rac, t_voz, t_ativ, t_abas, t_plano) if t is not None]
         for t in pendentes:
             t.cancel()
         await asyncio.gather(*pendentes, return_exceptions=True)
@@ -266,6 +275,7 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
 
     a = Analise(mensagem, list(historico), painel, origem, rascunho, None, marca, tempos, painel_cru, humor_antes, acesas, voz,
                 painel, rastro, abas, paineis, resumo)
+    a.plano = plano
     if aprendizado is not None:
         a.sinapses_depois, a.sinapses_rastro = aprendizado
     if paineis:  # painel final: mensagem misturada com as abas, e o humor por cima
@@ -325,11 +335,13 @@ async def _falar(transporte: Transporte, cfg: Config, analise: Analise, estado: 
             reav_info["distancia_nova"] = round(nota.distancia, 3)
         tempos["reavaliacao"] = time.perf_counter() - t
     t = time.perf_counter()
+    plano = analise.plano  # as ações deste turno já foram executadas; o integrador fala DEPOIS, com os resultados
     fala = await integrador.falar(transporte, cfg, analise.mensagem, rascunho, painel, nota, modo, analise.memorias or None,
-                                  analise.voz_interior, analise.abas or None)
+                                  analise.voz_interior, analise.abas or None, plano.resultados if plano else None)
     tempos["integrador"] = time.perf_counter() - t
     suspeitos = integrador.checar_fatos(
-        " ".join(x for x in (fala.rompante, fala.fala) if x), rascunho.texto_completo(), analise.mensagem
+        " ".join(x for x in (fala.rompante, fala.fala) if x),
+        rascunho.texto_completo() + (" " + plano.para_checar if plano else ""), analise.mensagem
     )
     sens = None
     if sensibilidade:  # H7: o mesmo rascunho, agora com painel neutro, sem memórias, regulado e sem conflito
@@ -343,6 +355,8 @@ async def _falar(transporte: Transporte, cfg: Config, analise: Analise, estado: 
         estado.fechar_turno(analise.painel_cru or analise.painel, modo == ROMPANTE, cfg)
         if analise.sinapses_depois is not None:  # só com o turno inteiro feito; repetir a fala não aprende duas vezes
             estado.sinapses = analise.sinapses_depois
+        if plano is not None:  # o pedido de confirmação só vale se a fala de fato perguntou
+            estado.acoes = plano.ex.fechar(" ".join(x for x in (fala.rompante, fala.fala) if x))
         humor_depois = estado.humor_atual(cfg) if cfg.humor["ativo"] else None
     res = Resultado(
         analise, modo, analise.reflexo, fala.rompante, fala.fala, reavaliado, suspeitos, fala.prompt, tempos,
@@ -351,6 +365,7 @@ async def _falar(transporte: Transporte, cfg: Config, analise: Analise, estado: 
     )
     res._limiar = cfg.limiar_conflito
     res.sensibilidade = sens
+    res.acoes = plano.registro if plano else None
     return res
 
 

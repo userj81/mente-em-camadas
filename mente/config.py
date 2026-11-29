@@ -150,7 +150,12 @@ class Config:
     max_tokens_controle: int = 600
     # ações no mundo simulado (H18, executor.py): desligado por padrão. "unico": o controle de modelo único escolhe as
     # ações do catálogo e fala numa chamada só
-    plano: dict = field(default_factory=lambda: {"forma": "nenhum", "confirmacao_validade": 2, "acoes_por_turno": 4})
+    # H18/H19/H21: "llm" = planejador LLM em paralelo ao racional; "jev" = o Jev em ciclo (neurônios de ação, dado que
+    # falta, resolvido, humano); "llm_jev" = o planejador propõe e o Jev confere cada ação. "passos_max" limita o ciclo,
+    # "retentativas" (H21) tenta de novo no mesmo turno e, se a falha persistir, passa para uma pessoa com o caso resumido.
+    plano: dict = field(default_factory=lambda: {
+        "forma": "nenhum", "confirmacao_validade": 2, "acoes_por_turno": 4,
+        "passos_max": 4, "retentativas": 0, "limiar": 0.5, "modelo": "", "max_tokens": 400})
 
     def __post_init__(self) -> None:
         if self.reavaliar and self.reavaliacao == "desligada":
@@ -176,10 +181,14 @@ class Config:
             raise ValueError(f"camadas_minimo={self.camadas_minimo!r} fora de 0 a 1")
         if min(self.camadas_grupos_max, self.camadas_exemplos) < 1:
             raise ValueError("camadas_grupos_max e camadas_exemplos devem ser >= 1")
-        if self.plano["forma"] not in ("nenhum", "unico"):
-            raise ValueError('plano.forma deve ser "nenhum" ou "unico"')
+        if self.plano["forma"] not in ("nenhum", "unico", "llm", "jev", "llm_jev"):
+            raise ValueError('plano.forma deve ser "nenhum", "unico", "llm", "jev" ou "llm_jev"')
         if self.plano["forma"] == "unico" and self.modo_geracao != "controle_persona":
             raise ValueError('plano.forma = "unico" só vale no controle de persona única')
+        if self.plano["forma"] in ("llm", "jev", "llm_jev") and self.modo_geracao != "camadas":
+            raise ValueError("plano.forma llm, jev e llm_jev só valem no modo em camadas")
+        if self.plano["passos_max"] < 1 or self.plano["retentativas"] < 0 or not 0.0 <= self.plano["limiar"] <= 1.0:
+            raise ValueError("plano: passos_max >= 1, retentativas >= 0 e limiar de 0 a 1")
         if self.banco_conceitos and self.modo_geracao != "camadas":
             raise ValueError("banco_conceitos só vale no modo em camadas")
         if self.sinapses_ligadas and not self.banco_conceitos:
@@ -208,6 +217,10 @@ class Config:
     @property
     def modelo_do_controle(self) -> str:
         return self.modelo_controle or self.modelo_integrador
+
+    @property
+    def modelo_do_planejador(self) -> str:
+        return self.plano["modelo"] or self.modelo_racional
 
     def para_dict(self) -> dict:
         return {f.name: getattr(self, f.name) for f in fields(self)

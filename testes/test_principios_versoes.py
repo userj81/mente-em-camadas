@@ -89,6 +89,8 @@ def test_instinto_e_detector_nao_veem_o_rascunho_nem_o_painel(id_):
     if v.config.banco_conceitos:  # o painel de cada aba leva a mensagem e a ideia em foco, e nada mais
         permitidas_instinto.add("ideia_em_foco")
     for d in dec:
+        if any(k.startswith(("acao_", "plano_")) for k in d["perguntas"]):
+            continue  # H19: neurônios do planejador (testados em test_planejador.py: não veem rascunho nem painel)
         if "resposta_candidata" in d["estado"]:
             # detector: SÓ a mensagem e o rascunho, nunca painel nem memórias
             assert set(d["estado"]) == {"mensagem_recebida", "resposta_candidata"}

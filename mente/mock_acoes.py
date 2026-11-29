@@ -78,7 +78,8 @@ def controle(usuario: str) -> str:
     msg = _secao(usuario, "MENSAGEM QUE VOCÊ RECEBEU:\n")
     historico = _secao(usuario, "CONVERSA ATÉ AGORA:\n") if usuario.startswith("CONVERSA") else ""
     pendentes = [x for x in _secao(usuario, "AGUARDANDO CONFIRMAÇÃO DO CLIENTE:\n").splitlines() if x.startswith("-")]
-    fatos = [x for x in _secao(usuario, "FATOS JÁ OBTIDOS (turnos anteriores):\n").splitlines()
+    titulo = re.search(r"FATOS JÁ OBTIDOS \([^)]*\):\n", usuario)
+    fatos = [x for x in (_secao(usuario, titulo.group(0)) if titulo else "").splitlines()
              if x.startswith("-") and "pedir_dado" not in x]
     acoes = _acoes(msg, historico, pendentes)
     if (acoes and fatos and fatos[-1].startswith("- FEITO") and acoes[0]["acao"].startswith("consultar")
@@ -146,3 +147,60 @@ def cliente(usuario: str) -> str:
     if usadas < min(int(ficha.get("paciencia", 2)), len(ficha.get("insiste", []))):
         return dizer(ficha["insiste"][usadas])
     return dizer("Deixa pra lá, vou resolver de outro jeito.", desiste=True)
+
+
+# ---------------------------------------------------------------------------------------------------- H19: planejador
+def planejador(usuario: str) -> str:
+    """O planejador mock: as mesmas ações que o controle mock escolheria, sem a fala."""
+    return json.dumps({"acoes": json.loads(controle(usuario))["acoes"]}, ensure_ascii=False)
+
+
+def jev(estado: dict, perguntas: dict) -> dict:
+    """Os neurônios do planejador no mock: probabilidade alta para o que a regra do mock dispararia."""
+    msg = estado["mensagem_recebida"]
+    hist = "\n".join("outro: " + m for m in estado.get("mensagens_do_cliente_antes", []))
+
+    def linhas(t):
+        return [x for x in str(t).splitlines() if x.startswith("-")]
+
+    pend = linhas(estado.get("aguardando_confirmacao", ""))
+    fatos = [x for x in linhas(estado.get("fatos_do_atendimento", "")) if "pedir_dado" not in x]
+    acoes = _acoes(msg, hist, pend)
+    if (acoes and fatos and fatos[-1].startswith("- FEITO") and acoes[0]["acao"].startswith("consultar")
+            and acoes[0]["acao"] + "(" in fatos[-1]):
+        acoes = []
+    nomes = {a["acao"] for a in acoes}
+    falhou = bool(fatos) and fatos[-1].startswith("- FALHOU")
+    out = {}
+    for q in perguntas:
+        if q.startswith("acao_"):
+            p = 0.9 if q[5:] in nomes else 0.05
+        elif q == "plano_falta_dado":
+            p = 0.9 if "pedir_dado" in nomes else 0.05
+        elif q == "plano_humano":
+            p = 0.9 if "transferir_para_humano" in nomes else 0.05
+        else:  # plano_resolvido
+            p = 0.9 if not acoes and not falhou and bool(fatos) else 0.1
+        out[q] = {"type": "noul", "noul": p, "confidence": 0.9}
+    return out
+
+
+def fala_de_resultados(usuario: str) -> str:
+    """O integrador mock: monta a fala só com o que os resultados dizem."""
+    bloco = usuario.split("RESULTADOS DAS AÇÕES NESTE TURNO", 1)[1].split("REGRA DOS RESULTADOS", 1)[0]
+    partes = []
+    for x in (x for x in bloco.splitlines() if x.startswith("- ")):
+        corpo = x.split("→", 1)[-1].strip()
+        if x.startswith("- AGUARDANDO"):
+            partes.append("Posso fazer isso mesmo? Você confirma pra mim?")
+        elif x.startswith("- PRECISA DO CLIENTE"):
+            partes.append("Me passa " + corpo.replace("falta ", "") + "?")
+        elif x.startswith("- FEITO: transferir"):
+            partes.append("Passei seu caso para uma pessoa responsável, já com o resumo.")
+        elif x.startswith("- FEITO"):
+            partes.append("Vi aqui: " + corpo + ".")
+        elif x.startswith("- NEGADO"):
+            partes.append("Não deu: " + corpo + ".")
+        elif x.startswith("- FALHOU"):
+            partes.append("O sistema não respondeu agora. Vou conferir de novo e te falo.")
+    return " ".join(dict.fromkeys(partes)) or "Entendi. Me conta um pouco mais?"
