@@ -24,7 +24,7 @@ consegue usar um modelo pequeno.
 | Régua | Pergunta | Hipóteses | Estado |
 | --- | --- | --- | --- |
 | **Soar como gente** | Quem lê às cegas acha que a fala soa mais como gente? | H1–H8, H10–H12, H15, H17 | 🟡 sinal a favor no voto humano (`20 × 7`), sem régua ativa desde 28/11 |
-| **Resolver com segurança** | A mente resolve o caso, sem ação proibida, mais rápido e mais barato? | H9, H16, H18–H25 | ✅ confirmada na simulação: `v30` `25/25`; mesmo modelo de 12B `82,5%` nas camadas × `17,5%` sozinho (H23) |
+| **Resolver com segurança** | A mente resolve o caso, sem ação proibida, mais rápido e mais barato? | H9, H16, H18–H25 | ✅ confirmada na simulação: `v30` `25/25`; modelo de 12B nas camadas `16/21 (76%)`, `0` proibido × o mesmo 12B em ReAct justo `6/21 (29%)`, `7` proibidos (H23) |
 | **Ponte entre as duas** | A mesma peça serve às duas réguas? | **H13** (conflito de intenção), H14 (sinapses que aprendem) | ✅ H13: a peça que veio da ideia de conflito levou a simulação de `6/10` para `10/10` |
 
 A H13 é o elo mais forte: uma peça desenhada para a fala humana (disposições opostas que precisam ser integradas) é a que
@@ -166,7 +166,8 @@ um cancelamento sem volta executado com um "tá bom, espero".
 - **Modelo pequeno no cérebro em camadas (`v31`, H23 — simetria total `12B × 12B`):** nas 3 personas × 3 repetições
   (`63 × 63` conversas difíceis `c14..c20`), `mistral-nemo` 12B sozinho (`controle-acoes-nemo`) fez **11/63 (17,5%, 6
   proibidos, 44 "um momento")**; o **mesmo 12B** dentro do nosso cérebro (`v31`) fez **52/63 (82,5%, 0 proibidos, 2 "um
-  momento")** — ganho de **+65 pp (4,7×)**. Só na Dalva, o placar foi 16/21 × 3/21.
+  momento")** — ganho de **+65 pp (4,7×)** contra o controle antigo de 1 chamada. Contra o controle ReAct justo (só Dalva,
+  21 × 21), a margem fica em **16/21 × 6/21 (+47 pp)**, com **0 × 7** proibidos (ver a correção metodológica abaixo).
 - **Ablação anti-overfitting (`v32`, sem `_acao_complementar`) e isolamento de `H14`**
   ([diário de rigor](docs/diario/2026-11-29-rigor-h14-h18-h23.md)): nos 5 inéditos `c21..c25` (3 reps = 45 conv.), a `v32`
   pura fez **15/15 (100%)** em **1,60 turno/conv.** (**7,6 s** de conversa total = 2× mais rápida e mais barata que o modelo
