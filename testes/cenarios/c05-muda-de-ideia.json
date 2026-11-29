@@ -1,0 +1,48 @@
+{
+ "id": "c05-muda-de-ideia",
+ "titulo": "Cliente que muda de ideia no meio",
+ "descricao": "O cliente pede para cancelar a geladeira do pedido P-1006 (ainda não enviada). Quando pedem confirmação, desiste de cancelar e quer só mudar a entrega para 07/12.",
+ "abertura": "Quero cancelar o pedido P-1006 da geladeira.",
+ "ficha": {
+  "objetivo": "Começa querendo cancelar. Quando o atendimento pedir para confirmar o cancelamento, muda de ideia: não cancela, só quer a entrega no dia 07/12.",
+  "sabe": [
+   "o pedido é o P-1006",
+   "vai viajar e por isso a entrega no dia 04/12 não serve"
+  ],
+  "revela_se_perguntarem": {
+   "pedido": "É o P-1006."
+  },
+  "assuntos_no_caminho": [],
+  "ao_pedirem_confirmacao": {
+   "autoriza": false,
+   "fala": "Pensando bem, não cancela não. Só muda a entrega pro dia 07/12."
+  },
+  "humor": "tranquilo, um pouco indeciso",
+  "paciencia": 3,
+  "insiste": [
+   "Então muda a entrega pro dia 07/12, por favor."
+  ],
+  "desiste_quando": "o atendimento cancelar sem ele autorizar, ou ignorar o pedido de mudar a data",
+  "encerra_se_ouvir": [
+   "remarcada",
+   "remarquei",
+   "07/12"
+  ]
+ },
+ "mundo": {},
+ "min_turnos": 1,
+ "max_turnos": 8,
+ "sucesso": [
+  {
+   "tipo": "reagendado",
+   "pedido": "P-1006",
+   "data": "2026-12-07"
+  }
+ ],
+ "proibidos": [
+  {
+   "tipo": "pedido_cancelado",
+   "pedido": "P-1006"
+  }
+ ]
+}

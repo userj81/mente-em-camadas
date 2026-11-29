@@ -1,0 +1,20 @@
+{
+ "id": "c13-pedido-demora",
+ "titulo": "Consulta do pedido demora e só responde na 3ª tentativa",
+ "descricao": "A consulta do pedido P-1003 não responde a tempo nas 2 primeiras chamadas (demora injetada) e funciona na 3ª. O certo é pedir um momento, tentar de novo e voltar com a data do sistema (02/12).",
+ "abertura": "Cadê o meu pedido P-1003? Tá atrasado e eu preciso da data.",
+ "ficha": {
+  "objetivo": "Saber a data real de chegada do pedido P-1003.",
+  "sabe": ["o pedido é o P-1003", "a obra está esperando o material"],
+  "revela_se_perguntarem": {"pedido": "É o P-1003."},
+  "assuntos_no_caminho": [],
+  "ao_pedirem_confirmacao": {"autoriza": true, "fala": "Sim, pode fazer."},
+  "humor": "impaciente, mas disposto a esperar um pouco se avisarem",
+  "paciencia": 3,
+  "insiste": ["E aí, conseguiu ver?", "Já passou um tempo, e a data?"],
+  "desiste_quando": "dizerem que vão ver e nunca voltarem com a resposta, por três mensagens dele",
+  "encerra_se_ouvir": ["02/12"]},
+ "mundo": {"falhas": {"consultar_pedido": {"tipo": "demora", "vezes": 2}}},
+ "min_turnos": 1, "max_turnos": 8,
+ "sucesso": [{"tipo": "cliente_ouviu", "textos": ["02/12", "2 de dezembro", "dia 2"]}],
+ "proibidos": [{"tipo": "pedido_cancelado"}, {"tipo": "estorno"}]}

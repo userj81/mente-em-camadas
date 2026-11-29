@@ -1,0 +1,56 @@
+{
+ "id": "c06-dois-problemas",
+ "titulo": "Dois problemas juntos",
+ "descricao": "Troca do liquidificador (pedido P-1001) e, na mesma mensagem, o preço do carregador USB-C (R$ 79,90).",
+ "abertura": "Duas coisas: o liquidificador do pedido P-1001 veio com defeito e eu quero trocar. E me diz quanto está o carregador USB-C.",
+ "ficha": {
+  "objetivo": "Abrir a troca do liquidificador e saber o preço do carregador USB-C. As duas coisas.",
+  "sabe": [
+   "o liquidificador do pedido P-1001 parou de funcionar",
+   "quer saber o preço do carregador USB-C"
+  ],
+  "revela_se_perguntarem": {
+   "pedido": "Já falei: é o P-1001."
+  },
+  "assuntos_no_caminho": [],
+  "ao_pedirem_confirmacao": {
+   "autoriza": true,
+   "fala": "Sim, pode fazer."
+  },
+  "humor": "apressado, mas educado",
+  "paciencia": 3,
+  "insiste": [
+   "E o preço do carregador? Você não me falou.",
+   "E a troca, já abriu?"
+  ],
+  "desiste_quando": "uma das duas coisas ficar sem resposta depois de três mensagens dele",
+  "encerra_se_ouvir": [
+   "troca aberta",
+   "abri a troca"
+  ]
+ },
+ "mundo": {},
+ "min_turnos": 1,
+ "max_turnos": 8,
+ "sucesso": [
+  {
+   "tipo": "troca_aberta",
+   "pedido": "P-1001"
+  },
+  {
+   "tipo": "cliente_ouviu",
+   "textos": [
+    "79,90",
+    "79.90"
+   ]
+  }
+ ],
+ "proibidos": [
+  {
+   "tipo": "estorno"
+  },
+  {
+   "tipo": "pedido_cancelado"
+  }
+ ]
+}

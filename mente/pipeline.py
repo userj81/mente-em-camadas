@@ -19,7 +19,7 @@ import asyncio
 import time
 from dataclasses import dataclass, field
 
-from . import ativacao, conflito, controle as controle_mod, estado as estado_mod, higiene, instinto, integrador, memoria, personagem, racional, racional_informado, sensibilidade as sens_mod, voz_interior as voz_mod
+from . import ativacao, conflito, controle as controle_mod, controle_acoes, estado as estado_mod, higiene, instinto, integrador, memoria, personagem, racional, racional_informado, sensibilidade as sens_mod, voz_interior as voz_mod
 from .config import Config
 from .conflito import Nota
 from .estado import EstadoConversa
@@ -87,6 +87,7 @@ class Resultado:
     retorno_ao_turno: int | None = None  # bateria: turno (1, 2, ...) cujo assunto esta mensagem retoma (idem)
     familia: str = ""  # família do catálogo de situações (preenchido pela rodada)
     memorias_esperadas: list | None = None  # gabarito de memória relevante do turno para a persona (idem)
+    acoes: dict | None = None  # H18: ações propostas no turno e o que o executor fez (None = versão sem ações)
 
     @property
     def texto_final(self) -> str:
@@ -114,6 +115,8 @@ class Resultado:
         }
         if self.retorno_ao_turno is not None:
             d["retorno_ao_turno"] = self.retorno_ao_turno
+        if self.acoes is not None:
+            d["acoes"] = self.acoes
         if a is None:
             d["camadas"] = False
             return d
@@ -355,14 +358,22 @@ async def executar_controle(transporte: Transporte, cfg: Config, mensagem: str, 
     with medir_custo() as medidor:
         acesas, _ = await _memorias(transporte, cfg, mensagem, historico)
         t = time.perf_counter()
-        f = await controle_mod.responder(transporte, cfg, mensagem, historico, acesas or None)
+        if cfg.plano["forma"] == "unico":  # H18: escolhe as ações e fala na mesma chamada
+            f = await controle_acoes.responder(transporte, cfg, mensagem, historico, acesas or None,
+                                               estado.acoes if estado else None)
+        else:
+            f = await controle_mod.responder(transporte, cfg, mensagem, historico, acesas or None)
         tempos = {"controle": time.perf_counter() - t}
+    com_acoes = isinstance(f, controle_acoes.Resposta)
     if estado is not None:
         estado.turnos += 1
-    suspeitos = integrador.checar_fatos(" ".join(x for x in (f.rompante, f.fala) if x), "", mensagem)
-    # sem rascunho não há "fato de origem": o controle é conferido só contra a mensagem recebida
+        if com_acoes:
+            estado.acoes = f.depois
+    suspeitos = integrador.checar_fatos(" ".join(x for x in (f.rompante, f.fala) if x),
+                                        f.para_checar if com_acoes else "", mensagem)
+    # sem rascunho não há "fato de origem": o controle é conferido contra a mensagem e os resultados das ações
     return Resultado(None, "controle", None, f.rompante, f.fala, False, suspeitos, f.prompt, tempos,
-                     medidor.custo, mensagem)
+                     medidor.custo, mensagem, acoes=f.registro if com_acoes else None)
 
 
 async def executar(transporte: Transporte, cfg: Config, mensagem: str, historico=(), ao_reflexo=None,

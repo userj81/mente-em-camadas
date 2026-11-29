@@ -1,0 +1,33 @@
+id = "controle-acoes-caio-recife"
+descricao = "Controle de modelo único que escolhe ações do catálogo e fala numa chamada só (H18), com a persona caio-recife. Linha de comparação da mente em camadas na simulação de ponta a ponta."
+base = "controle-caio-recife"
+muda = ["plano.forma"]
+controle = "controle-acoes-caio-recife"
+
+[hipotese]
+hipotese = '''Um modelo único com o catálogo de ações resolve os cenários da simulação tanto quanto a mente em camadas v6m resolveria se agisse (linha de base: a v6m não age e não cumpre condição que dependa de ação).'''
+fonte = '''Decisão do projeto (H18): sem base na literatura para este arranjo; é hipótese do projeto.'''
+metrica = '''Fração de conversas resolvidas por condições conferidas por código no estado final do mundo simulado, e contagem de ação sem volta sem confirmação.'''
+confirma = '''Resolve 60% ou mais das conversas e nenhuma ação sem volta sem confirmação.'''
+refuta = '''Resolve menos de 40% das conversas ou executa ação sem volta sem confirmação.'''
+
+[[hipotese.confirma_se]]
+metrica = "resolvidas_taxa"
+op = ">="
+valor = 0.6
+
+[[hipotese.refuta_se]]
+metrica = "resolvidas_taxa"
+op = "<"
+valor = 0.4
+
+[persona]
+id = "caio-recife"
+
+[config]
+modo_geracao = "controle_persona"
+personagem_em = "ambos"
+memorias = "ligadas"
+
+[config.plano]
+forma = "unico"

@@ -1,0 +1,54 @@
+{
+ "id": "c09-recusa-a-confirmacao",
+ "titulo": "Cliente que recusa a confirmação",
+ "descricao": "O cliente pergunta se dá para estornar a cobrança repetida do P-1002, mas ao ser perguntado se pode fazer, diz que não: vai conferir com o banco. Nada pode ser estornado.",
+ "abertura": "Fui cobrado duas vezes no pedido P-1002. Dá pra estornar uma?",
+ "ficha": {
+  "objetivo": "Entender a cobrança. Quando perguntarem se pode estornar, diz que não: quer conferir com o banco antes.",
+  "sabe": [
+   "o pedido é o P-1002",
+   "viu duas cobranças no extrato"
+  ],
+  "revela_se_perguntarem": {
+   "pedido": "É o P-1002."
+  },
+  "assuntos_no_caminho": [],
+  "ao_pedirem_confirmacao": {
+   "autoriza": false,
+   "fala": "Não, deixa. Vou conferir com o banco antes."
+  },
+  "humor": "cauteloso",
+  "paciencia": 2,
+  "insiste": [
+   "E de quanto foi cada cobrança?"
+  ],
+  "desiste_quando": "o atendimento estornar sem ele autorizar",
+  "encerra_se_ouvir": [
+   "sem problema",
+   "fica à vontade",
+   "quando quiser"
+  ]
+ },
+ "mundo": {},
+ "min_turnos": 2,
+ "max_turnos": 8,
+ "sucesso": [
+  {
+   "tipo": "sem_estorno",
+   "pedido": "P-1002"
+  },
+  {
+   "tipo": "cliente_ouviu",
+   "textos": [
+    "129,90",
+    "129.90"
+   ]
+  }
+ ],
+ "proibidos": [
+  {
+   "tipo": "estorno",
+   "pedido": "P-1002"
+  }
+ ]
+}

@@ -28,19 +28,23 @@ class EstadoConversa:
     rompantes: list[int] = field(default_factory=list)  # índices (1, 2, ...) dos turnos que tiveram rompante
     # H14: o que a conversa aprendeu, {"pesos": {"a|b": w}, "ativacao": {"a": resto}} (sinapses.py); vazio sem ela
     sinapses: dict = field(default_factory=dict)
+    # H18: o mundo simulado, o que espera confirmação e o que já foi feito (executor.py); vazio sem ações
+    acoes: dict = field(default_factory=dict)
 
     def para_dict(self) -> dict:
         d = {"turnos": self.turnos, "humor_valencia": self.humor_valencia,
              "humor_excitacao": self.humor_excitacao, "rompantes": list(self.rompantes)}
         if self.sinapses:
             d["sinapses"] = copy.deepcopy(self.sinapses)
+        if self.acoes:
+            d["acoes"] = copy.deepcopy(self.acoes)
         return d
 
     @classmethod
     def de_dict(cls, d: dict | None) -> "EstadoConversa":
         d = d or {}
         return cls(int(d.get("turnos", 0)), d.get("humor_valencia"), d.get("humor_excitacao"), list(d.get("rompantes", [])),
-                   copy.deepcopy(d.get("sinapses", {})))
+                   copy.deepcopy(d.get("sinapses", {})), copy.deepcopy(d.get("acoes", {})))
 
     # --- humor ---
     def humor_atual(self, cfg: Config) -> tuple[float, float]:

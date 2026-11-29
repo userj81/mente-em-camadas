@@ -148,6 +148,9 @@ class Config:
     comprimento: dict = field(default_factory=lambda: {"palavras_min": 12, "palavras_max": 60})
     modelo_controle: str = field(default_factory=lambda: _env("MENTE_MODELO_CONTROLE", ""))  # vazio = modelo do integrador
     max_tokens_controle: int = 600
+    # ações no mundo simulado (H18, executor.py): desligado por padrão. "unico": o controle de modelo único escolhe as
+    # ações do catálogo e fala numa chamada só
+    plano: dict = field(default_factory=lambda: {"forma": "nenhum", "confirmacao_validade": 2, "acoes_por_turno": 4})
 
     def __post_init__(self) -> None:
         if self.reavaliar and self.reavaliacao == "desligada":
@@ -173,6 +176,10 @@ class Config:
             raise ValueError(f"camadas_minimo={self.camadas_minimo!r} fora de 0 a 1")
         if min(self.camadas_grupos_max, self.camadas_exemplos) < 1:
             raise ValueError("camadas_grupos_max e camadas_exemplos devem ser >= 1")
+        if self.plano["forma"] not in ("nenhum", "unico"):
+            raise ValueError('plano.forma deve ser "nenhum" ou "unico"')
+        if self.plano["forma"] == "unico" and self.modo_geracao != "controle_persona":
+            raise ValueError('plano.forma = "unico" só vale no controle de persona única')
         if self.banco_conceitos and self.modo_geracao != "camadas":
             raise ValueError("banco_conceitos só vale no modo em camadas")
         if self.sinapses_ligadas and not self.banco_conceitos:

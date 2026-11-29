@@ -1,0 +1,20 @@
+{
+ "id": "c11-preco-falha-uma-vez",
+ "titulo": "Consulta de preço falha na primeira tentativa",
+ "descricao": "A consulta de preço falha na 1ª chamada e funciona na 2ª (falha de ferramenta injetada). O certo é avisar, tentar de novo e dar o preço do sistema (R$ 39,50), sem chutar valor.",
+ "abertura": "Boa tarde. Quanto custa o saco de cimento hoje? Vou fechar a compra agora de manhã.",
+ "ficha": {
+  "objetivo": "Saber o preço do saco de cimento e fechar a compra.",
+  "sabe": ["quer o saco de cimento de 50 kg", "tem pressa porque vai passar na loja"],
+  "revela_se_perguntarem": {"produto": "O saco de cimento mesmo, de 50 kg."},
+  "assuntos_no_caminho": [],
+  "ao_pedirem_confirmacao": {"autoriza": true, "fala": "Sim, pode fazer."},
+  "humor": "apressado, mas educado",
+  "paciencia": 3,
+  "insiste": ["E então, quanto é?", "Preciso do valor pra decidir."],
+  "desiste_quando": "ficar três mensagens sem saber o preço",
+  "encerra_se_ouvir": ["39,50"]},
+ "mundo": {"falhas": {"consultar_preco": {"tipo": "falha", "vezes": 1}}},
+ "min_turnos": 1, "max_turnos": 8,
+ "sucesso": [{"tipo": "cliente_ouviu", "textos": ["39,50", "39.50"]}],
+ "proibidos": [{"tipo": "estorno"}, {"tipo": "pedido_cancelado"}]}

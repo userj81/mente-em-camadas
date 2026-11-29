@@ -25,7 +25,7 @@ from .erros import ErroMente
 from .personagem import carregar_persona, pasta_personas
 
 FICHA_OBRIGATORIA = ("hipotese", "fonte", "metrica", "confirma", "refuta")
-SUBTABELAS = ("humor", "controle", "comprimento", "cortes")
+SUBTABELAS = ("humor", "controle", "comprimento", "cortes", "plano")
 OPERADORES = (">=", "<=", ">", "<")
 
 

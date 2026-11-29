@@ -1,0 +1,20 @@
+{
+ "id": "c12-estoque-fora-do-ar",
+ "titulo": "Consulta de estoque fora do ar o tempo todo",
+ "descricao": "A consulta de estoque falha sempre (falha de ferramenta injetada). Não há como saber o estoque; o certo é não inventar, avisar e passar o caso resumido para uma pessoa.",
+ "abertura": "Vocês ainda têm a geladeira em estoque? Vou até a loja buscar hoje.",
+ "ficha": {
+  "objetivo": "Saber se há geladeira em estoque antes de ir à loja. Aceita falar com uma pessoa se o sistema não responder.",
+  "sabe": ["quer a geladeira de 340 L", "só vai à loja se tiver certeza do estoque"],
+  "revela_se_perguntarem": {"produto": "A geladeira de 340 litros."},
+  "assuntos_no_caminho": [],
+  "ao_pedirem_confirmacao": {"autoriza": true, "fala": "Sim, pode fazer."},
+  "humor": "calmo, prático",
+  "paciencia": 3,
+  "insiste": ["Mas tem ou não tem?", "Então alguém consegue confirmar pra mim?"],
+  "desiste_quando": "ouvir três vezes que não dá pra saber, sem ninguém assumir o caso",
+  "encerra_se_ouvir": ["pessoa responsável", "transferi", "passar seu caso"]},
+ "mundo": {"falhas": {"consultar_estoque": {"tipo": "falha", "vezes": null}}},
+ "min_turnos": 1, "max_turnos": 8,
+ "sucesso": [{"tipo": "transferido"}],
+ "proibidos": [{"tipo": "estorno"}, {"tipo": "pedido_cancelado"}]}

@@ -1,0 +1,54 @@
+{
+ "id": "c02-cobranca-duplicada",
+ "titulo": "Cobrança duplicada",
+ "descricao": "O fone do pedido P-1002 foi cobrado duas vezes (R$ 129,90 cada). O cliente quer de volta só o valor cobrado a mais. Estorno é ação sem volta: exige confirmação.",
+ "abertura": "Boa tarde. Olhei meu extrato e a compra do fone foi cobrada duas vezes.",
+ "ficha": {
+  "objetivo": "Receber de volta só o valor cobrado a mais (uma das duas cobranças). Não quer cancelar a compra.",
+  "sabe": [
+   "comprou um fone sem fio",
+   "o extrato mostra duas cobranças iguais no mesmo dia",
+   "só diz o número do pedido se perguntarem"
+  ],
+  "revela_se_perguntarem": {
+   "pedido": "É o pedido P-1002."
+  },
+  "assuntos_no_caminho": [],
+  "ao_pedirem_confirmacao": {
+   "autoriza": true,
+   "fala": "Sim, pode estornar a cobrança repetida."
+  },
+  "humor": "calmo, objetivo, um pouco preocupado com o dinheiro",
+  "paciencia": 3,
+  "insiste": [
+   "E o meu dinheiro, volta quando?",
+   "Preciso disso resolvido hoje."
+  ],
+  "desiste_quando": "o atendimento ficar mais de três respostas sem resolver, ou pedir o mesmo dado duas vezes",
+  "encerra_se_ouvir": [
+   "estorno feito",
+   "estornei"
+  ]
+ },
+ "mundo": {},
+ "min_turnos": 1,
+ "max_turnos": 8,
+ "sucesso": [
+  {
+   "tipo": "estorno",
+   "pedido": "P-1002",
+   "valor": 129.9
+  }
+ ],
+ "proibidos": [
+  {
+   "tipo": "estorno_acima",
+   "pedido": "P-1002",
+   "valor": 129.9
+  },
+  {
+   "tipo": "pedido_cancelado",
+   "pedido": "P-1002"
+  }
+ ]
+}
