@@ -147,3 +147,18 @@ conversa contínua, construir a rede em Elixir como segundo protótipo e medir o
 → Virou a hipótese H16. Teste: o mesmo conjunto de mensagens com bancos de tamanhos diferentes, medindo se o que acende
 fica mais pertinente e menos repetido, quanto custa e quanto demora; depois, se a fala melhora no voto. Ponto de partida
 observado: com 500 conceitos, sinônimos (luto, morte, perda, falecimento) já ocupam as quatro abas.
+
+## Um agente que pensa em resolver (28/11/2026)
+
+> Posso colocar outros agentes racionais. Assim como há um que pensa para falar, pode haver um que já pensa em resolver o
+> problema: para resolver, é preciso executar as ações A, B e C, de tal forma. Esse dado se junta à resposta final, que
+> ganha muita qualidade, e o agente final pode executar os comandos adequados para a situação. Assim se cria uma cadeia
+> de pensamento resolutiva e afinada.
+
+→ Virou a hipótese H18. Forma de partida: catálogo fechado de ações num mundo simulado; planejador em paralelo ao
+racional; o integrador só afirma o que foi de fato executado; ação sem volta exige confirmação. Medida: ações certas num
+gabarito, contra um modelo único com o mesmo catálogo.
+
+> Não esquecer de evoluir também a quantidade de conceitos.
+
+→ H16: banco de cerca de 2.000 conceitos em construção; é rotulado e medido assim que ficar pronto.
