@@ -30,7 +30,10 @@ Duas frentes trabalham neste repositório ao mesmo tempo. Para não haver confli
 - [`voz_mac.py`](voz_mac.py): prosódia calculada para comandos da voz do sistema.
 - [`voz-eleven.md`](voz-eleven.md): o que o ElevenLabs obedece, medido, e a comparação com a voz do sistema.
 - [`voz_eleven.py`](voz_eleven.py): o cálculo escolhe o degrau da etiqueta de emoção; só monta o pedido, não chama a rede.
-- Testes: 33. `pytest bancada/face_e_voz`
+- [`boca.py`](boca.py): tempo de cada letra para formas de boca.
+- [`servidor.py`](servidor.py) e [`pagina/`](pagina/): o rosto 3D no navegador. `sh pagina/baixar.sh` uma vez, depois `python servidor.py` e abrir http://127.0.0.1:8791
+- [`contrato-de-eventos.md`](contrato-de-eventos.md): proposta do formato que a mente publica a cada turno.
+- Testes: 38. `pytest bancada/face_e_voz`
 
 ## Estado
 
@@ -39,7 +42,8 @@ Duas frentes trabalham neste repositório ao mesmo tempo. Para não haver confli
 Fase 1, rosto 3D e voz em tempo real:
 
 - Feito: estudo, modelo de expressão, ponte para os 52 blendshapes, voz do sistema com tom, ritmo, melodia e volume; ElevenLabs por etiquetas em degraus.
-- Falta: página com o rosto 3D recebendo os quadros; boca movendo com o áudio; ligação com o cérebro a cada mensagem.
+- Feito também: página com o rosto 3D, 9 estados de teste, boca movendo com o áudio gravado.
+- Falta: ligação com o cérebro a cada mensagem (depende do contrato de eventos); voz gerada na hora; mapa de sons do português para a boca.
 - Nada calibrado na face ainda; na voz, o laço pedido × medido está em `voz-do-mac.md`.
 
 Fase 2, a mente lê o rosto de quem fala: registrada em `fase-2-ver-o-rosto.md`, começa depois da fase 1.

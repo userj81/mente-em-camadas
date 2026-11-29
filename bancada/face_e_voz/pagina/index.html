@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mente em Camadas · rosto</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --fundo:#15171a; --painel:#1d2024; --linha:#2c3036; --texto:#e6e8eb; --fraco:#9aa1ab; --acento:#e0a458; --frio:#6fb1d6; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--fundo); color: var(--texto);
+    font: 14px/1.45 "Avenir Next", -apple-system, "Helvetica Neue", sans-serif; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; height: 100%; }
+  #palco { position: relative; min-width: 0; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #fase { position: absolute; left: 20px; bottom: 18px; font-size: 13px; color: var(--fraco); }
+  #fase b { color: var(--acento); font-weight: 600; }
+  #legenda { position: absolute; left: 20px; right: 20px; bottom: 44px; font-size: 15px; color: var(--texto); opacity: .9; }
+  aside { background: var(--painel); border-left: 1px solid var(--linha); padding: 18px 18px 24px; overflow-y: auto; }
+  h1 { font: 600 16px/1.2 "Avenir Next", sans-serif; margin: 0 0 2px; }
+  h2 { font: 600 11px/1 "Avenir Next", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--fraco);
+    margin: 22px 0 9px; }
+  p.sub { margin: 0; color: var(--fraco); font-size: 12.5px; }
+  #estados { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  button { font: inherit; color: var(--texto); background: #262a30; border: 1px solid var(--linha); border-radius: 6px;
+    padding: 8px 10px; text-align: left; cursor: pointer; }
+  button:hover { border-color: #4a515b; }
+  button:focus-visible { outline: 2px solid var(--frio); outline-offset: 1px; }
+  button[aria-pressed="true"] { border-color: var(--acento); background: #2e2a22; }
+  dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0; }
+  dt { color: var(--fraco); } dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
+  .barra { display: grid; grid-template-columns: 78px 1fr 34px; gap: 8px; align-items: center; font-size: 12.5px; margin: 3px 0; }
+  .barra span:first-child { color: var(--fraco); }
+  .barra i { display: block; height: 6px; border-radius: 3px; background: #2a2e34; position: relative; overflow: hidden; }
+  .barra i b { position: absolute; inset: 0 auto 0 0; background: var(--acento); border-radius: 3px; }
+  .barra i u { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--frio); }
+  .barra em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
+  #aviso { margin-top: 14px; font-size: 12.5px; color: var(--fraco); }
+  #erro { color: #e58a7b; }
+  .chave { font-size: 12px; color: var(--fraco); margin-top: 8px; }
+  .chave b { color: var(--acento); } .chave u { color: var(--frio); text-decoration: none; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; grid-template-rows: 55vh auto; } aside { border-left: 0; border-top: 1px solid var(--linha); } }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<main>
+  <section id="palco" aria-label="Rosto 3D">
+    <canvas id="tela"></canvas>
+    <div id="legenda"></div>
+    <div id="fase">carregando o rosto…</div>
+  </section>
+  <aside>
+    <h1>Rosto e voz</h1>
+    <p class="sub">O painel do instinto vira músculo e entonação. Escolha um estado.</p>
+
+    <h2>Estado</h2>
+    <div id="estados"></div>
+    <div id="aviso"><span id="erro"></span></div>
+
+    <h2>Este turno</h2>
+    <dl id="numeros"><dt>Sem turno ainda</dt><dd></dd></dl>
+
+    <h2>Músculos</h2>
+    <div id="musculos"></div>
+    <div class="chave"><b>▬</b> mostrado agora · <u>▎</u> sentido pelo instinto</div>
+  </aside>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
