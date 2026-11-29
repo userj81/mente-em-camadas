@@ -22,6 +22,7 @@ conta como prova.
 | H12 | A memória que colore a leitura da mensagem (transferência) soa mais humano que a memória que só informa | leitura externa | não testada | Sem experimento | Memória informa × memória transfere |
 | H13 | Conflito de intenção (disposições opostas, ações incompatíveis, integração obrigatória) gera fala melhor que distância numérica | leitura externa | não testada | Sem experimento | Depois do atendente |
 | H14 | Sinapses que aprendem com o uso (reforço, persistência, inibição, limiar) soam mais humanas que ligações fixas | idealizador | em construção | Sem experimento | Conversas longas: ligações fixas × que aprendem |
+| H15 | O limite de tamanho da fala deveria depender da persona | voto de 28/11 | não testada | Observado depois do voto: Dalva 4 × 0 pelo limite, Helena 0 × 3 | Limite por persona × limite único |
 
 ## Decisões de arquitetura já medidas
 
@@ -30,7 +31,7 @@ conta como prova.
 | Persona nos dois modelos | Fica | 22 × 1 sobre a V1 (bateria 1); voz de assistente de 17% para 0% |
 | Persona detalhada com memórias | Fica | Memória acende em 74% a 78% dos turnos, contra 22% com persona rasa (bateria 2) |
 | Pauta no lugar do rascunho | Fica | Cópia do racional de 88% para 50%, cacoete "quer dizer" de até 33% para 0%, sensibilidade de 0,24-0,41 para 0,74 (bateria 3) |
-| Comprimento proporcional à excitação | **Em revisão** | Só há placar de juiz reprovado (19 × 4 e 3 × 20). No voto humano, as camadas com o limite ganharam do modelo único em 5 pares sendo mais curtas. Testar com e sem, por voto |
+| Comprimento proporcional à excitação | **Fica** | Voto humano: com limite 6 × 4 sem limite (praticamente empate; difere por persona) |
 
 ## O que ainda não foi feito do conceito
 

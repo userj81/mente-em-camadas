@@ -120,7 +120,8 @@ Plano atual: [plano direto](docs/plano-direto.md).
 São poucos votos, de uma pessoa ligada ao projeto, somando versões diferentes: sinal, não conclusão.
 
 **Bateria de base** ([diário](docs/diario/2026-11-28-bateria-base.md)): sem o limite de tamanho, a fala das camadas vai de
-25 para 85 palavras em média. Qual soa melhor está em votação.
+25 para 85 palavras em média. No voto, **o limite venceu por 6 × 4**, praticamente empate, com diferença entre personas
+([voto](docs/diario/2026-11-28-voto-limite-de-tamanho.md)).
 
 **Juízes de máquina: reprovados.** Os dois primeiros concordaram com o voto humano em 39% e 35% dos pares. O terceiro,
 escrito com o critério humano, concordou em 65% nos votos usados para escrevê-lo e em **40% (4 de 10)** em votos novos

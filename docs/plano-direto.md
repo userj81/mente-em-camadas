@@ -36,6 +36,9 @@ cego sem limite × controle,
 com as três personas. A que vencer no voto humano vira a base das sinapses. A transferência pela memória (H12) entra na
 bateria das sinapses. Com uma repetição, o resultado indica direção; o que vencer roda de novo. Origem: [leituras externas](estudos/2026-11-28-leituras-externas.md).
 
+**Base definida (28/11):** com limite de tamanho. Sinapses: v5 × v6m × v6 no catálogo; depois v6 × v7 (que aprende) nas
+conversas longas.
+
 ## 3 · Atendente (~US$ 0,60)
 
 - Banco de trabalho: produtos, preços datados (o vigente vence) e respostas anteriores; o Jev escolhe o que serve (H9).
