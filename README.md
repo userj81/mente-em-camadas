@@ -1,9 +1,10 @@
 # Mente em Camadas
 
 > 🚧 **Em desenvolvimento, e em público.** A tese tem duas réguas. Na de **resolver com segurança**, a arquitetura já
-> comprovou ganhos sólidos em resolução operacional, latência e uso de modelos pequenos (`v25..v32`, Elixir/OTP, varejo e
-> Ops/DevOps). Na de **soar como gente**, segue sem régua ativa desde que os votos humanos pararam (`20 × 7` nos votos
-> originais). Veja o [estado atual completo](docs/estado-atual.md) e o [diário](docs/diario/).
+> comprovou ganhos sólidos em resolução operacional, controle de risco calibrado e uso de modelos pequenos (`v25..v40`,
+> Elixir/OTP, varejo e Ops/DevOps) — leia o [**resumo público de 2 páginas**](docs/resultados/2026-11-29-decisao-calibrada-fora-do-llm.md).
+> Na de **soar como gente**, segue sem régua ativa desde que os votos humanos pararam (`20 × 7` nos votos originais).
+> Veja o [estado atual completo](docs/estado-atual.md) e o [diário](docs/diario/).
 >
 > Atualizado em 29/11/2026.
 
@@ -24,7 +25,7 @@ consegue usar um modelo pequeno.
 | Régua | Pergunta | Hipóteses | Estado |
 | --- | --- | --- | --- |
 | **Soar como gente** | Quem lê às cegas acha que a fala soa mais como gente? | H1–H8, H10–H12, H15, H17 | 🟡 sinal a favor no voto humano (`20 × 7`), sem régua ativa desde 28/11 |
-| **Resolver com segurança** | A mente resolve o caso, sem ação proibida, mais rápido e mais barato? | H9, H16, H18–H29 | ✅ confirmada na simulação: `v30` `25/25`; `12B + Jev` nas camadas `52/63 (82,5%)`, `2` proibidos × `12B` em ReAct justo `22/63 (34,9%)`, `13` proibidos (H23); **`limiar_sem_volta = 0,70` confirmado às cegas (`90 × 90` em `c26..c35`: `93,3% × 88,9%`, `−69%` tentativas proibidas, `9 → 0` confirmações indevidas)**; `H27`/`H29` sem substituto barato do Jev (`logprobs` do 12B `AUC_sv = 0,64` × `0,92` do Jev); `H28` trava regex refutada na auditoria independente (`5 × 4` paráfrases) |
+| **Resolver com segurança** | A mente resolve o caso, sem ação proibida, mais rápido e mais barato? | H9, H16, H18–H30 | ✅ confirmada na simulação: `v30` `25/25`; `12B + Jev` nas camadas `52/63 (82,5%)`, `2` proibidos × `12B` em ReAct justo `22/63 (34,9%)`, `13` proibidos (H23); **`limiar_sem_volta = 0,70` confirmado às cegas (`90 × 90` em `c26..c35`: `93,3% × 88,9%`, `−69%` tentativas proibidas, `9 → 0` confirmações indevidas)**; **juiz semântico da fala no Jev (`H30`) confirmado (`AUC = 0,986`, `8/9` capturadas, US$ 0,00003/turno)**; `H27`/`H29` sem substituto barato do Jev |
 | **Ponte entre as duas** | A mesma peça serve às duas réguas? | **H13** (conflito de intenção), H14 (sinapses que aprendem) | ✅ H13: a peça que veio da ideia de conflito levou a simulação de `6/10` para `10/10` |
 
 A H13 é o elo mais forte: uma peça desenhada para a fala humana (disposições opostas que precisam ser integradas) é a que

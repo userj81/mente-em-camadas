@@ -1,6 +1,6 @@
 # Estado Atual do Projeto — Mente em Camadas
 
-> **Data de corte:** 29/11/2026 (atualizado pós-Experimentos H e I: trava de afirmação falsa e substitutos do Jev + `logprobs` 12B) · **Branch pública:** `main` (`userj81/mente-em-camadas`)  
+> **Data de corte:** 29/11/2026 (atualizado pós-Experimento J0 / H30 juiz semântico no Jev e resumo público de 2 páginas) · **Branch pública:** `main` (`userj81/mente-em-camadas`)  
 > **Suíte de testes:** `1.333` testes Python (`testes/` + `bancada/face_e_voz/`) + `6` testes Elixir/OTP (`elixir_mente`) + `2` testes `elixir_nx` passando (`0` falhas) · `gitleaks` limpo.  
 > **Orçamento:** LLM ~**US$ 5,71** / **US$ 6,00** (~US$ 0,29 livres) · Voz ~**US$ 0,30** / **US$ 2,00** (~US$ 1,70 livres).
 
