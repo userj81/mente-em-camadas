@@ -23,7 +23,9 @@ Duas frentes trabalham neste repositório ao mesmo tempo. Para não haver confli
 
 - [`estudo.md`](estudo.md): como os músculos da face e a voz respondem à emoção, e as quatro contas do modelo.
 - [`expressao.py`](expressao.py): o modelo de referência, sem dependências.
-- [`test_expressao.py`](test_expressao.py): 15 testes. `pytest bancada/face_e_voz`
+- [`modelos-3d.md`](modelos-3d.md): rostos 3D prontos, o que escolher e a ordem de trabalho.
+- [`ponte_3d.py`](ponte_3d.py): unidades de ação para os 52 blendshapes do ARKit e a linha do tempo de um turno.
+- Testes: 21. `pytest bancada/face_e_voz`
 
 ## Estado
 
