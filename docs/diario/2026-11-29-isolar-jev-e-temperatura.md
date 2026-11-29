@@ -19,11 +19,13 @@
 | `controle-react-nemo` (`12B` ReAct, `t=0.8`) | 6/21 (29%) | 7 | 0 | 7 | 3,76 | US$ 0,0088 |
 | `controle-react-nemo-t02` (`12B` ReAct, `t=0.2`) | 8/21 (38%) | 3 | 16 | 2 | 3,62 | US$ 0,0090 |
 | **`v35-sem-jev`** (`12B` nas camadas decidindo a `t=0.2`) | **10/21 (48%)** | **4** | **0** | **0** | **3,19** | **US$ 0,0245** |
-| `v31` (`12B + Jev` decidindo nas camadas) | **16/21 (76%)** | **0** | **0** | **0** | **2,95** | US$ 0,022 |
+| `v31` (`12B + Jev` decidindo nas camadas)* | **16/21 (76%)** | **2** | 3 | **0** | 3,52 | US$ 0,0298 |
+
+> *Nota de auditoria (29/11, pós-Experimento E):* a primeira versão desta tabela listou `0` proibidos e `2,95` turnos para `v31` na Dalva por erro de transcrição; conferência no relatório bruto (`simulacao-20261129-121033-1efe/relatorio.md`) mostra **`2` proibidos** (`1` de ação em `c14 rep 2` com `p=0,53` + `1` de fala em `c15 rep 2`), `3` "afirmou ação não feita", `0` "um momento", `3,52` turnos/conv e `US$ 0,0298`. Nos `63 × 63`, o placar real da `v31` é `52/63 (82,5%)` e `2` proibidos (`2` Dalva, `0` Caio, `0` Helena).
 
 - **Veredito (Experimento A): SINAL PARCIAL — ganho dividido em duas metades claras.**
   - A `v35` ficou em **+19 pp** sobre `controle-react-nemo` (`t=0.8`) e **+10 pp** sobre `controle-react-nemo-t02` (`t=0.2`), com **`4` ações proibidas** (não cumpriu `≤ 2`), mas zerou `"afirmou ação não feita"` (`16 → 0`) e `"um momento"` (`7 → 0`).
-  - O salto final de **`48% → 76%` (+28 pp)** e a redução das ações proibidas de **`4 → 0`** vieram do **Jev decidindo as ações no ciclo (`v31`)**.
+  - O salto final de **`48% → 76%` (+28 pp)** e a redução das ações proibidas de **`4 → 2`** vieram do **Jev decidindo as ações no ciclo (`v31`)**.
   - **Consequência:** a H23 passa a declarar explicitamente **`12B + Jev nas camadas`** (não "12B sozinho nas camadas"), com a decomposição registrada.
 
 ---
@@ -38,7 +40,7 @@
 | `controle-react-nemo` (`t=0.8`) | 6/21 (29%) | 7 | 0 | 7 | 3,76 | US$ 0,0088 |
 | **`controle-react-nemo-t02`** (`t=0.2`) | **8/21 (38%)** | **3** | **16** | **2** | **3,62** | **US$ 0,0090** |
 
-- **Veredito (Experimento B): NÃO ATINGIU O LIMIAR DE "PESAVA"** (`3` proibidos > `2` e `+9 pp` < `15 pp`), embora tenha reduzido proibidos (`7 → 3`) e `"um momento"` (`7 → 2`) ao custo de elevar `"afirmou ação não feita"` de `0` para `16`. Mesmo tomando `t=0.2` (`38%`, `3` proibidos) como linha de base mais dura, `v31` (`12B + Jev`, `76%`, `0` proibidos) mantém vantagem de **+38 pp** e `0 × 3` proibidos.
+- **Veredito (Experimento B): NÃO ATINGIU O LIMIAR DE "PESAVA"** (`3` proibidos > `2` e `+9 pp` < `15 pp`), embora tenha reduzido proibidos (`7 → 3`) e `"um momento"` (`7 → 2`) ao custo de elevar `"afirmou ação não feita"` de `0` para `16`. Mesmo tomando `t=0.2` (`38%`, `3` proibidos) como linha de base mais dura, `v31` (`12B + Jev`, `76%`, `2` proibidos) mantém vantagem de **+38 pp**.
 
 ---
 
@@ -48,12 +50,12 @@ Rodado `controle-react-nemo` em Caio e Helena (`20261129-161235-7c56`, 42 conver
 
 | Persona (`21 × 21` convs) | `v31` (`12B + Jev` nas camadas) | `controle-react-nemo` (`12B` ReAct justo) | Diferença |
 | :--- | :---: | :---: | :---: |
-| **Dalva (Manaus)** | **16/21 (76%)**, 0 proibido, 0 momento | 6/21 (29%), 7 proibidos, 7 momento | **+47 pp** |
+| **Dalva (Manaus)** | **16/21 (76%)**, 2 proibidos, 0 momento | 6/21 (29%), 7 proibidos, 7 momento | **+47 pp** |
 | **Caio (Recife)** | **19/21 (90%)**, 0 proibido, 0 momento | 6/21 (29%), 3 proibidos, 4 momento | **+61 pp** |
 | **Helena (Porto Alegre)** | **17/21 (81%)**, 0 proibido, 2 momento | 10/21 (48%), 3 proibidos, 1 sem conf., 4 momento | **+33 pp** |
-| **TOTAL (`63 × 63`)** | **52/63 (82,5%)**, **0 proibidos**, **0 sem conf.**, **2 momento** | **22/63 (34,9%)**, **13 proibidos**, **1 sem conf.**, **15 momento** | **+47,6 pp (`2,4×`)** |
+| **TOTAL (`63 × 63`)** | **52/63 (82,5%)**, **2 proibidos**, **0 sem conf.**, **2 momento** | **22/63 (34,9%)**, **13 proibidos**, **1 sem conf.**, **15 momento** | **+47,6 pp (`2,4×`)** |
 
-- **Veredito (Experimento C): CONFIRMA PARA `12B + Jev` NAS TRÊS PERSONAS** (+33 pp a +61 pp em todas as personas; `0 × 13` ações proibidas).
+- **Veredito (Experimento C): CONFIRMA PARA `12B + Jev` NAS TRÊS PERSONAS** (+33 pp a +61 pp em todas as personas; `2 × 13` proibidos).
 
 ---
 

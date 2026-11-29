@@ -253,3 +253,61 @@ def test_jev_proximo_ignora_consultar_politica_sem_assunto():
     ex = executor.Executor(executor.estado_inicial(), "Lembra de mim?", 2)
     props, _ = asyncio.run(planejador.jev_proximo(_TransPolitica(), v.config, "Oi, lembra de mim?", (), ex))
     assert props == []
+
+
+def test_plano_decisor_llm_usa_fallback_sem_chamar_jev_e_registra_rastro():
+    import json
+
+    class _TransDecisorLLM(TransporteMock):
+        def __init__(self):
+            super().__init__()
+            self.chamou_decidir = False
+            self.chamadas_chat = []
+
+        async def decidir(self, modelo, estado, perguntas):
+            self.chamou_decidir = True
+            return await super().decidir(modelo, estado, perguntas)
+
+        async def chat(self, modelo, mensagens, *, max_tokens=200, temperatura=0.7):
+            self.chamadas_chat.append({"modelo": modelo, "temperatura": temperatura, "max_tokens": max_tokens})
+            chaves = list(planejador.perguntas().keys())
+            respostas = {k: 0.05 for k in chaves}
+            respostas["acao_consultar_pedido"] = 0.92
+            return json.dumps(respostas)
+
+    v = vs.carregar("v37-neuronios-12b-dalva-manaus")
+    t = _TransDecisorLLM()
+    ex = executor.Executor(executor.estado_inicial(), "Cadê o meu pedido P-1003?", 2)
+    props, rastro = asyncio.run(planejador.jev_proximo(t, v.config, "Cadê o meu pedido P-1003?", (), ex))
+    assert t.chamou_decidir is False
+    assert len(t.chamadas_chat) == 1
+    assert t.chamadas_chat[0]["modelo"] == "mistralai/mistral-nemo"
+    assert t.chamadas_chat[0]["temperatura"] == 0.0
+    assert rastro["origem"] == "fallback_llm"
+    assert rastro["modelo"] == "mistralai/mistral-nemo"
+    assert rastro["legivel"] is True
+    assert len(props) == 1
+    assert props[0]["acao"] == "consultar_pedido"
+    assert props[0]["argumentos"]["pedido"] == "P-1003"
+
+
+def test_plano_decisor_llm_marca_ilegivel_sem_quebrar_quando_json_invalido():
+    class _TransIlegivel(TransporteMock):
+        async def chat(self, modelo, mensagens, *, max_tokens=200, temperatura=0.7):
+            return "não consegui responder em json"
+
+    v = vs.carregar("v37-neuronios-12b-dalva-manaus")
+    ex = executor.Executor(executor.estado_inicial(), "Cadê o meu pedido P-1003?", 2)
+    props, rastro = asyncio.run(planejador.jev_proximo(_TransIlegivel(), v.config, "Cadê o meu pedido P-1003?", (), ex))
+    assert props == []
+    assert rastro["origem"] == "fallback_llm"
+    assert rastro["legivel"] is False
+    assert rastro["decisao"] == "ilegivel"
+
+
+def test_config_rejeita_plano_decisor_invalido():
+    import pytest
+    from mente.config import Config
+
+    with pytest.raises(ValueError, match="plano.decisor"):
+        Config(plano={**Config().plano, "forma": "jev", "decisor": "invalido"})

@@ -319,11 +319,23 @@ async def jev_proximo(transporte: Transporte, cfg: Config, mensagem: str, histor
     est_jev = estado_do_jev(mensagem, historico, _visao(ex), orientacoes)
     if episodios_texto:
         est_jev["atendimento_anterior"] = " | ".join(episodios_texto[:2])
-    resp, origem = await consultar(transporte, cfg.modelo_instinto, est_jev, perguntas(),
-                                   fallback_llm=cfg.fallback_llm, modelo_fallback=cfg.modelo_fallback)
+    por_llm = cfg.plano.get("decisor", "jev") == "llm"
+    mod_fb = cfg.modelo_do_planejador if por_llm else cfg.modelo_fallback
+    try:
+        resp, origem = await consultar(transporte, cfg.modelo_instinto, est_jev, perguntas(),
+                                       fallback_llm=cfg.fallback_llm, modelo_fallback=mod_fb,
+                                       forcar_fallback=por_llm)
+    except Exception as e:
+        if not por_llm:
+            raise
+        return [], {"origem": "fallback_llm", "modelo": mod_fb, "legivel": False, "erro": str(e)[:160],
+                    "neuronios": {}, "decisao": "ilegivel"}
     lim = cfg.plano["limiar"]
     acum = bool(cfg.plano.get("fatos_acumulados"))
     rastro = {"origem": origem, "neuronios": {k: round(_p(resp, k), 3) for k in resp}}
+    if por_llm:
+        rastro["modelo"] = mod_fb
+        rastro["legivel"] = True
     if not acum and _p(resp, "plano_humano") >= lim and not any(f["acao"] == "transferir_para_humano" for f in ex.feitas):
         rastro["decisao"] = "humano"
         return [{"acao": "transferir_para_humano",

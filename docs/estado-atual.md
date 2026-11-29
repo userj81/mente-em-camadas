@@ -1,8 +1,8 @@
 # Estado Atual do Projeto — Mente em Camadas
 
-> **Data de corte:** 29/11/2026 (atualizado pós-isolamento Jev/temperatura e `63 × 63` ReAct justo na H23) · **Branch pública:** `main` (`userj81/mente-em-camadas`)  
-> **Suíte de testes:** `1.294` testes Python (`testes/` + `bancada/face_e_voz/`) + `6` testes Elixir/OTP (`elixir_mente`) + `2` testes `elixir_nx` passando (`0` falhas) · `gitleaks` limpo.  
-> **Orçamento:** LLM ~**US$ 5,18** / **US$ 6,00** (~US$ 0,82 livres) · Voz ~**US$ 0,30** / **US$ 2,00** (~US$ 1,70 livres).
+> **Data de corte:** 29/11/2026 (atualizado pós-Experimento E: formato de neurônios vs. modelo Jev na H23) · **Branch pública:** `main` (`userj81/mente-em-camadas`)  
+> **Suíte de testes:** `1.302` testes Python (`testes/` + `bancada/face_e_voz/`) + `6` testes Elixir/OTP (`elixir_mente`) + `2` testes `elixir_nx` passando (`0` falhas) · `gitleaks` limpo.  
+> **Orçamento:** LLM ~**US$ 5,22** / **US$ 6,00** (~US$ 0,78 livres) · Voz ~**US$ 0,30** / **US$ 2,00** (~US$ 1,70 livres).
 
 ---
 
@@ -33,8 +33,9 @@ Separamos rigorosamente **o que o código já provou**, **o que tem sinal forte 
    - `v26` (`v25` + `Via Rápida`): **34/35 (97%)** nas 3 personas (**21/21** Dalva, **7/7** Caio, **6/7** Helena), **0** ações proibidas, **4,3–6,8 s/turno**, **~US$ 0,0015/conversa** (mesmo custo do modelo único).
    - `v29` (banco de empresa `H22` com invariante `consultar_pedido` antes de `abrir_troca`): **7/7 (100%)**, `0` proibidos, `5,76 s/turno`.
    - `v30` (ponte online Elixir/OTP sobre `2.076` conceitos): **20/20** (`c01..c20`) + **5/5** (`c21..c25` inéditos, onde foi mais barata que o controle: `US$ 0,0085 × US$ 0,0097`).
-2. **Modelo Pequeno em Cérebro em Camadas (`H23` — simetria `12B × 12B` nas 3 personas × 3 reps = 63 × 63 convs):**
-   - `v31` (`mistral-nemo` 12B nas camadas): **`52/63 (82,5%)`** (`16/21` Dalva, `19/21` Caio, `17/21` Helena), **`0` proibidos**, **`0` sem confirmar**, `2` "um momento" — contra **`11/63 (17,5%)`**, **`6` proibidos**, `1` sem confirmar, `44` "um momento" do **`controle-acoes-nemo`** (mesmo 12B sozinho): **+65,0 pp (4,7×) de ganho arquitetural puro**!
+2. **Modelo Pequeno em Cérebro em Camadas (`H23` — `12B + Jev` nas 3 personas × 3 reps = `63 × 63` e isolamento do Jev):**
+   - `v31` (`mistral-nemo` 12B + Jev nas camadas): **`52/63 (82,5%)`** (`16/21` Dalva, `19/21` Caio, `17/21` Helena), **`2` proibidos** (auditados na Dalva: `0` Caio, `0` Helena), **`0` sem confirmar**, `2` "um momento" — contra **`22/63 (34,9%)`**, **`13` proibidos**, `1` sem confirmar, `15` "um momento" do **`controle-react-nemo`** (`12B` em ReAct justo no mesmo turno): **+47,6 pp (`2,4×`)**.
+   - **Isolamento do Jev e do formato (Dalva, `21` convs, Experimento A + E):** sem o Jev decidindo, o 12B nas camadas fez **`10/21 (48%, 4 proibidos)`** em JSON livre (`v35`) e **`9/21 (43%, 2 proibidos, 159/164 legíveis)`** respondendo exatamente os mesmos neurônios sim/não (`v37`), contra **`8/21 (38%, 3 proibidos, 16 afirmou não feita)`** do ReAct a `t=0.2`. O ganho de `48% → 76%` vem da **calibração probabilística do modelo Jev** (na `v31`, `10/10` tentativas proibidas ficaram `≤ 0,65` e `limiar ≥ 0,70` nas sem volta zera `9 → 0` proibidas mantendo `44/48` certas; na `v37`, o 12B foi superconfiante com med `0,90` até em proibidas). As camadas sem Jev zeraram `"afirmou ação não feita"` (`16 → 0`) e `"um momento"` (`7 → 0`).
 3. **Bateria Cega em 10 Cenários Novos Congelados (`c26..c35`, commit `86af982`, 3 personas × 3 reps = 270 convs, sem tocar no planejador) + Ablação `v32`:**
    - `c26..c35`: `v26` **`88/90 (97,8%, 0 proibido, 0 momento)`** e `v30` (Elixir) **`87/90 (96,7%, 0 proibido, 1 momento)`** em `1,55` turnos/conv × `controle-acoes` `84/90 (93,3%, 3 proibidos, 1 sem confirmar, 42 "um momento")` em `2,58` turnos/conv.
    - `v32` (`sem_complemento = true`, zero regexes extras em `c21..c25`): **`15/15 (100%)`**, `1,60` turnos/conv, **`4,77 s/turno`** (~7,6 s totais = **2× mais rápido fim a fim** que o modelo único em 15,0 s), `0 × 7` "um momento".
@@ -67,10 +68,12 @@ Separamos rigorosamente **o que o código já provou**, **o que tem sinal forte 
 | `v28-dalva` | `v26-dalva` | `2.076` conceitos (`v2`) em 2 camadas + `H14` + `H17` em Python | `6/7` · `2,00` turnos/conv. · `13,2 s/turno` |
 | `v29-dalva` | `v26-dalva` | `atendimento.fonte = "empresa:banco-da-loja.json"` (`H22`) | `7/7` (após blindagem `consultar_pedido`) · `0` proibidos · `5,76 s` |
 | `v30-dalva` | `v26-dalva` | `conceitos_busca = "elixir_jev"` (ponte Elixir/OTP online) | `25/25 (100%)` em `c01..c25` · `6,05 s/turno` · `0` proibidos |
-| `v31-dalva` | `v30-dalva` | `modelo_integrador/racional = "mistralai/mistral-nemo"` (`H23`) | `16/21 (76%)` vs `3/21 (14%)` do mesmo 12B sozinho (`+62 pp`) |
+| `v31-*` | `v30-*` | `modelo_integrador/racional = "mistralai/mistral-nemo"` (`H23`) | `52/63 (82,5%, 2 proibidos)` vs `22/63 (34,9%, 13 proibidos)` do 12B ReAct justo (`+47,6 pp`) |
 | `v32-dalva` | `v30-dalva` | `plano.sem_complemento = true` (ablação arquitetural pura, zero regexes extras) | **`15/15 (100%)`** em `c21..c25` · `4,77 s/turno` · `1,60` turnos/conv. · validada ao vivo na API |
-| `v33-cambio` | `v31-dalva` | `cambio.ativo = true` (`H26`: 1ª marcha `12B` ↔ 2ª marcha `GPT-4o`) | **`9/10 (90%)`**, `0` proibidos, 50% em 1ª marcha, **−40,5% custo** vs `v34` e **+20 pp / −41% custo** vs `GPT-4o` sozinho |
-| `v34-grande` | `v30-dalva` | `openai/gpt-4o` em 100% dos turnos nas camadas | **`9/10 (90%)`**, `0` proibidos, `0` "um momento" (`US$ 0,1380` vs `7/10`, `1` proibido, `US$ 0,1391` do `GPT-4o` sozinho) |
+| `v33-cambio` | `v31-dalva` | `cambio.ativo = true` (`H26`: 1ª marcha `12B` ↔ 2ª marcha `GPT-4o`) | **`9/10 (90%)`**, `0` proibidos, 50% em 1ª marcha, **−63,6% custo** vs `GPT-4o` ReAct (`9/10`) · sinal forte (1 rep, 1 persona) |
+| `v34-grande` | `v30-dalva` | `openai/gpt-4o` em 100% dos turnos nas camadas | **`9/10 (90%)`**, `0` proibidos, `0` "um momento" (`US$ 0,1380` vs `9/10`, `US$ 0,2254` do `GPT-4o` ReAct) |
+| `v35-sem-jev` | `v31-dalva` | `plano.forma = "llm"` (12B decidindo em JSON livre a `t=0.2`, Experimento A) | **`10/21 (48%)`**, `4` proibidos, `0` "afirmou não feita", `0` "um momento" (sinal parcial) |
+| `v37-neuronios-12b` | `v31-dalva` | `plano.decisor = "llm"` (12B respondendo os mesmos neurônios sim/não a `t=0.0`, Experimento E) | **`9/21 (43%)`**, `2` proibidos, `159/164` legíveis (`97%`) — prova que o ganho `48% → 76%` vem da calibração do Jev |
 
 ---
 
@@ -95,9 +98,9 @@ A análise de `bancada/face_e_voz/expressao.py` (149 linhas, zero dependências,
 
 ---
 
-## 5. Próximos Passos Recomendados (~US$ 1,02 livres no teto do projeto)
+## 5. Próximos Passos Recomendados (~US$ 0,78 livres no teto de US$ 6,00)
 
-1. **Conectar episódios `:dets` ao `planejador`:** permitir que o planejador leia o resumo episódico de sessões anteriores do cliente para puxar pedidos automaticamente sem precisar executar `pedir_dado(pedido)`.
-2. **Memória da última marca de tom no Integrador (1 token):** evitar que o Integrador repita `[suspira]` em turnos consecutivos de conversas longas (4+ turnos).
+1. **Limiar diferenciado para ações sem volta (`plano.limiar_sem_volta = 0.70`):** na tabulação dos rastros da `v31` (63 conversas), `p ≥ 0,70` separa limpo `44/48` ações sem volta certas de `9/9` tentativas proibidas (`≤ 0,65`).
+2. **Testar `tools` nativo da API no controle ReAct:** fechar a limitação aberta da comparação de JSON no texto contra chamada nativa de ferramentas.
 3. **Sessão humana de votos cegos na `v32`:** reativar a régua original ("soar como gente") agora sobre a arquitetura pura com Elixir/OTP + Via Rápida.
 4. **Híbrido local `elixir_nx` + Hebb:** avaliar modelos PT-BR locais maiores (ou pré-indexação local) no `Bumblebee` para fechar a distância de recall semântico frente ao embedding remoto mantendo custo zero.

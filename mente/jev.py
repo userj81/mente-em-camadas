@@ -65,13 +65,15 @@ async def consultar(
     *,
     fallback_llm: bool = True,
     modelo_fallback: str = "",
+    forcar_fallback: bool = False,
 ) -> tuple[dict, str]:
     """Devolve (answers, origem), com origem "jev" ou "fallback_llm"."""
-    try:
-        return await transporte.decidir(modelo, estado, perguntas), "jev"
-    except JevIndisponivel:
-        if not fallback_llm:
-            raise
+    if not forcar_fallback:
+        try:
+            return await transporte.decidir(modelo, estado, perguntas), "jev"
+        except JevIndisponivel:
+            if not fallback_llm:
+                raise
     return await _fallback_por_llm(transporte, modelo_fallback, estado, perguntas), "fallback_llm"
 
 

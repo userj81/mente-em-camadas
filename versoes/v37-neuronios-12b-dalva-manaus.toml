@@ -1,0 +1,46 @@
+id = "v37-neuronios-12b-dalva-manaus"
+descricao = "Experimento E (formato de neurônios vs. modelo Jev): mesma arquitetura da v31-dalva-manaus (plano.forma = jev), mas as perguntas binárias de ação e controle são respondidas pelo próprio mistralai/mistral-nemo 12B via _fallback_por_llm (temperatura 0, plano.decisor = llm). Base v31-dalva-manaus."
+base = "v31-dalva-manaus"
+muda = ["plano.decisor"]
+controle = "controle-react-nemo-dalva-manaus"
+
+[hipotese]
+hipotese = '''Experimento E (formato de neurônios vs. modelo Jev na H23): manter exatamente os mesmos neurônios de sim/não por ação e os 3 neurônios de controle da v31, mas respondidos pelo próprio mistral-nemo 12B (plano.decisor = llm, t=0), isola se o salto de 48% (v35) para 76% (v31) vem do formato da decisão ou do modelo Jev.'''
+fonte = '''Revisão crítica de 29/11/2026 após Experimento A (v35 = 48% vs v31 = 76%).'''
+metrica = '''Simulação em c14..c20 (3 repetições = 21 conversas, Dalva): resolvidas, ações proibidas, 'um momento', turnos/conv, respostas ilegíveis e custo.'''
+confirma = '''O ganho é do formato: v37 >= 67% (14/21) E <= 1 ação proibida.'''
+refuta = '''O ganho é do modelo Jev: v37 <= 52% (11/21). Entre 12/21 e 13/21 (ou >= 14/21 com > 1 proibido): dividido.'''
+contra = "base"
+
+[persona]
+id = "dalva-manaus"
+
+[config]
+modelo_racional = "mistralai/mistral-nemo"
+modelo_integrador = "mistralai/mistral-nemo"
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "proporcional"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+memorias_busca = "vetorial"
+memorias_candidatos = 6
+memorias_limiar = 0.2
+memorias_max = 2
+conflito_intencao = true
+via_rapida = "pauta_do_plano"
+banco_conceitos = true
+conceitos_id = "v2"
+conceitos_busca = "elixir_jev"
+abas_inibir_parecidos = true
+abas_na_fala = false
+
+[config.humor]
+ativo = true
+
+[config.plano]
+forma = "jev"
+decisor = "llm"
+retentativas = 2
+fatos_acumulados = true

@@ -24,7 +24,7 @@ consegue usar um modelo pequeno.
 | Régua | Pergunta | Hipóteses | Estado |
 | --- | --- | --- | --- |
 | **Soar como gente** | Quem lê às cegas acha que a fala soa mais como gente? | H1–H8, H10–H12, H15, H17 | 🟡 sinal a favor no voto humano (`20 × 7`), sem régua ativa desde 28/11 |
-| **Resolver com segurança** | A mente resolve o caso, sem ação proibida, mais rápido e mais barato? | H9, H16, H18–H26 | ✅ confirmada na simulação: `v30` `25/25`; `12B + Jev` nas camadas `52/63 (82,5%)`, `0` proibido × `12B` em ReAct justo `22/63 (34,9%)`, `13` proibidos (H23; sem Jev no plano = sinal parcial `10/21`) |
+| **Resolver com segurança** | A mente resolve o caso, sem ação proibida, mais rápido e mais barato? | H9, H16, H18–H26 | ✅ confirmada na simulação: `v30` `25/25`; `12B + Jev` nas camadas `52/63 (82,5%)`, `2` proibidos × `12B` em ReAct justo `22/63 (34,9%)`, `13` proibidos (H23; sem Jev no plano = `10/21` em JSON livre e `9/21` nos mesmos neurônios: o salto vem do modelo Jev calibrado) |
 | **Ponte entre as duas** | A mesma peça serve às duas réguas? | **H13** (conflito de intenção), H14 (sinapses que aprendem) | ✅ H13: a peça que veio da ideia de conflito levou a simulação de `6/10` para `10/10` |
 
 A H13 é o elo mais forte: uma peça desenhada para a fala humana (disposições opostas que precisam ser integradas) é a que
@@ -163,11 +163,12 @@ um cancelamento sem volta executado com um "tá bom, espero".
   Ligando a ponte online do motor **Elixir/OTP** ([`elixir_mente/`](elixir_mente/README.md), `0,092 ms` em 50.000 conceitos
   + `:dets`), a **`v30`** cravou **25/25 (100%)** em todos os cenários (`c01..c20` + 5 inéditos `c21..c25`, onde foi mais
   barata que o modelo único).
-- **Modelo pequeno no cérebro em camadas (`v31`, H23 — simetria total `12B × 12B`):** nas 3 personas × 3 repetições
-  (`63 × 63` conversas difíceis `c14..c20`), `mistral-nemo` 12B sozinho (`controle-acoes-nemo`) fez **11/63 (17,5%, 6
-  proibidos, 44 "um momento")**; o **mesmo 12B** dentro do nosso cérebro (`v31`) fez **52/63 (82,5%, 0 proibidos, 2 "um
-  momento")** — ganho de **+65 pp (4,7×)** contra o controle antigo de 1 chamada. Contra o controle ReAct justo (só Dalva,
-  21 × 21), a margem fica em **16/21 × 6/21 (+47 pp)**, com **0 × 7** proibidos (ver a correção metodológica abaixo).
+- **Modelo pequeno no cérebro em camadas (`v31`, H23 — `12B + Jev` nas 3 personas × 3 reps = `63 × 63`):** em `c14..c20`,
+  `mistral-nemo` 12B em ReAct justo (`controle-react-nemo`) fez **22/63 (34,9%, 13 proibidos, 15 "um momento")**; o mesmo
+  12B com o **Jev decidindo nas camadas (`v31`)** fez **52/63 (82,5%, 2 proibidos auditados, 2 "um momento")** — ganho de
+  **+47,6 pp (`2,4×`)**. Sem o Jev no planejador (Dalva, `21` convs), o 12B nas camadas fez **10/21 (48%)** em JSON livre
+  (`v35`) e **9/21 (43%, `159/164` legíveis)** nos mesmos neurônios sim/não (`v37`), mostrando que o salto final até `76%`
+  vem da calibração probabilística do modelo Jev (ver a correção metodológica abaixo).
 - **Ablação anti-overfitting (`v32`, sem `_acao_complementar`) e isolamento de `H14`**
   ([diário de rigor](docs/diario/2026-11-29-rigor-h14-h18-h23.md)): nos 5 inéditos `c21..c25` (3 reps = 45 conv.), a `v32`
   pura fez **15/15 (100%)** em **1,60 turno/conv.** (**7,6 s** de conversa total = 2× mais rápida e mais barata que o modelo
@@ -186,7 +187,7 @@ só o voto humano.
 **Correção (juiz de máquina).** Uma versão anterior desta página dizia que, com as personas detalhadas, as camadas perdiam por larga margem
 (35 × 103). Esse placar vinha do terceiro juiz e o voto humano não o confirmou.
 
-**Correção metodológica (controle ReAct justo e isolamento do Jev, 29/11).** O controle original (`plano.forma = "unico"`, 1 chamada) obrigava o modelo único a falar antes de ver o resultado das ferramentas, inflando `"um momento"` e turnos. Re-testando contra um controle **ReAct justo** no mesmo turno (`plano.forma = "unico_ciclo"`, [auditoria](docs/diario/2026-11-29-auditoria-controle-react.md) · [isolamento Jev/temperatura](docs/diario/2026-11-29-isolar-jev-e-temperatura.md)): os `"um momento"` de modelos fortes somem e a margem em resolução encolhe (`30/30` × `28/30` em `c26..c35`; `9/10` × `9/10` contra `GPT-4o` ReAct). Dois resultados se sustentaram: em `63 × 63` (3 personas), **`12B + Jev` nas camadas (`v31`: `52/63 = 82,5%`, `0` proibido) superou o mesmo `12B` em ReAct (`22/63 = 34,9%`, `13` proibidos, `+47,6 pp`)** — sendo que sem o Jev no planejador (`v35`, Dalva) o ganho foi parcial (`10/21 = 48%`, `4` proibidos, vs `8/21 = 38%` a `t=0.2` e `6/21 = 29%` a `t=0.8`), mostrando que o salto até `76%` e `0` proibidos depende da combinação `12B + Jev`; e na H26 (sinal forte, 1 repetição, 1 persona), o **Câmbio Automático (`v33`: `12B ↔ GPT-4o`) empatou com `GPT-4o` ReAct (`9/10`, `2,30` turnos) custando `−63,6%` menos**.
+**Correção metodológica (controle ReAct justo, isolamento do Jev e formato vs. modelo, 29/11).** O controle original (`plano.forma = "unico"`, 1 chamada) obrigava o modelo único a falar antes de ver o resultado das ferramentas, inflando `"um momento"` e turnos. Re-testando contra um controle **ReAct justo** no mesmo turno (`plano.forma = "unico_ciclo"`, [auditoria](docs/diario/2026-11-29-auditoria-controle-react.md) · [isolamento Jev/temperatura](docs/diario/2026-11-29-isolar-jev-e-temperatura.md) · [formato vs. modelo Jev](docs/diario/2026-11-29-formato-vs-modelo-jev.md)): os `"um momento"` de modelos fortes somem e a margem em resolução encolhe (`30/30` × `28/30` em `c26..c35`; `9/10` × `9/10` contra `GPT-4o` ReAct). O que se sustentou com precisão: em `63 × 63` (3 personas), **`12B + Jev` nas camadas (`v31`: `52/63 = 82,5%`, `2` proibidos auditados) superou o mesmo `12B` em ReAct (`22/63 = 34,9%`, `13` proibidos, `+47,6 pp`)**. Isolando o decisor na Dalva (`21` convs): sem o Jev no planejador, o `12B` nas camadas fez `10/21 (48%, 4 proibidos)` em JSON livre (`v35`) e `9/21 (43%, 2 proibidos, 159/164 legíveis)` respondendo exatamente os mesmos neurônios sim/não (`v37`) — provando pelo critério pré-registrado (`≤ 11/21`) que o salto de `48% → 76%` vem da **calibração probabilística do modelo Jev** (não apenas do formato de perguntas), enquanto as camadas com 12B puro zeram `"afirmou ação não feita"` (`16 → 0`) e `"um momento"` (`7 → 0`). Na H26 (sinal forte, 1 repetição, 1 persona), o **Câmbio Automático (`v33`: `12B ↔ GPT-4o`) empatou com `GPT-4o` ReAct (`9/10`, `2,30` turnos) custando `−63,6%` menos**.
 
 ## Como acompanhar
 
