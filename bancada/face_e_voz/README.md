@@ -35,6 +35,7 @@ Duas frentes trabalham neste repositório ao mesmo tempo. Para não haver confli
 - [`contrato-de-eventos.md`](contrato-de-eventos.md): proposta do formato que a mente publica a cada turno.
 - [`falar.py`](falar.py): voz gerada na hora, com teto de caracteres e sem cobrar frase repetida. Desligada por padrão; liga com as variáveis do backend `gateway` do projeto mais `MENTE_VOZ_ID` e `MENTE_VOZ_TETO_CARACTERES`.
 - [`vida.py`](vida.py) e [`vida.md`](vida.md): sete camadas que tiram a face da pose fixa (assimetria, olhar, piscar, cabeça e sobrancelha seguindo a fala). Hipóteses F10 a F12.
+- [`camada-motora.md`](camada-motora.md): proposta de uma área dedicada à expressão, com três vias de entrada (emocional, voluntária, articulação) e estado próprio. Hipóteses F13 a F15.
 - Testes: 53. `pytest bancada/face_e_voz`
 
 ## Estado
