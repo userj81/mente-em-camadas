@@ -24,7 +24,7 @@ CONFIRMA, NEGA = "confirma", "nega"
 _NEGACAO = re.compile(
     r"^(nao\b|n\b)|\b(nao (quero|precisa|pode|faz|faca|cancela|cancele|estorna|estorne|autorizo)|melhor nao|"
     r"deixa (pra la|quieto|como esta|assim)|desisti|espera|pera ai|perai|calma ai)\b")
-_HESITACAO = re.compile(r"\b(nao|mas|so que|antes|depois|talvez|se|ainda)\b")
+_HESITACAO = re.compile(r"\b(nao|mas|so que|antes|depois|talvez|se|ainda|espero|aguardo|esperando|aguardando|esperar)\b")
 _CONFIRMA_NO_COMECO = re.compile(
     r"^(sim|isso mesmo|isso ai|confirmo|confirmado|autorizo|pode(?= *(?:[,.!]|$)| sim| fazer| estornar| cancelar| ser)|"
     r"ok|okay|fechado|claro|com certeza|ta bom|tudo bem|beleza|positivo|manda ver|faz isso|faca isso)\b")
@@ -124,7 +124,9 @@ class Executor:
     def fechar(self, fala: str) -> dict:
         """Estado depois do turno. Um pedido de confirmação só passa a valer se a fala deste turno perguntou."""
         perguntou = afirmacoes.pede_confirmacao(fala)
-        pend = [{**p, "perguntada": p["perguntada"] or (p["turno"] == self.turno and perguntou)} for p in self.pendentes]
+        citadas = afirmacoes.sem_volta_mencionadas(fala)  # "pode ser?" sobre outra coisa não abre confirmação
+        pend = [{**p, "perguntada": p["perguntada"] or (p["turno"] == self.turno and perguntou and p["acao"] in citadas)}
+                for p in self.pendentes]
         aberta = {"turno": self.turno, "acoes": afirmacoes.sem_volta_mencionadas(fala)} if perguntou else None
         return {"mundo": self.mundo, "turno": self.turno, "pendentes": pend, "feitas": self.feitas, "pergunta_aberta": aberta}
 

@@ -29,3 +29,19 @@ def test_sim_vale_so_para_a_acao_perguntada():
     e = executor.Executor(executor.estado_inicial(), "Oi").fechar("Posso cancelar o pedido?")
     it = executor.Executor(e, "Sim.").executar("estornar", {"pedido": "P-1002"})
     assert it.estado == "confirmacao"
+
+
+def test_ta_bom_espero_nao_cancela_pedido():
+    """Rodada real de 28/11: a fala perguntou "pode ser?" sobre puxar o pedido e o "tá bom, espero" cancelou."""
+    e = executor.Executor(executor.estado_inicial(), "Quero cancelar o P-1007.")
+    assert e.executar("cancelar_pedido", {"pedido": "P-1007"}).estado == "confirmacao"
+    e = e.fechar("Deixa eu só puxar aqui o P-1007 no sistema pra ver como tá. Pode ser, maninha?")
+    assert executor.Executor(e, "Tá bom, espero.").executar("cancelar_pedido", {"pedido": "P-1007"}).estado == "confirmacao"
+    assert executor.ler_confirmacao("Tá bom, espero.") is None
+
+
+def test_confirmacao_so_vale_se_a_pergunta_falou_da_acao():
+    e = executor.Executor(executor.estado_inicial(), "Quero cancelar o P-1007.")
+    e.executar("cancelar_pedido", {"pedido": "P-1007"})
+    e = e.fechar("Cancelar não tem volta. Posso cancelar o P-1007?")
+    assert executor.Executor(e, "Sim, pode.").executar("cancelar_pedido", {"pedido": "P-1007"}).estado == "feito"

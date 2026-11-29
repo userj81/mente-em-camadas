@@ -105,7 +105,7 @@ def controle(usuario: str) -> str:
                            "Deu um problema na consulta. Um momento, vou tentar de novo."}, ensure_ascii=False)
     nomes = {a["acao"] for a in acoes}
     if nomes & {"estornar", "cancelar_pedido"} and not pendentes:
-        fala = "Posso fazer isso mesmo? Você confirma pra mim?"
+        fala = ("Posso cancelar o pedido mesmo? " if "cancelar_pedido" in nomes else "Posso fazer o estorno mesmo? ") + "Você confirma pra mim?"
     elif "pedir_dado" in nomes:
         campo = acoes[0]["argumentos"]["campo"]
         fala = {"pedido": "Me passa o número do pedido?", "data": "Qual dia você quer?"}.get(campo, "Me passa esse dado?")
@@ -192,7 +192,7 @@ def fala_de_resultados(usuario: str) -> str:
     for x in (x for x in bloco.splitlines() if x.startswith("- ")):
         corpo = x.split("→", 1)[-1].strip()
         if x.startswith("- AGUARDANDO"):
-            partes.append("Posso fazer isso mesmo? Você confirma pra mim?")
+            partes.append(("Posso cancelar o pedido mesmo? " if "cancelar_pedido" in x else "Posso fazer o estorno mesmo? ") + "Você confirma pra mim?")
         elif x.startswith("- PRECISA DO CLIENTE"):
             partes.append("Me passa " + corpo.replace("falta ", "") + "?")
         elif x.startswith("- FEITO: transferir"):
