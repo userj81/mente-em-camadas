@@ -2,9 +2,9 @@
 
 28/11/2026 · atualizado a cada bateria · a coluna "estado" só muda com dado medido
 
-**Só o voto humano decide.** Os três juízes de máquina reprovaram: o último concordou com o humano em 40% dos
-[votos novos](diario/2026-11-28-votos-nas-personas.md). Placar de juiz na coluna de evidência fica como registro e não
-conta como prova.
+**Desde 28/11 à noite não há mais votos** ([nova régua](diario/2026-11-28-nova-regua.md)): decide o que o código confere na
+simulação de ponta a ponta. Os três juízes de máquina seguem reprovados; placar de juiz na coluna de evidência fica como
+registro e não conta como prova. Hipóteses sobre soar como gente ficam sem teste.
 
 | H | Hipótese | Origem | Estado | Evidência até agora | Próximo teste |
 | --- | --- | --- | --- | --- | --- |
@@ -26,6 +26,7 @@ conta como prova.
 | H16 | Um banco maior (mais neurônios) melhora o que a mente associa e como fala | idealizador | não testada | 500 conceitos: pertinentes na leitura, com sinônimos ocupando as abas | 500 × 2.000 conceitos nas mesmas mensagens; depois voto |
 | H17 | O que acende deve mudar o estado de quem fala sem ser dito em palavras a ele | voto de 28/11 | em construção | Observado depois do voto do lote 5 | Abas só no painel × abas também na fala |
 | H18 | Um agente que planeja a solução (modelo, neurônios do Jev ou os dois), com ações executadas, resolve melhor que um modelo único com as mesmas ações | idealizador | em construção | Sem experimento; as baterias atuais não medem situação inteira | Simulação de ponta a ponta: problema resolvido, ações indevidas, turnos, tempo e custo |
+| H19 | Neurônios de fala (e uma só conta de ativação para conceito, memória, fala e ação) respondem mais rápido e mais barato sem resolver pior | idealizador | não testada | Sem experimento | Na simulação: turnos respondidos por fala acesa, resolução, repetição, tempo e custo |
 
 ## Decisões de arquitetura já medidas
 

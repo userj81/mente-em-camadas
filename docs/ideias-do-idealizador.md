@@ -174,3 +174,19 @@ construção: um simulador em que o outro lado reage, com sucesso conferido pelo
 > Dá para usar o próprio Jev para pensar também nas questões resolutivas.
 
 → Entra na H18: a cada passo, neurônios do Jev decidem que ação disparar, que dado falta e se o problema foi resolvido.
+
+## Chega de votar; testar problemas reais de ponta a ponta (28/11/2026)
+
+> Não vou votar mais nada. As mensagens estão todas legais. Agora é preciso simular problemas reais de ponta a ponta,
+> para entender, e ir evoluindo o projeto.
+
+→ Muda a régua (ver o diário). A base passa a ser a memória por sentido (v6m).
+
+## Neurônios também para frases e falas (28/11/2026)
+
+> Se há neurônios ativados para sentimentos e para ações, por que não ter neurônios ativados também para frases, falas e
+> conceitos? Dá para fazer isso matematicamente.
+
+→ Virou a hipótese H19. Proposta de partida: um só tipo de unidade para conceito, memória, fala e ação, cada uma com uma
+força calculada por relevância (Jev), proximidade (vetor), sintonia de humor, cansaço (usada há pouco) e histórico de
+acerto nas situações resolvidas. Fala que passa de um limiar alto pode sair direto, sem o modelo que pensa.

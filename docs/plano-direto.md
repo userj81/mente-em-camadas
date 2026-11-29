@@ -46,6 +46,12 @@ conversas longas.
 - **Bateria:** gabarito de atendimento com as três personas.
 - **Regra:** preço vigente certo em 95% ou mais, e a fala vence o controle no juiz-v3 e no voto humano.
 
+## Mudança de rota (28/11, noite)
+
+Sem votos. Ordem agora: (1) simulação de ponta a ponta com as versões que existem; (2) planejador e Jev resolvendo (H18);
+(3) neurônios de fala (H19); (4) mais conceitos (H16) e aprendizado (H14), medidos na simulação. O atendente da entrega 3
+nasce dentro desses passos ([nova régua](diario/2026-11-28-nova-regua.md)).
+
 ## Fora por agora
 
 Tempo de resposta (H4), contágio (H2), mapa de associações pelo Jev (H5), voz (ElevenLabs), memórias do próprio
