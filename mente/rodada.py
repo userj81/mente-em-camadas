@@ -22,6 +22,8 @@ from .estado import EstadoConversa
 from .transporte import Transporte, criar_transporte
 
 ERROS_SEGUIDOS_PARA_PULAR = 2
+PARALELO_PADRAO = 8  # conversas ao mesmo tempo na linha de comando; em paralelo o teto pode ser passado pelas
+# chamadas já em andamento quando ele é atingido (no máximo uma por conversa aberta)
 
 
 def ids_dos_juizes(juiz) -> list[str]:
@@ -119,27 +121,48 @@ def _gravar_execucao(con, rid, versao, item, turno, rep, msg, res, erro=None) ->
     return cur.lastrowid
 
 
-async def _gerar(con, rid, r: dict, transporte: Transporte) -> None:
+async def _gerar(con, rid, r: dict, transporte: Transporte, paralelo: int = 1) -> None:
+    """Conversas diferentes rodam em paralelo (até ``paralelo``); os turnos de uma conversa seguem em ordem, porque
+    cada um depende do histórico. Conversa já completa na rodada não roda de novo (é o que permite retomar)."""
     itens = bat.carregar(r["bateria"])
     ids = r["versoes"]
     total = len(ids) * r["repeticoes"] * bat.total_de_turnos(itens)
-    feitos = 0
+    prontos: dict[tuple, set] = {}
+    for e in db.execucoes(con, rid):
+        if not e["erro"]:
+            prontos.setdefault((e["versao_id"], e["item_id"], e["repeticao"]), set()).add(e["turno"])
+    pendentes, feitos = [], 0
+    for vid, rep, item in itertools.product(ids, range(r["repeticoes"]), itens):
+        if len(prontos.get((vid, item.id, rep), ())) == len(item.turnos):
+            feitos += len(item.turnos)
+            continue
+        with con:  # conversa pela metade ou com erro recomeça do primeiro turno
+            con.execute("DELETE FROM execucoes WHERE rodada_id=? AND versao_id=? AND item_id=? AND repeticao=?",
+                        (rid, vid, item.id, rep))
+        pendentes.append((vid, rep, item))
     pulados: list[str] = []
-    for vid in ids:
-        v = vs.carregar(vid)
-        cfg = copy.deepcopy(v.config)
+    erros_seguidos: dict[str, int] = {}
+    versoes, configs = {}, {}
+    for vid in dict.fromkeys(p[0] for p in pendentes):
+        v = versoes[vid] = vs.carregar(vid)
+        cfg = configs[vid] = copy.deepcopy(v.config)
         cfg.backend, cfg.teto_usd = r["backend"], r["teto_usd"]
-        erros_seguidos = 0
-        sens = r["sensibilidade"] is True or (isinstance(r["sensibilidade"], list) and vid in r["sensibilidade"])
         try:  # embeddings de uma vez, em lotes: depois, cada turno só lê o cache
             await ativacao.aquecer(transporte, cfg, [m for i in itens for m in i.turnos])
         except TetoExcedido:
             raise
         except ErroMente as e:  # cada turno tenta de novo e registra o próprio erro
             print(f"aviso: {vid}: embeddings não aquecidos: {e}", file=sys.stderr)
-        for rep, item in itertools.product(range(r["repeticoes"]), itens):
+
+    vagas = asyncio.Semaphore(max(1, paralelo))
+
+    async def conversa(vid, rep, item) -> None:
+        nonlocal feitos
+        async with vagas:
             if vid in pulados:
-                break
+                return
+            v, cfg = versoes[vid], configs[vid]
+            sens = r["sensibilidade"] is True or (isinstance(r["sensibilidade"], list) and vid in r["sensibilidade"])
             estado, historico = EstadoConversa(), []
             for t, msg in enumerate(item.turnos):
                 try:
@@ -155,15 +178,15 @@ async def _gerar(con, rid, r: dict, transporte: Transporte) -> None:
                         _gravar_com_sonda(con, rid, vid, item.id, t, rep, msg, res, extra)
                     else:
                         _gravar_execucao(con, rid, vid, item.id, t, rep, msg, res)
-                    erros_seguidos = 0
+                    erros_seguidos[vid] = 0
                     historico += [("outro", msg), ("eu", res.texto_final)]
                 except TetoExcedido:
                     raise
                 except ErroMente as e:  # provedor recusou, modelo indisponível, resposta ilegível...
                     _gravar_execucao(con, rid, vid, item.id, t, rep, msg, None, erro=f"{type(e).__name__}: {str(e)[:300]}")
-                    erros_seguidos += 1
+                    erros_seguidos[vid] = erros_seguidos.get(vid, 0) + 1
                     feitos += len(item.turnos) - t - 1  # o resto da conversa não roda
-                    if erros_seguidos >= ERROS_SEGUIDOS_PARA_PULAR:
+                    if erros_seguidos[vid] >= ERROS_SEGUIDOS_PARA_PULAR and vid not in pulados:
                         pulados.append(vid)
                     break
                 finally:
@@ -171,7 +194,16 @@ async def _gerar(con, rid, r: dict, transporte: Transporte) -> None:
                     con.execute("UPDATE rodadas SET progresso=?, custo_usd=?, indisponiveis=? WHERE id=?",
                                 (f"{feitos}/{total}", transporte.custo_total, db.j(pulados), rid))
                     con.commit()
-    con.execute("UPDATE rodadas SET indisponiveis=? WHERE id=?", (db.j(pulados), rid))
+
+    tarefas = [asyncio.ensure_future(conversa(*p)) for p in pendentes]
+    try:
+        await asyncio.gather(*tarefas)
+    except BaseException:  # teto ou erro de programação: nada continua gastando
+        for t in tarefas:
+            t.cancel()
+        await asyncio.gather(*tarefas, return_exceptions=True)
+        raise
+    con.execute("UPDATE rodadas SET progresso=?, indisponiveis=? WHERE id=?", (f"{feitos}/{total}", db.j(pulados), rid))
     con.commit()
 
 
@@ -228,7 +260,7 @@ async def _julgar(con, rid, r: dict, transporte: Transporte) -> None:
             con.commit()
 
 
-async def rodar(rid: str, transporte: Transporte | None = None) -> dict:
+async def rodar(rid: str, transporte: Transporte | None = None, paralelo: int = 1) -> dict:
     con = db.conectar()
     r = db.rodada(con, rid)
     if r is None:
@@ -237,11 +269,13 @@ async def rodar(rid: str, transporte: Transporte | None = None) -> dict:
         transporte = criar_transporte(r["backend"], r["teto_usd"])
     elif r["teto_usd"]:
         transporte.teto_usd = r["teto_usd"]
-    con.execute("UPDATE rodadas SET estado='rodando' WHERE id=?", (rid,))
+    if not transporte.custo_total:  # retomada: o que já foi gasto na rodada continua contando para o teto
+        transporte.custo_total = r.get("custo_usd") or 0.0
+    con.execute("UPDATE rodadas SET estado='rodando', erro=NULL WHERE id=?", (rid,))
     con.commit()
     estado, erro = "concluida", None
     try:
-        await _gerar(con, rid, r, transporte)
+        await _gerar(con, rid, r, transporte, paralelo)
         await _julgar(con, rid, r, transporte)
     except TetoExcedido as e:
         estado, erro = "interrompida_teto", str(e)
@@ -262,7 +296,9 @@ async def rodar(rid: str, transporte: Transporte | None = None) -> dict:
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="python -m mente.rodada", description="Roda uma bateria contra versões da mente.")
-    p.add_argument("--versoes", required=True, help="ids separados por vírgula (arquivos em versoes/)")
+    p.add_argument("--versoes", help="ids separados por vírgula (arquivos em versoes/)")
+    p.add_argument("--retomar", help="id de uma rodada interrompida: roda só o que falta, no mesmo teto")
+    p.add_argument("--paralelo", type=int, default=PARALELO_PADRAO, help="conversas ao mesmo tempo (1 = uma de cada vez)")
     p.add_argument("--bateria", default="frases", help="frases, conversas, fora-do-mundo, todas ou catalogo")
     p.add_argument("--repeticoes", type=int, default=1)
     p.add_argument("--teto", type=float, default=None, help="teto de custo da rodada em US$ (obrigatório fora do mock)")
@@ -273,11 +309,13 @@ def main(argv=None) -> int:
     p.add_argument("--semente", type=int, default=0)
     p.add_argument("--sensibilidade", default="nenhuma", help="H7: nenhuma | todas | ids separados por vírgula (dobra as chamadas do integrador)")
     a = p.parse_args(argv)
+    if not a.versoes and not a.retomar:
+        p.error("informe --versoes ou --retomar")
     try:
-        rid = criar_rodada(a.versoes.split(","), a.bateria, a.repeticoes, a.teto, a.backend,
+        rid = a.retomar or criar_rodada(a.versoes.split(","), a.bateria, a.repeticoes, a.teto, a.backend,
                            ids_dos_juizes(a.juizes), interpretar_pares(a.pares), a.semente,
                            False if a.sensibilidade == "nenhuma" else True if a.sensibilidade == "todas" else a.sensibilidade.split(","))
-        r = asyncio.run(rodar(rid))
+        r = asyncio.run(rodar(rid, paralelo=a.paralelo))
     except ErroMente as e:
         print(f"erro: {e}", file=sys.stderr)
         return 1

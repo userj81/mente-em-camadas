@@ -223,3 +223,14 @@ python -m mente.rejulgar --rodada ID --juizes juiz-v3 --pares controle --backend
 # quanto cada juiz concorda com votos humanos nos mesmos pares, nas duas ordens
 python -m mente.calibrar --pares pares.json --votos votos.json --juizes juiz-v1,juiz-v3 --backend gateway --teto 0.05
 ```
+
+### Paralelo e retomada
+
+A linha de comando roda 8 conversas ao mesmo tempo (`--paralelo 1` volta a uma de cada vez). Os turnos de uma conversa
+seguem em ordem. Em paralelo, o teto pode ser ultrapassado pelas chamadas já em andamento, no máximo uma por conversa
+aberta; os tempos por camada medidos assim podem incluir espera por limite do provedor.
+
+```bash
+python -m mente.rodada --retomar <id da rodada> --backend gateway   # roda só o que falta, no mesmo teto
+```
+
