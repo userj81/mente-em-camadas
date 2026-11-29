@@ -1,8 +1,8 @@
 # Estado Atual do Projeto — Mente em Camadas
 
-> **Data de corte:** 29/11/2026 (atualizado pós-bateria cega `c26..c35` 270 convs, `H23` 63×63, `mente/eventos.py` v0 e Livebook) · **Branch pública:** `main` (`userj81/mente-em-camadas`)  
-> **Suíte de testes:** `1.183` testes Python (`pytest`) + `6` testes Elixir/OTP (`elixir_mente`) + `2` testes `elixir_nx` passando (`0` falhas) · `gitleaks` limpo.  
-> **Orçamento:** ~**US$ 4,38** gastos de **US$ 5,00** (~**US$ 0,62** disponíveis no teto do projeto).
+> **Data de corte:** 29/11/2026 (atualizado pós-merge `bancada/face-e-voz` → `main`, camada motora contínua, músculos e vídeo real com som) · **Branch pública:** `main` (`userj81/mente-em-camadas`)  
+> **Suíte de testes:** `1.251` testes Python (`1.183` mente + `68` bancada face/voz) + `6` testes Elixir/OTP (`elixir_mente`) + `2` testes `elixir_nx` passando (`0` falhas) · `gitleaks` limpo.  
+> **Orçamento:** LLM ~**US$ 4,38** / **US$ 5,00** (~US$ 0,62 livres) · Voz ~**US$ 0,30** / **US$ 2,00** (~US$ 1,70 livres).
 
 ---
 
@@ -19,7 +19,7 @@
 | **Chat Interativo, API HTTP & Eventos v0** | `mente/chat_vivo.py`, `mente/api.py`, `mente/eventos.py` | CLI interativa, API HTTP (`POST /conversar`, `/episodios`, `/rastro`, `GET /eventos` SSE) e publicador de eventos v0 (`.jsonl` + SSE `127.0.0.1`) que liga a mente ao rosto 3D | ✅ validado com testes |
 | **Observatório Livebook Elixir** | `elixir_mente/observatorio.livemd` | Caderno Livebook local para inspecionar conceitos acesos, inibição, reforço Hebbiano, `:dets` e eventos v0 | ✅ pronto (local) |
 | **Bancada IA Nativa Elixir (`Nx`/`Bumblebee`)** | `elixir_nx/` (`buscador.ex`, `embedder.ex`, `benchmark.ex`) | Busca vetorial `Nx+EXLA` em **50.000 conceitos em `0,971 ms`** e embedding local PT-BR (`Bumblebee` `e5-small`) em **`20,39 ms/msg`** (US$ 0,00) | ✅ benchmarkado |
-| **Bancada Externa Estudada: Face & Voz** | `bancada/face_e_voz/expressao.py` *(em bancada de pesquisa)* | Modelo matemático FACS (18 Action Units, controlabilidade $\kappa_k$, máscara $m(t)$, vazamento e dinâmica `passo`) + prosódia vocal (`f0_st`, `amplitude_f0`, `intensidade_db`, `ritmo`, `contorno`) | 🔍 estudada; integração proposta na Seção 4 |
+| **Face 3D, Músculos & Camada Motora** | `bancada/face_e_voz/` (`expressao.py`, `musculos.py`, `motora.py`, `ponte_3d.py`, `vida.py`, `fala.py`, `servidor.py`, `gravar_video.py`) | Integrada ao `main`: 18 músculos anatômicos, camada motora contínua 30 Hz consumindo SSE v0 da mente, rosto 3D ao vivo (`127.0.0.1:8791`) e gravador de vídeo `.mp4` com som | ✅ integrada ao vivo (`68` testes) |
 
 ---
 

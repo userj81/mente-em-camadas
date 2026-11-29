@@ -13,10 +13,13 @@
   main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; height: 100%; }
   #palco { position: relative; min-width: 0; }
   canvas { display: block; width: 100%; height: 100%; }
-  #fase { position: absolute; left: 20px; bottom: 18px; font-size: 13px; color: var(--fraco); }
+  #fase { position: absolute; left: 20px; bottom: 14px; font-size: 13px; color: var(--texto); background: rgba(21,23,26,.78); padding: 4px 10px; border-radius: 6px; }
   #fase b { color: var(--acento); font-weight: 600; }
-  #legenda { position: absolute; left: 20px; right: 20px; bottom: 44px; font-size: 15px; color: var(--texto); opacity: .9; }
+  #legenda { position: absolute; left: 20px; right: 20px; bottom: 48px; font-size: 15px; color: var(--texto); background: rgba(21,23,26,.78); padding: 6px 10px; border-radius: 6px; }
   aside { background: var(--painel); border-left: 1px solid var(--linha); padding: 18px 18px 24px; overflow-y: auto; }
+  .badge { display: inline-block; font-size: 11.5px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--linha); color: var(--fraco); margin-bottom: 8px; }
+  .badge.on { border-color: #4f9e6f; color: #8be0ad; background: #1a2a21; }
+  #chat-box { display: grid; gap: 6px; margin-bottom: 6px; }
   h1 { font: 600 16px/1.2 "Avenir Next", sans-serif; margin: 0 0 2px; }
   h2 { font: 600 11px/1 "Avenir Next", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--fraco);
     margin: 22px 0 9px; }
@@ -64,6 +67,14 @@
   <aside>
     <h1>Rosto e voz</h1>
     <p class="sub">O painel do instinto vira músculo e entonação.</p>
+
+    <h2>Cérebro ao vivo (SSE v0)</h2>
+    <div id="status-cerebro" class="badge">○ modo bancada</div>
+    <div id="chat-box">
+      <textarea id="msg-mente" rows="2" maxlength="400" placeholder="Fale algo para a Dalva (quando a API da mente estiver ligada)…"></textarea>
+      <button id="enviar-mente" class="principal" disabled>Enviar para a mente</button>
+    </div>
+    <label class="marca"><input type="checkbox" id="seguir-vivo"> Seguir camada motora ao vivo (30 Hz)</label>
 
     <h2>Estados gravados</h2>
     <div id="estados"></div>

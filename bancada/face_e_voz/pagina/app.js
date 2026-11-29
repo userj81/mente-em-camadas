@@ -7,6 +7,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const $ = (id) => document.getElementById(id);
 const param = new URLSearchParams(location.search);
 const congelar = param.has('t') ? parseFloat(param.get('t')) : null; // quadro fixo, para conferência por captura
+const modoCaptura = param.has('captura');
 
 // AU -> nome curto do que se vê (para as barras) e blendshape que a representa na leitura
 const AUS = {
@@ -17,7 +18,7 @@ const AUS = {
 };
 
 const tela = $('tela');
-const renderer = new THREE.WebGLRenderer({ canvas: tela, antialias: true, preserveDrawingBuffer: congelar !== null });
+const renderer = new THREE.WebGLRenderer({ canvas: tela, antialias: true, preserveDrawingBuffer: congelar !== null || modoCaptura });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const cena = new THREE.Scene();
@@ -93,6 +94,7 @@ else carregador.load('./vendor/cabeca.glb', (g) => receber(g, true), undefined, 
 
 // ---------- turno ----------
 let turno = null, t0 = 0, audio = null, tocando = false;
+let modoVivo = false, fonteSSE = null, quadroVivo = null, metaViva = null;
 const alvo = {}; // blendshape -> valor do quadro atual
 
 function quadroEm(t) { // interpola entre os dois quadros vizinhos (a linha do tempo vem a 30 por segundo)
@@ -104,18 +106,23 @@ function quadroEm(t) { // interpola entre os dois quadros vizinhos (a linha do t
 }
 
 const rad = THREE.MathUtils.degToRad;
-function aplicar(t) {
-  const q = turno ? quadroEm(t) : { blendshapes: {}, cabeca: {} };
+function aplicarQuadroDireto(q) {
   for (const n in alvo) alvo[n] = 0;
-  for (const [n, v] of Object.entries(q.blendshapes)) alvo[n] = v;
+  for (const [n, v] of Object.entries(q.blendshapes || {})) alvo[n] = v;
   if (cabeca) {
     for (const { malha, indice } of malhas) {
       malha.morphTargetInfluences.fill(0);
       for (const [n, v] of Object.entries(alvo)) if (indice[n] !== undefined) malha.morphTargetInfluences[indice[n]] = v;
     }
-    raiz.rotation.set(rad(q.cabeca.baixo_graus || 0), rad(q.cabeca.lado_graus || 0), rad(q.cabeca.inclina_graus || 0));
+    const c = q.cabeca || {};
+    raiz.rotation.set(rad(c.baixo_graus || 0), rad(c.lado_graus || 0), rad(c.inclina_graus || 0));
   }
   return q;
+}
+
+function aplicar(t) {
+  const q = turno ? quadroEm(t) : { blendshapes: {}, cabeca: {} };
+  return aplicarQuadroDireto(q);
 }
 
 function fase(t) {
@@ -231,21 +238,116 @@ async function falar() {
   $('falar').textContent = 'Falar'; $('falar').disabled = false;
 }
 
+function conectarFluxoVivo(ligar) {
+  modoVivo = !!ligar;
+  $('seguir-vivo').checked = modoVivo;
+  if (fonteSSE) { fonteSSE.close(); fonteSSE = null; }
+  if (!modoVivo) return;
+  tocando = false;
+  fonteSSE = new EventSource('/api/fluxo');
+  fonteSSE.onmessage = (ev) => {
+    const d = JSON.parse(ev.data);
+    if (d.tipo === 'quadro') {
+      quadroVivo = d;
+    } else if (d.tipo === 'meta') {
+      metaViva = d;
+      if (d.painel) porAjustes({ painel: d.painel, controle: d.controle ?? 0.5, educada: false });
+      $('legenda').textContent = d.texto || '';
+      if (d.prosodia) {
+        turno = { ...d, tempos: { instinto: 0, racional: 0, fala: 0, fim: 0 }, quadros: [] };
+        numeros();
+      }
+      if (d.saldo) mostrarSaldo(d.saldo);
+      if (d.erro_voz) $('erro').textContent = d.erro_voz;
+      if (d.audio && congelar === null) {
+        if (audio) { audio.pause(); audio = null; }
+        audio = new Audio(d.audio);
+        audio.play().catch(() => { $('erro').textContent = 'O navegador bloqueou o som. Clique na página e envie de novo.'; });
+      }
+    }
+  };
+}
+
+async function enviarParaMente() {
+  const msg = $('msg-mente').value.trim();
+  if (!msg) return;
+  $('erro').textContent = '';
+  if (!modoVivo) conectarFluxoVivo(true);
+  $('enviar-mente').disabled = true;
+  $('enviar-mente').textContent = 'Pensando…';
+  try {
+    await pedir('/api/conversar', { mensagem: msg });
+    $('msg-mente').value = '';
+  } catch (e) {
+    $('erro').textContent = e.message;
+  }
+  $('enviar-mente').textContent = 'Enviar para a mente';
+  $('enviar-mente').disabled = false;
+}
+
+async function tocarCena(nome) {
+  $('erro').textContent = '';
+  try { const t = await pedir(`/api/cena?nome=${encodeURIComponent(nome)}`); porAjustes(t); comecar(t, null); }
+  catch (e) { $('erro').textContent = e.message; }
+}
+
 async function iniciar() {
   montarAjustes();
   $('falar').addEventListener('click', falar);
+  $('enviar-mente').addEventListener('click', enviarParaMente);
+  $('seguir-vivo').addEventListener('change', (ev) => conectarFluxoVivo(ev.target.checked));
   try {
     const estados = await pedir('/api/estados');
     $('estados').innerHTML = estados.map((e) => `<button data-estado="${e.estado}" aria-pressed="false">${e.rotulo}</button>`).join('');
-    $('estados').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) tocar(b.dataset.estado); });
+    $('estados').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) { conectarFluxoVivo(false); tocar(b.dataset.estado); } });
     mostrarSaldo(await pedir('/api/saldo'));
+    const st = await pedir('/api/status');
+    const badge = $('status-cerebro');
+    if (st.eventos_url || st.mente_url) {
+      badge.className = 'badge on';
+      badge.textContent = st.conectado_sse ? '● cérebro conectado (SSE v0)' : '● ponte SSE pronta';
+      $('enviar-mente').disabled = !st.mente_url;
+    }
+    if ((param.get('vivo') === '1' || st.eventos_url) && !param.get('estado') && !param.get('cena') && congelar === null) {
+      conectarFluxoVivo(true);
+    }
   } catch (e) { $('erro').textContent = e.message; }
-  if (param.get('estado')) await tocar(param.get('estado')); else await previa();
+  if (param.get('cena')) await tocarCena(param.get('cena'));
+  else if (param.get('estado')) await tocar(param.get('estado'));
+  else if (!modoVivo) await previa();
+  window.__irPara = (tSec) => {
+    if (!turno) return false;
+    const q = aplicar(tSec);
+    $('fase').innerHTML = FASES_VIVAS[q.fase] || fase(tSec);
+    barras(q);
+    renderer.render(cena, camera);
+    return true;
+  };
+  if (modoCaptura && turno) {
+    window.__irPara(0);
+    document.title = 'pronto';
+    return;
+  }
   renderer.setAnimationLoop(quadro);
 }
 
+const FASES_VIVAS = {
+  repouso: 'repouso vivo',
+  ouvindo: '<b>ouvindo</b> · atenção no interlocutor',
+  instinto: '<b>instinto</b> · microexpressão antes da máscara',
+  racional: '<b>racional</b> · máscara assentando',
+  falando: '<b>fala</b> · articulação e emoção',
+};
+
 let marcado = false;
 function quadro() {
+  if (modoVivo && quadroVivo && congelar === null) {
+    const q = aplicarQuadroDireto(quadroVivo);
+    $('fase').innerHTML = FASES_VIVAS[q.fase] || q.fase;
+    barras(q);
+    renderer.render(cena, camera);
+    return;
+  }
   const agora = performance.now() / 1000;
   let t = 0;
   if (turno) {
