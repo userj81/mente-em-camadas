@@ -1,0 +1,113 @@
+# Observatório Cognitivo — Mente em Camadas (Elixir/OTP + Eventos v0)
+
+```elixir
+Mix.install([
+  {:mente_elixir, path: __DIR__},
+  {:jason, "~> 1.4"}
+])
+```
+
+## 1. Conectar ao motor sináptico Elixir/OTP local
+
+Este caderno roda **100% local** (sem nenhum serviço exposto) e permite inspecionar em tempo real:
+1. Os conceitos acesos na `MenteElixir.Rede` (ETS com 2.076 conceitos reais), a inibição lateral e o reforço Hebbiano entre turnos.
+2. O estado de `MenteElixir.Humor` e os episódios persistidos em `:dets` (`MenteElixir.Memoria`).
+3. O mesmo fluxo de eventos v0 (`mensagem`, `instinto`, `racional`, `fala`, `fim`) gravado pelo Python em `.jsonl` ou emitido em SSE local (`127.0.0.1`).
+
+```elixir
+caminho_conceitos = Path.expand("../conceitos/conceitos-v2.json", __DIR__)
+{:ok, _} = MenteElixir.Rede.start_link([]) |> case do
+  {:ok, pid} -> {:ok, pid}
+  {:error, {:already_started, pid}} -> {:ok, pid}
+end
+
+total = MenteElixir.Ponte.carregar_arquivo(caminho_conceitos)
+IO.puts("Motor Elixir/OTP pronto com #{total} conceitos carregados em ETS.")
+```
+
+## 2. Disparar pulsos e observar ativação, inibição e reforço Hebbiano
+
+Altere os estímulos abaixo e re-execute a célula várias vezes para ver as ligações Hebbianas (`sinapses_hebb`) se fortalecerem entre conceitos que acendem juntos.
+
+```elixir
+estimulos = %{
+  "raiva" => 0.85,
+  "atraso" => 0.90,
+  "reclamação" => 0.80,
+  "entrega" => 0.75
+}
+
+{tempo_us, resultado} = :timer.tc(fn ->
+  MenteElixir.Rede.pulso(estimulos, top_k: 12)
+end)
+
+IO.puts("Pulso concluído em #{Float.round(tempo_us / 1000, 3)} ms | sinapses Hebb: #{resultado.sinapses_hebb}")
+
+resultado.candidatos
+|> Enum.with_index(1)
+|> Enum.each(fn {%{texto: txt, forca: f}, idx} ->
+  barra = String.duplicate("█", max(1, round(f * 20)))
+  IO.puts("#{String.pad_leading(Integer.to_string(idx), 2)}. #{String.pad_trailing(txt, 28)} #{Float.round(f, 3)} #{barra}")
+end)
+```
+
+## 3. Inspecionar memória episódica `:dets` (cross-sessão)
+
+```elixir
+{:ok, _} = MenteElixir.Memoria.start_link([]) |> case do
+  {:ok, pid} -> {:ok, pid}
+  {:error, {:already_started, pid}} -> {:ok, pid}
+end
+
+cliente_id = "C-909"
+episodios = MenteElixir.Memoria.lembrar(cliente_id, 5)
+IO.puts("Episódios lembrados para #{cliente_id}: #{length(episodios)}")
+Enum.each(episodios, &IO.inspect/1)
+```
+
+## 4. Ler o fluxo de eventos v0 do Python (`.jsonl` local)
+
+Para gerar o arquivo ao vivo com o chat ou a API:
+```bash
+python -m mente.chat_vivo --versao v32-dalva-manaus --eventos-porta 8792 --eventos-arquivo saidas/eventos-vivo.jsonl
+# ou na API:
+python -m mente.api --porta 8765 --eventos --eventos-arquivo saidas/eventos-vivo.jsonl
+```
+
+```elixir
+arquivo_eventos = Path.expand("../saidas/eventos-vivo.jsonl", __DIR__)
+
+if File.exists?(arquivo_eventos) do
+  eventos =
+    arquivo_eventos
+    |> File.stream!()
+    |> Stream.map(&String.trim/1)
+    |> Stream.reject(&(&1 == ""))
+    |> Enum.map(&Jason.decode!/1)
+
+  IO.puts("Total de eventos lidos: #{length(eventos)}")
+
+  eventos
+  |> Enum.take(-15)
+  |> Enum.each(fn ev ->
+    case ev["tipo"] do
+      "mensagem" ->
+        IO.puts("\n[Turno #{ev["turno"]} | t=#{ev["t"]}s] MENSAGEM: #{ev["texto"]}")
+      "instinto" ->
+        p = ev["painel"]
+        IO.puts("  t=#{ev["t"]}s INSTINTO: val=#{p["valencia"]} exc=#{p["excitacao"]} raiva=#{p["raiva"]} afeto=#{p["afeto"]} reflexo=#{inspect(ev["reflexo"])}")
+      "racional" ->
+        IO.puts("  t=#{ev["t"]}s RACIONAL: controle=#{ev["controle"]} conflito=#{ev["conflito"]}")
+      "fala" ->
+        IO.puts("  t=#{ev["t"]}s FALA (rompante=#{ev["rompante"]}): #{ev["texto"]}")
+      "fim" ->
+        IO.puts("  t=#{ev["t"]}s FIM | humor=#{inspect(ev["humor"])}")
+      outro ->
+        IO.puts("  t=#{ev["t"]}s #{outro}: #{inspect(ev)}")
+    end
+  end)
+else
+  IO.puts("Arquivo ainda não existe: #{arquivo_eventos}")
+  IO.puts("Rode chat_vivo ou mente.api com --eventos-arquivo saidas/eventos-vivo.jsonl para alimentar este painel.")
+end
+```

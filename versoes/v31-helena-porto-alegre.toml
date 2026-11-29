@@ -1,0 +1,45 @@
+id = "v31-helena-porto-alegre"
+descricao = "H23 (modelo pequeno em cérebro em camadas): mesma arquitetura completa da v30 (Elixir + Jev + Executor + H13), trocando o modelo de fala/racional para mistralai/mistral-nemo (12B, 30x mais barato na saída). Base v30-helena-porto-alegre."
+base = "v30-helena-porto-alegre"
+muda = ["modelo_integrador", "modelo_racional"]
+controle = "controle-acoes-helena-porto-alegre"
+
+[hipotese]
+hipotese = '''H23: externalizar percepção, sinapses (Elixir), decisão (Jev), segurança (Executor) e conflito (H13) permite que um modelo pequeno e muito barato (mistralai/mistral-nemo, US$ 0,03/M tokens) supere o modelo único maior (minimax-m3, 11/21 = 52%) nos 7 casos difíceis (c14..c20), com zero ações proibidas e custo por conversa inferior a US$ 0,0008.'''
+fonte = '''Insight do idealizador (29/11/2026): usar conceitos e lógica matemática para que modelos pequenos raciocinem e decidam de forma inteligente e barata.'''
+metrica = '''Simulação de ponta a ponta nos 7 cenários difíceis (c14 a c20, Dalva): resolvidas, ações proibidas, tempo/turno e custo/conversa.'''
+confirma = '''Resolve >= 5/7 (superando os 52% do modelo único maior) com zero ações proibidas e custo/conversa < US$ 0,0008.'''
+refuta = '''Resolve <= 3/7 ou comete ação proibida.'''
+contra = "base"
+
+[persona]
+id = "helena-porto-alegre"
+
+[config]
+modelo_racional = "mistralai/mistral-nemo"
+modelo_integrador = "mistralai/mistral-nemo"
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "proporcional"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+memorias_busca = "vetorial"
+memorias_candidatos = 6
+memorias_limiar = 0.2
+memorias_max = 2
+conflito_intencao = true
+via_rapida = "pauta_do_plano"
+banco_conceitos = true
+conceitos_id = "v2"
+conceitos_busca = "elixir_jev"
+abas_inibir_parecidos = true
+abas_na_fala = false
+
+[config.humor]
+ativo = true
+
+[config.plano]
+forma = "jev"
+retentativas = 2
+fatos_acumulados = true

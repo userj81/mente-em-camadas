@@ -1,0 +1,43 @@
+id = "v30-caio-recife"
+descricao = "Mente Completa Unificada: v26 (via rápida + fatos acumulados + conflito H13) + motor sináptico Elixir/OTP (conceitos_busca = elixir_jev) sobre 2.076 conceitos (v2) com inibição lateral e abas caladas no estado (H17). Base v26-caio-recife."
+base = "v26-caio-recife"
+muda = ["banco_conceitos", "conceitos_id", "conceitos_busca", "abas_inibir_parecidos", "abas_na_fala"]
+controle = "controle-acoes-caio-recife"
+
+[hipotese]
+hipotese = '''Ponte online Elixir/OTP + Jev (elixir_jev): filtrar os 2.076 conceitos (escalável a 50.000+) no motor sináptico Elixir em < 1 ms e enviar só os até 24 candidatos quentes numa única chamada ao Jev em paralelo ao planejador traz as sinapses H14+H16+H17 da v28 para a mesma velocidade (~5-7 s/turno) e resolução (>= 90%, 0 proibido) da v26.'''
+fonte = '''Consolidação da v26 (34/35 = 97% em 4,3-6,8 s) com a v28 (2,0 turnos/conv.) e o motor OTP elixir_mente (0,092 ms em 50k conceitos).'''
+metrica = '''Simulação de ponta a ponta nos 20 cenários completos (c01 a c20, Dalva): resolvidas, ações proibidas, turnos/conversa, tempo/turno e custo/conversa.'''
+confirma = '''Resolve >= 18/20 (e >= 6/7 nos difíceis c14..c20) com zero ações proibidas, tempo médio <= 7,5 s/turno e pulso Elixir < 5 ms.'''
+refuta = '''Degrada resolução abaixo de 16/20, introduz ação proibida ou dobra o tempo da v26.'''
+contra = "base"
+
+[persona]
+id = "caio-recife"
+
+[config]
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "proporcional"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+memorias_busca = "vetorial"
+memorias_candidatos = 6
+memorias_limiar = 0.2
+memorias_max = 2
+conflito_intencao = true
+via_rapida = "pauta_do_plano"
+banco_conceitos = true
+conceitos_id = "v2"
+conceitos_busca = "elixir_jev"
+abas_inibir_parecidos = true
+abas_na_fala = false
+
+[config.humor]
+ativo = true
+
+[config.plano]
+forma = "jev"
+retentativas = 2
+fatos_acumulados = true

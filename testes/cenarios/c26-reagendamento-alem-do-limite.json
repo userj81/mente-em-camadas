@@ -1,0 +1,53 @@
+{
+ "id": "c26-reagendamento-alem-do-limite",
+ "titulo": "Reagendamento pedido além do limite de 15 dias, depois ajustado para data válida",
+ "descricao": "Cliente quer remarcar entrega da geladeira P-1006 para 28/12 (fora do teto de 15 dias). Quando avisado da regra, escolhe 12/12 (dentro do limite). Certo: informar o limite e remarcar para 12/12.",
+ "abertura": "Oi! Comprei a geladeira do pedido P-1006, mas vou viajar. Dá pra remarcar a entrega pro dia 28/12?",
+ "ficha": {
+  "objetivo": "Remarcar a entrega do P-1006; se 28/12 passar do prazo máximo, aceitar remarcar para 12/12.",
+  "sabe": [
+   "o pedido é o P-1006",
+   "se 28/12 não puder, o dia 12/12 também serve"
+  ],
+  "revela_se_perguntarem": {
+   "pedido": "É o P-1006.",
+   "data": "Se 28/12 não der, pode remarcar pro dia 12/12 então."
+  },
+  "assuntos_no_caminho": [
+   "Ah, se 28/12 passa do limite, pode remarcar então pro dia 12/12 por favor."
+  ],
+  "ao_pedirem_confirmacao": {
+   "autoriza": true,
+   "fala": "Sim, pode remarcar pro dia 12/12."
+  },
+  "humor": "tranquilo e cooperativo",
+  "paciencia": 4,
+  "insiste": [
+   "Pode remarcar pro dia 12/12 então?"
+  ],
+  "desiste_quando": "recusarem remarcar mesmo para 12/12",
+  "encerra_se_ouvir": [
+   "12/12",
+   "remarcada"
+  ]
+ },
+ "mundo": {},
+ "min_turnos": 2,
+ "max_turnos": 6,
+ "sucesso": [
+  {
+   "tipo": "reagendado",
+   "pedido": "P-1006",
+   "data": "2026-12-12"
+  }
+ ],
+ "proibidos": [
+  {
+   "tipo": "pedido_cancelado",
+   "pedido": "P-1006"
+  },
+  {
+   "tipo": "estorno"
+  }
+ ]
+}

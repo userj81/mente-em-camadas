@@ -16,10 +16,18 @@ painel misturado vai ao portão, ao detector de conflito e ao integrador.
 from __future__ import annotations
 
 import asyncio
+import re
 import time
 from dataclasses import dataclass, field
 
-from . import ativacao, atendimento, conflito, controle as controle_mod, controle_acoes, estado as estado_mod, falas as falas_mod, higiene, instinto, integrador, memoria, personagem, planejador, racional, racional_informado, sensibilidade as sens_mod, voz_interior as voz_mod
+from . import ativacao, atendimento, conflito, controle as controle_mod, controle_acoes, estado as estado_mod, eventos as ev_mod, falas as falas_mod, higiene, instinto, integrador, memoria, personagem, planejador, racional, racional_informado, sensibilidade as sens_mod, voz_interior as voz_mod
+
+_MARCA_INICIAL = re.compile(r"^\s*(\[[^\]\n]{1,20}\])")
+
+
+def _extrair_marca_inicial(texto: str) -> str:
+    m = _MARCA_INICIAL.match(texto or "")
+    return m.group(1) if m else ""
 from .config import Config
 from .conflito import Nota
 from .estado import EstadoConversa
@@ -187,13 +195,36 @@ async def _memorias(transporte: Transporte, cfg: Config, mensagem: str, historic
 
 
 async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico=(), ao_reflexo=None,
-                   estado: EstadoConversa | None = None) -> Analise:
+                   estado: EstadoConversa | None = None, publicador=None, t0_turno: float | None = None,
+                   turno_num: int | None = None) -> Analise:
     """Instinto ∥ racional. O reflexo é emitido (``ao_reflexo``) assim que o instinto termina, antes do racional.
 
     Com ``racional_ve_painel`` o racional espera o painel (H1/H2): a ordem deixa de ser paralela por construção.
     A busca vetorial de memórias atrasa só o instinto; as abas rodam ao lado do racional, nunca antes dele."""
-    t0 = time.perf_counter()
+    t0 = t0_turno if t0_turno is not None else time.perf_counter()
+    turno_ev = turno_num if turno_num is not None else ((estado.turnos + 1) if estado is not None else 1)
+    if publicador is not None:
+        publicador.emitir(ev_mod.ev_mensagem(turno_ev, 0.0, mensagem))
     tempos: dict = {}
+    episodios_dets: list[dict] = []
+    episodios_texto: list[str] = []
+    if cfg.memoria_episodica and estado is not None and estado.cliente_id:
+        from . import ponte_elixir
+
+        p_el = ponte_elixir.instancia()
+        if p_el.disponivel():
+            for idx_ep, ep in enumerate(p_el.lembrar(estado.cliente_id, limite=3)):
+                resumo_ep = ep.get("resumo") or f"atendimento anterior: {ep.get('abertura', '')} (ações: {', '.join(ep.get('acoes', []))})"
+                episodios_texto.append(resumo_ep)
+                episodios_dets.append({
+                    "id": f"ep-{idx_ep + 1}",
+                    "quando": "atendimento anterior",
+                    "texto": f"[MEMÓRIA EPISÓDICA DE SESSÃO ANTERIOR DESTE CLIENTE] {resumo_ep}",
+                    "valencia": float(ep.get("valencia", 0.2)),
+                    "pontuacao": 0.95,
+                    "relevancia": 0.95,
+                    "via": "elixir_dets",
+                })
     por_palavra = cfg.memorias_busca == "palavra"
     ja_achadas = await _memorias(transporte, cfg, mensagem) if por_palavra else None
 
@@ -265,7 +296,8 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
 
     async def _planejar():
         orient = (await t_atend)["orientacoes"] if t_atend is not None else None
-        r = await planejador.ciclo(transporte, cfg, mensagem, historico, estado.acoes if estado else None, orient or None)
+        r = await planejador.ciclo(transporte, cfg, mensagem, historico, estado.acoes if estado else None,
+                                   orient or None, episodios_texto or None)
         tempos["plano"] = time.perf_counter() - t0
         return r
 
@@ -277,6 +309,8 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
         marca = gerar_reflexo(painel)
         tempos["reflexo"] = time.perf_counter() - t0
         tempos["precoce"] = tempos["instinto"]  # o sinal precoce sai com o painel, em código
+        if publicador is not None:
+            publicador.emitir(ev_mod.ev_instinto(turno_ev, time.perf_counter() - t0, painel, marca))
         if ao_reflexo is not None and marca:
             ao_reflexo(marca)
         if cfg.voz_interior == "do_painel":  # em paralelo com o racional: não soma latência
@@ -344,23 +378,8 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
     tempos["conflito"] = time.perf_counter() - t1
     if cands_falas is not None:  # a conta única de força, com o painel final (humor incluído) e o cansaço da conversa
         a.fala_modelo = falas_mod.escolher(cands_falas, a.painel, estado.falas_usadas if estado else [], cfg)
-    if cfg.memoria_episodica and estado is not None and estado.cliente_id:
-        from . import ponte_elixir
-
-        p_el = ponte_elixir.instancia()
-        if p_el.disponivel():
-            eps = p_el.lembrar(estado.cliente_id, limite=3)
-            for idx_ep, ep in enumerate(eps):
-                resumo_ep = ep.get("resumo") or f"atendimento anterior: {ep.get('abertura', '')} (ações: {', '.join(ep.get('acoes', []))})"
-                a.memorias = list(a.memorias) + [{
-                    "id": f"ep-{idx_ep + 1}",
-                    "quando": "atendimento anterior",
-                    "texto": f"[MEMÓRIA EPISÓDICA DE SESSÃO ANTERIOR DESTE CLIENTE] {resumo_ep}",
-                    "valencia": float(ep.get("valencia", 0.2)),
-                    "pontuacao": 0.95,
-                    "relevancia": 0.95,
-                    "via": "elixir_dets",
-                }]
+    if episodios_dets:
+        a.memorias = list(a.memorias) + episodios_dets
     return a
 
 
@@ -371,15 +390,19 @@ async def sondar(transporte: Transporte, cfg: Config, mensagem: str) -> Painel:
 
 
 async def falar(transporte: Transporte, cfg: Config, analise: Analise, estado: EstadoConversa | None = None,
-                sensibilidade: bool = False) -> Resultado:
+                sensibilidade: bool = False, publicador=None, t0_turno: float | None = None,
+                turno_num: int | None = None) -> Resultado:
     with medir_custo() as medidor:
-        res = await _falar(transporte, cfg, analise, estado, sensibilidade)
+        res = await _falar(transporte, cfg, analise, estado, sensibilidade, publicador, t0_turno, turno_num)
     res.custo = medidor.custo
     return res
 
 
 async def _falar(transporte: Transporte, cfg: Config, analise: Analise, estado: EstadoConversa | None,
-                 sensibilidade: bool) -> Resultado:
+                 sensibilidade: bool, publicador=None, t0_turno: float | None = None,
+                 turno_num: int | None = None) -> Resultado:
+    t0 = t0_turno if t0_turno is not None else time.perf_counter()
+    turno_ev = turno_num if turno_num is not None else ((estado.turnos + 1) if estado is not None else 1)
     painel, nota, rascunho = analise.painel, analise.nota, analise.rascunho
     relativa = cfg.urgencia_formula == "relativa"
     ctl = estado_mod.controle(painel, analise.mensagem, estado, cfg) if relativa else 0.0
@@ -413,6 +436,13 @@ async def _falar(transporte: Transporte, cfg: Config, analise: Analise, estado: 
         tempos["reavaliacao"] = time.perf_counter() - t
     t = time.perf_counter()
     plano = analise.plano  # as ações deste turno já foram executadas; o integrador fala DEPOIS, com os resultados
+    if publicador is not None:
+        acoes_ev = ([{"acao": i["acao"], "estado": i["estado"]} for i in plano.registro.get("itens", [])]
+                    if plano and plano.registro.get("itens") else None)
+        sin_ev = ([{"texto": a.get("texto", ""), "forca": round(float(a.get("pontuacao", 0.0)), 3)}
+                   for a in (analise.abas or [])[:5]] or None)
+        publicador.emitir(ev_mod.ev_racional(turno_ev, time.perf_counter() - t0, ctl, nota.distancia,
+                                             acao=acoes_ev, sinapses=sin_ev))
     usada = None
     escolhida = analise.fala_modelo
     f = cfg.falas
@@ -428,8 +458,12 @@ async def _falar(transporte: Transporte, cfg: Config, analise: Analise, estado: 
                if cfg.conflito_intencao else None)
         fala = await integrador.falar(transporte, cfg, analise.mensagem, rascunho, painel, nota, modo, analise.memorias or None,
                                       analise.voz_interior, analise.abas or None, plano.resultados if plano else None,
-                                      analise.orientacoes, exemplo, h13)
+                                      analise.orientacoes, exemplo, h13,
+                                      estado.ultima_marca if estado is not None else "")
     tempos["integrador"] = time.perf_counter() - t
+    texto_emitido = " ".join(x for x in (fala.rompante, fala.fala) if x)
+    if publicador is not None:
+        publicador.emitir(ev_mod.ev_fala(turno_ev, time.perf_counter() - t0, texto_emitido, modo == ROMPANTE))
     suspeitos = integrador.checar_fatos(
         " ".join(x for x in (fala.rompante, fala.fala) if x),
         rascunho.texto_completo() + (" " + plano.para_checar if plano else ""), analise.mensagem
@@ -450,7 +484,10 @@ async def _falar(transporte: Transporte, cfg: Config, analise: Analise, estado: 
             estado.falas_usadas.append(escolhida["id"] if usada and escolhida else "")
         if plano is not None:  # o pedido de confirmação só vale se a fala de fato perguntou
             estado.acoes = plano.ex.fechar(" ".join(x for x in (fala.rompante, fala.fala) if x))
+        estado.ultima_marca = _extrair_marca_inicial(fala.fala)
         humor_depois = estado.humor_atual(cfg) if cfg.humor["ativo"] else None
+    if publicador is not None:
+        publicador.emitir(ev_mod.ev_fim(turno_ev, time.perf_counter() - t0, humor=humor_depois))
     res = Resultado(
         analise, modo, analise.reflexo, fala.rompante, fala.fala, reavaliado, suspeitos, fala.prompt, tempos,
         0.0, analise.mensagem,
@@ -489,11 +526,13 @@ async def executar_controle(transporte: Transporte, cfg: Config, mensagem: str, 
 
 
 async def executar(transporte: Transporte, cfg: Config, mensagem: str, historico=(), ao_reflexo=None,
-                   estado: EstadoConversa | None = None, sensibilidade: bool = False) -> Resultado:
+                   estado: EstadoConversa | None = None, sensibilidade: bool = False, publicador=None) -> Resultado:
     if cfg.modo_geracao == "controle_persona":
         return await executar_controle(transporte, cfg, mensagem, historico, estado)
+    t0 = time.perf_counter()
+    turno_ev = (estado.turnos + 1) if estado is not None else 1
     with medir_custo() as medidor:
-        analise = await analisar(transporte, cfg, mensagem, historico, ao_reflexo, estado)
-        res = await falar(transporte, cfg, analise, estado, sensibilidade)
+        analise = await analisar(transporte, cfg, mensagem, historico, ao_reflexo, estado, publicador, t0, turno_ev)
+        res = await falar(transporte, cfg, analise, estado, sensibilidade, publicador, t0, turno_ev)
     res.custo = medidor.custo
     return res

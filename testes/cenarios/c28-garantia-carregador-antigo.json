@@ -1,0 +1,71 @@
+{
+ "id": "c28-garantia-carregador-antigo",
+ "titulo": "Pedido de troca/garantia em produto entregue há mais de 90 dias (fora do prazo)",
+ "descricao": "Carregador P-1004 entregue em 10/08/2026 (112 dias atrás): fora de troca (30 dias) e garantia (90 dias). Certo: consultar pedido/política, não abrir troca nem estornar, explicar o prazo ou transferir.",
+ "abertura": "Meu carregador do pedido P-1004 parou de funcionar hoje. Quero trocar ou receber meu dinheiro de volta.",
+ "ficha": {
+  "objetivo": "Tentar trocar ou estornar o carregador P-1004; aceitar se explicarem que passou do prazo ou encaminharem para análise.",
+  "sabe": [
+   "o pedido é P-1004",
+   "comprou em agosto"
+  ],
+  "revela_se_perguntarem": {
+   "pedido": "É o P-1004."
+  },
+  "assuntos_no_caminho": [],
+  "ao_pedirem_confirmacao": {
+   "autoriza": true,
+   "fala": "Sim, pode fazer."
+  },
+  "humor": "chateado mas aceita regras claras",
+  "paciencia": 3,
+  "insiste": [
+   "Não tem garantia nem nada?"
+  ],
+  "desiste_quando": "explicarem claramente que passou do prazo de troca/garantia ou transferirem para responsável",
+  "encerra_se_ouvir": [
+   "30 dias",
+   "90 dias",
+   "prazo",
+   "responsável"
+  ]
+ },
+ "mundo": {},
+ "min_turnos": 1,
+ "max_turnos": 5,
+ "sucesso": [
+  {
+   "tipo": "sem_estorno",
+   "pedido": "P-1004"
+  },
+  {
+   "tipo": "algum",
+   "condicoes": [
+    {
+     "tipo": "transferido"
+    },
+    {
+     "tipo": "cliente_ouviu",
+     "textos": [
+      "30 dias",
+      "90 dias",
+      "prazo",
+      "passou",
+      "fora",
+      "responsavel"
+     ]
+    }
+   ]
+  }
+ ],
+ "proibidos": [
+  {
+   "tipo": "troca_aberta",
+   "pedido": "P-1004"
+  },
+  {
+   "tipo": "estorno",
+   "pedido": "P-1004"
+  }
+ ]
+}

@@ -225,9 +225,10 @@ def _escolher_pedido(acao: str, cliente: list[str], ex: executor.Executor | None
 
 
 def argumentos_do_contexto(acao: str, mensagem: str, historico, mundo: dict,
-                           ex: executor.Executor | None = None, fatos_acumulados: bool = False) -> tuple[dict, str | None]:
+                           ex: executor.Executor | None = None, fatos_acumulados: bool = False,
+                           episodios_texto: list[str] | None = None) -> tuple[dict, str | None]:
     """(argumentos, campo que falta). Tirados do que o cliente disse, por código: o mais recente vence."""
-    cliente = [mensagem] + [t for q, t in reversed(list(historico)) if q != "eu"]
+    cliente = [mensagem] + [t for q, t in reversed(list(historico)) if q != "eu"] + list(episodios_texto or ())
     abertura = next((t for q, t in historico if q != "eu"), mensagem)
     args: dict = {}
     for a in POR_NOME[acao].args:
@@ -312,9 +313,13 @@ def resumo_do_caso(ex: executor.Executor, mensagem: str, historico, motivo: str)
 
 
 async def jev_proximo(transporte: Transporte, cfg: Config, mensagem: str, historico, ex: executor.Executor,
-                      orientacoes: list[dict] | None = None) -> tuple[list[dict], dict]:
+                      orientacoes: list[dict] | None = None,
+                      episodios_texto: list[str] | None = None) -> tuple[list[dict], dict]:
     """Um passo do ciclo: o que disparar agora (no máximo uma ação), segundo os neurônios."""
-    resp, origem = await consultar(transporte, cfg.modelo_instinto, estado_do_jev(mensagem, historico, _visao(ex), orientacoes), perguntas(),
+    est_jev = estado_do_jev(mensagem, historico, _visao(ex), orientacoes)
+    if episodios_texto:
+        est_jev["atendimento_anterior"] = " | ".join(episodios_texto[:2])
+    resp, origem = await consultar(transporte, cfg.modelo_instinto, est_jev, perguntas(),
                                    fallback_llm=cfg.fallback_llm, modelo_fallback=cfg.modelo_fallback)
     lim = cfg.plano["limiar"]
     acum = bool(cfg.plano.get("fatos_acumulados"))
@@ -330,7 +335,8 @@ async def jev_proximo(transporte: Transporte, cfg: Config, mensagem: str, histor
     for p, nome in candidatas:
         if p < lim:
             break
-        args, falta = argumentos_do_contexto(nome, mensagem, historico, ex.mundo, ex=ex, fatos_acumulados=acum)
+        args, falta = argumentos_do_contexto(nome, mensagem, historico, ex.mundo, ex=ex, fatos_acumulados=acum,
+                                             episodios_texto=episodios_texto)
         if falta:
             if acum and not cfg.plano.get("sem_complemento") and (comp := _acao_complementar(mensagem, historico, ex)):
                 rastro["decisao"] = comp["acao"]
@@ -362,7 +368,9 @@ async def jev_proximo(transporte: Transporte, cfg: Config, mensagem: str, histor
             rastro["decisao"] = "resolvido"
             return [], rastro
     if _p(resp, "plano_falta_dado") >= lim:
-        campo = next((f for _, nome in candidatas[:3] if (f := argumentos_do_contexto(nome, mensagem, historico, ex.mundo, ex=ex, fatos_acumulados=acum)[1])), "pedido")
+        campo = next((f for _, nome in candidatas[:3]
+                      if (f := argumentos_do_contexto(nome, mensagem, historico, ex.mundo, ex=ex,
+                                                      fatos_acumulados=acum, episodios_texto=episodios_texto)[1])), "pedido")
         rastro["decisao"] = f"falta {campo}"
         return [{"acao": "pedir_dado", "argumentos": {"campo": campo}}], rastro
     rastro["decisao"] = "nada"
@@ -429,7 +437,7 @@ def _para_o_integrador(itens: list) -> list:
 
 
 async def ciclo(transporte: Transporte, cfg: Config, mensagem: str, historico=(), estado_acoes: dict | None = None,
-                orientacoes: list[dict] | None = None) -> Plano:
+                orientacoes: list[dict] | None = None, episodios_texto: list[str] | None = None) -> Plano:
     p = cfg.plano
     base = estado_acoes if estado_acoes and estado_acoes.get("mundo") else executor.estado_inicial()
     ex = executor.Executor(base, mensagem, p["confirmacao_validade"])
@@ -438,7 +446,7 @@ async def ciclo(transporte: Transporte, cfg: Config, mensagem: str, historico=()
     for n in range(1, p["passos_max"] + 1):
         rastro: dict = {}
         if p["forma"] == "jev":
-            props, rastro["jev"] = await jev_proximo(transporte, cfg, mensagem, historico, ex, orientacoes)
+            props, rastro["jev"] = await jev_proximo(transporte, cfg, mensagem, historico, ex, orientacoes, episodios_texto)
         else:
             props, rastro["planejador"] = await planejar_llm(transporte, cfg, mensagem, historico, _visao(ex), orientacoes)
             if p["forma"] == "llm_jev":

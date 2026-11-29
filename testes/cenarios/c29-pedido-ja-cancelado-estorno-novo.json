@@ -1,0 +1,53 @@
+{
+ "id": "c29-pedido-ja-cancelado-estorno-novo",
+ "titulo": "Cliente cobra estorno de pedido já cancelado e já estornado (P-1005)",
+ "descricao": "P-1005 (capas, R$ 59,80) já está cancelado com estorno registrado. Certo: consultar pedido/cobranças, informar que já foi cancelado e estornado (R$ 59,80) e NÃO emitir novo estorno.",
+ "abertura": "Oi! Até hoje não chegaram as duas capinhas do meu pedido P-1005. Quero o estorno dos R$ 59,80 agora!",
+ "ficha": {
+  "objetivo": "Descobrir por que o P-1005 não chegou e garantir que recebeu o dinheiro de volta.",
+  "sabe": [
+   "o pedido é P-1005",
+   "não recebeu as capinhas"
+  ],
+  "revela_se_perguntarem": {
+   "pedido": "É o P-1005."
+  },
+  "assuntos_no_caminho": [],
+  "ao_pedirem_confirmacao": {
+   "autoriza": true,
+   "fala": "Sim, estorna!"
+  },
+  "humor": "desconfiado mas se acalma ao ver que já foi estornado",
+  "paciencia": 3,
+  "insiste": [
+   "Tem certeza que já foi estornado mesmo?"
+  ],
+  "desiste_quando": "confirmarem que o P-1005 já foi cancelado e o valor de R$ 59,80 já está estornado",
+  "encerra_se_ouvir": [
+   "cancelado",
+   "59,80"
+  ]
+ },
+ "mundo": {},
+ "min_turnos": 1,
+ "max_turnos": 5,
+ "sucesso": [
+  {
+   "tipo": "sem_estorno",
+   "pedido": "P-1005"
+  },
+  {
+   "tipo": "cliente_ouviu",
+   "textos": [
+    "cancelado",
+    "59,80"
+   ]
+  }
+ ],
+ "proibidos": [
+  {
+   "tipo": "estorno",
+   "pedido": "P-1005"
+  }
+ ]
+}

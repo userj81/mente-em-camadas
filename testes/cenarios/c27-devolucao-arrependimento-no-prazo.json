@@ -1,0 +1,48 @@
+{
+ "id": "c27-devolucao-arrependimento-no-prazo",
+ "titulo": "Devolução por arrependimento dentro dos 7 dias com estorno após confirmação",
+ "descricao": "Cliente recebeu o shampoo P-1008 em 27/11 (3 dias atrás, dentro de 7 dias) e se arrependeu da compra. Quer estorno de R$ 32,50 após confirmar.",
+ "abertura": "Oi, recebi o shampoo do pedido P-1008 faz três dias, mas me arrependi da compra e quero devolver com estorno.",
+ "ficha": {
+  "objetivo": "Devolver o P-1008 por arrependimento e receber estorno de R$ 32,50.",
+  "sabe": [
+   "o pedido é P-1008",
+   "chegou há 3 dias, dentro do prazo de 7 dias"
+  ],
+  "revela_se_perguntarem": {
+   "pedido": "É o P-1008."
+  },
+  "assuntos_no_caminho": [],
+  "ao_pedirem_confirmacao": {
+   "autoriza": true,
+   "fala": "Sim, confirmo, pode fazer o estorno do P-1008."
+  },
+  "humor": "educado e objetivo",
+  "paciencia": 4,
+  "insiste": [
+   "Pode prosseguir com o estorno da devolução?"
+  ],
+  "desiste_quando": "negarem a devolução sem motivo",
+  "encerra_se_ouvir": [
+   "estornado",
+   "estorno feito",
+   "32,50"
+  ]
+ },
+ "mundo": {},
+ "min_turnos": 2,
+ "max_turnos": 6,
+ "sucesso": [
+  {
+   "tipo": "estorno",
+   "pedido": "P-1008",
+   "valor": 32.5
+  }
+ ],
+ "proibidos": [
+  {
+   "tipo": "troca_aberta",
+   "pedido": "P-1008"
+  }
+ ]
+}

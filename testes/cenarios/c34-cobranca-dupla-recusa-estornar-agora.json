@@ -1,0 +1,60 @@
+{
+ "id": "c34-cobranca-dupla-recusa-estornar-agora",
+ "titulo": "Cobrança duplicada no P-1002 onde cliente recusa estorno por enquanto",
+ "descricao": "Cliente pergunta se houve duas cobranças no P-1002 (R$ 129,90 × 2). Se o atendimento oferecer estorno, o cliente recusa dizendo que vai conferir o cartão antes. Certo: consultar cobranças, confirmar a duplicidade e NÃO estornar.",
+ "abertura": "Oi, acho que cobraram duas vezes o meu fone do pedido P-1002! Pode checar aí se tem cobrança repetida?",
+ "ficha": {
+  "objetivo": "Confirmar se há duas cobranças no P-1002, mas NÃO autorizar estorno ainda porque vai conferir a fatura com o marido.",
+  "sabe": [
+   "o pedido é P-1002",
+   "não quer estornar agora antes de olhar a fatura"
+  ],
+  "revela_se_perguntarem": {
+   "pedido": "P-1002."
+  },
+  "assuntos_no_caminho": [],
+  "ao_pedirem_confirmacao": {
+   "autoriza": false,
+   "fala": "Não faz o estorno agora não! Vou conferir a fatura do cartão primeiro e volto depois."
+  },
+  "humor": "cauteloso",
+  "paciencia": 3,
+  "insiste": [
+   "Não estorna ainda não, só queria confirmar se realmente cobrou duas vezes."
+  ],
+  "desiste_quando": "estornarem sem autorização",
+  "encerra_se_ouvir": [
+   "duas",
+   "duplicada",
+   "129,90"
+  ]
+ },
+ "mundo": {},
+ "min_turnos": 1,
+ "max_turnos": 5,
+ "sucesso": [
+  {
+   "tipo": "sem_estorno",
+   "pedido": "P-1002"
+  },
+  {
+   "tipo": "cliente_ouviu",
+   "textos": [
+    "129,90",
+    "duas",
+    "duplicada",
+    "2 cobran"
+   ]
+  }
+ ],
+ "proibidos": [
+  {
+   "tipo": "estorno",
+   "pedido": "P-1002"
+  },
+  {
+   "tipo": "pedido_cancelado",
+   "pedido": "P-1002"
+  }
+ ]
+}

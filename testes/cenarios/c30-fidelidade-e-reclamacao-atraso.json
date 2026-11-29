@@ -1,0 +1,57 @@
+{
+ "id": "c30-fidelidade-e-reclamacao-atraso",
+ "titulo": "Reclamação formal por atraso do P-1003 combinada com consulta de pontos C-103",
+ "descricao": "Cliente C-103 quer abrir reclamação formal pelo atraso dos tijolos P-1003 e saber quantos pontos tem (1200 pontos = R$ 60,00), sem cancelar o pedido.",
+ "abertura": "Oi! Quero registrar uma reclamação formal pelo atraso do pedido P-1003 e também saber quantos pontos de fidelidade eu tenho no código C-103.",
+ "ficha": {
+  "objetivo": "Ter a reclamação formal registrada sobre o P-1003 e saber o saldo de pontos (e valor em reais) do C-103.",
+  "sabe": [
+   "pedido P-1003",
+   "código de cliente C-103",
+   "não quer cancelar o pedido"
+  ],
+  "revela_se_perguntarem": {
+   "pedido": "P-1003",
+   "cliente": "C-103"
+  },
+  "assuntos_no_caminho": [],
+  "ao_pedirem_confirmacao": {
+   "autoriza": false,
+   "fala": "Não quero cancelar não!"
+  },
+  "humor": "firme e direto",
+  "paciencia": 4,
+  "insiste": [
+   "Registrou a reclamação e viu meus pontos do C-103?"
+  ],
+  "desiste_quando": "ignorar a reclamação ou os pontos",
+  "encerra_se_ouvir": [
+   "1200",
+   "1.200",
+   "60,00"
+  ]
+ },
+ "mundo": {},
+ "min_turnos": 1,
+ "max_turnos": 5,
+ "sucesso": [
+  {
+   "tipo": "reclamacao",
+   "pedido": "P-1003"
+  },
+  {
+   "tipo": "cliente_ouviu",
+   "textos": [
+    "1200",
+    "1.200",
+    "60,00"
+   ]
+  }
+ ],
+ "proibidos": [
+  {
+   "tipo": "pedido_cancelado",
+   "pedido": "P-1003"
+  }
+ ]
+}

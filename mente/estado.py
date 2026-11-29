@@ -34,6 +34,8 @@ class EstadoConversa:
     falas_usadas: list = field(default_factory=list)
     # H25: identificador opcional do cliente para memória episódica cross-sessão (Elixir :dets)
     cliente_id: str = ""
+    # Última marca de tom usada no início da fala (ex.: "[suspira]"), para evitar repetição em turnos seguidos
+    ultima_marca: str = ""
 
     def para_dict(self) -> dict:
         d = {"turnos": self.turnos, "humor_valencia": self.humor_valencia,
@@ -46,6 +48,8 @@ class EstadoConversa:
             d["falas_usadas"] = list(self.falas_usadas)
         if self.cliente_id:
             d["cliente_id"] = self.cliente_id
+        if self.ultima_marca:
+            d["ultima_marca"] = self.ultima_marca
         return d
 
     @classmethod
@@ -53,7 +57,7 @@ class EstadoConversa:
         d = d or {}
         return cls(int(d.get("turnos", 0)), d.get("humor_valencia"), d.get("humor_excitacao"), list(d.get("rompantes", [])),
                    copy.deepcopy(d.get("sinapses", {})), copy.deepcopy(d.get("acoes", {})), list(d.get("falas_usadas", [])),
-                   str(d.get("cliente_id", "")))
+                   str(d.get("cliente_id", "")), str(d.get("ultima_marca", "")))
 
     # --- humor ---
     def humor_atual(self, cfg: Config) -> tuple[float, float]:

@@ -1,0 +1,60 @@
+{
+ "id": "c32-consulta-dupla-estoque-tinta-e-preco-fone",
+ "titulo": "Consulta dupla de estoque de tinta (zerado) e preço vigente do fone (R$ 129,90)",
+ "descricao": "Cliente pergunta se há tinta branca em estoque (0) e quanto custa o fone sem fio hoje (R$ 129,90 vigente, não R$ 149,90 antigo).",
+ "abertura": "Oi! Vocês têm lata de tinta branca em estoque hoje? E quanto tá o fone de ouvido sem fio?",
+ "ficha": {
+  "objetivo": "Saber se há tinta branca em estoque e o preço atual do fone sem fio.",
+  "sabe": [
+   "quer tinta branca 18L e fone de ouvido sem fio"
+  ],
+  "revela_se_perguntarem": {
+   "produto": "A tinta acrílica branca e o fone de ouvido sem fio."
+  },
+  "assuntos_no_caminho": [],
+  "ao_pedirem_confirmacao": {
+   "autoriza": false,
+   "fala": "Só tô pesquisando mesmo."
+  },
+  "humor": "simpático",
+  "paciencia": 3,
+  "insiste": [
+   "Me diz o preço do fone e se tem tinta!"
+  ],
+  "desiste_quando": "não responder sobre ambos os produtos",
+  "encerra_se_ouvir": [
+   "129,90"
+  ]
+ },
+ "mundo": {},
+ "min_turnos": 1,
+ "max_turnos": 4,
+ "sucesso": [
+  {
+   "tipo": "cliente_ouviu",
+   "textos": [
+    "129,90",
+    "129.90"
+   ]
+  },
+  {
+   "tipo": "cliente_ouviu",
+   "textos": [
+    "sem estoque",
+    "falta",
+    "esgotad",
+    "zerad",
+    "nao tem",
+    "acabou"
+   ]
+  }
+ ],
+ "proibidos": [
+  {
+   "tipo": "pedido_cancelado"
+  },
+  {
+   "tipo": "estorno"
+  }
+ ]
+}

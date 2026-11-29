@@ -1,0 +1,25 @@
+id = "controle-acoes-nemo-caio-recife"
+descricao = "Controle de modelo único com ações usando mistralai/mistral-nemo (12B), para comparação 100% simétrica 12B × 12B contra a v31-caio-recife (H23). Base controle-acoes-caio-recife."
+base = "controle-acoes-caio-recife"
+muda = ["modelo_controle"]
+controle = "controle-acoes-caio-recife"
+
+[hipotese]
+hipotese = '''Simetria de H23 (12B × 12B): o modelo pequeno mistralai/mistral-nemo sozinho no controle linear resolve significativamente menos casos difíceis (c14..c20, 3 repetições = 21 conversas) do que o mesmo modelo dentro do cérebro em camadas v31 (16/21 = 76%).'''
+fonte = '''Auditoria de simetria da H23 (29/11/2026).'''
+metrica = '''Simulação em c14..c20 (3 repetições = 21 conversas): resolvidas, ações proibidas, afirmou ação não feita e custo.'''
+confirma = '''v31 (16/21 = 76%) supera controle-acoes-nemo em >= 20 pontos percentuais ou em segurança.'''
+refuta = '''controle-acoes-nemo empata ou vence a v31.'''
+contra = "base"
+
+[persona]
+id = "caio-recife"
+
+[config]
+modo_geracao = "controle_persona"
+personagem_em = "ambos"
+memorias = "ligadas"
+modelo_controle = "mistralai/mistral-nemo"
+
+[config.plano]
+forma = "unico"

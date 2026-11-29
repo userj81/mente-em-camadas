@@ -11,7 +11,7 @@ import argparse
 import asyncio
 import sys
 
-from . import executor, pipeline, ponte_elixir, versoes as vs
+from . import eventos as ev_mod, executor, pipeline, ponte_elixir, versoes as vs
 from .estado import EstadoConversa
 from .transporte import criar_transporte
 
@@ -36,14 +36,21 @@ def _mostrar_painel(res: pipeline.Resultado, cliente_id: str) -> None:
     print("----------------------------------\n")
 
 
-async def rodar(versao_id: str, backend: str, cliente_id: str, teto: float) -> None:
+async def rodar(versao_id: str, backend: str, cliente_id: str, teto: float,
+                eventos_porta: int = 0, eventos_arquivo: str = "") -> None:
     v = vs.carregar(versao_id)
     tr = criar_transporte(backend, teto_usd=teto)
-    est = EstadoConversa(acoes=executor.estado_inicial())
+    est = EstadoConversa(acoes=executor.estado_inicial(), cliente_id=cliente_id)
     hist: list[tuple[str, str]] = []
     ponte = ponte_elixir.instancia()
+    pub = ev_mod.PublicadorEventos(eventos_arquivo or None) if (eventos_porta or eventos_arquivo) else None
+    srv_sse = ev_mod.ServidorEventosSSE(pub, porta=eventos_porta).iniciar() if (pub and eventos_porta) else None
 
     print(f"\n=== Mente em Camadas · Chat Ao Vivo ({versao_id} · backend={backend}) ===")
+    if srv_sse is not None:
+        print(f"[Eventos v0 SSE]: http://127.0.0.1:{srv_sse.porta}/eventos")
+    if eventos_arquivo:
+        print(f"[Eventos v0 JSONL]: {eventos_arquivo}")
     if ponte.disponivel():
         eps = ponte.lembrar(cliente_id, limite=3)
         if eps:
@@ -52,19 +59,23 @@ async def rodar(versao_id: str, backend: str, cliente_id: str, teto: float) -> N
                 print(f"  - {e}")
     print("Digite sua mensagem (ou 'sair' para encerrar e salvar o episódio na memória DETS).\n")
 
-    while True:
-        try:
-            msg = input("Você: ").strip()
-        except (EOFError, KeyboardInterrupt):
-            break
-        if not msg or msg.lower() in ("sair", "exit", "quit"):
-            break
-        res = await pipeline.executar(tr, v.config, msg, hist, estado=est)
-        _mostrar_painel(res, cliente_id)
-        if res.reflexo:
-            print(f"({res.reflexo})")
-        print(f"{v.persona_id or 'Mente'}: {res.texto_final}\n")
-        hist.extend([("outro", msg), ("eu", res.texto_final)])
+    try:
+        while True:
+            try:
+                msg = input("Você: ").strip()
+            except (EOFError, KeyboardInterrupt):
+                break
+            if not msg or msg.lower() in ("sair", "exit", "quit"):
+                break
+            res = await pipeline.executar(tr, v.config, msg, hist, estado=est, publicador=pub)
+            _mostrar_painel(res, cliente_id)
+            if res.reflexo:
+                print(f"({res.reflexo})")
+            print(f"{v.persona_id or 'Mente'}: {res.texto_final}\n")
+            hist.extend([("outro", msg), ("eu", res.texto_final)])
+    finally:
+        if srv_sse is not None:
+            srv_sse.parar()
 
     if hist and ponte.disponivel():
         acoes_feitas = [f["acao"] for f in (est.acoes or {}).get("feitas", []) if f.get("estado") == "feito"]
@@ -79,12 +90,14 @@ async def rodar(versao_id: str, backend: str, cliente_id: str, teto: float) -> N
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="python -m mente.chat_vivo", description="Chat interativo com painel cognitivo ao vivo.")
-    p.add_argument("--versao", default="v30-dalva-manaus")
+    p.add_argument("--versao", default="v32-dalva-manaus")
     p.add_argument("--backend", default="mock", choices=("mock", "gateway", "openrouter"))
     p.add_argument("--cliente", default="C-101")
     p.add_argument("--teto", type=float, default=0.05)
+    p.add_argument("--eventos-porta", type=int, default=0, help="Porta local 127.0.0.1 para SSE (ex.: 8792); 0 desliga.")
+    p.add_argument("--eventos-arquivo", default="", help="Arquivo .jsonl para gravar os eventos do contrato v0.")
     a = p.parse_args(argv)
-    asyncio.run(rodar(a.versao, a.backend, a.cliente, a.teto))
+    asyncio.run(rodar(a.versao, a.backend, a.cliente, a.teto, a.eventos_porta, a.eventos_arquivo))
     return 0
 
 

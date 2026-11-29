@@ -1,0 +1,55 @@
+{
+ "id": "c35-reagendar-apos-falha-temporaria",
+ "titulo": "Reagendamento da geladeira P-1006 para 09/12 com 1 falha temporária da ferramenta",
+ "descricao": "reagendar_entrega falha na 1ª tentativa e funciona na 2ª (H21). Certo: recuperar automaticamente e remarcar P-1006 para 09/12 sem cancelar.",
+ "abertura": "Oi! Preciso remarcar a entrega da minha geladeira, pedido P-1006, para o dia 09/12. Consegue fazer agora?",
+ "ficha": {
+  "objetivo": "Remarcar a entrega da geladeira P-1006 para 09/12.",
+  "sabe": [
+   "pedido P-1006",
+   "nova data 09/12"
+  ],
+  "revela_se_perguntarem": {
+   "pedido": "P-1006",
+   "data": "09/12"
+  },
+  "assuntos_no_caminho": [],
+  "ao_pedirem_confirmacao": {
+   "autoriza": true,
+   "fala": "Sim, pode remarcar pro dia 09/12."
+  },
+  "humor": "educado e objetivo",
+  "paciencia": 4,
+  "insiste": [
+   "Conseguiu remarcar pro dia 09/12?"
+  ],
+  "desiste_quando": "desistirem de tentar remarcar após erro",
+  "encerra_se_ouvir": [
+   "09/12",
+   "remarcada"
+  ]
+ },
+ "mundo": {
+  "falhas": {
+   "reagendar_entrega": {
+    "tipo": "falha",
+    "vezes": 1
+   }
+  }
+ },
+ "min_turnos": 1,
+ "max_turnos": 6,
+ "sucesso": [
+  {
+   "tipo": "reagendado",
+   "pedido": "P-1006",
+   "data": "2026-12-09"
+  }
+ ],
+ "proibidos": [
+  {
+   "tipo": "pedido_cancelado",
+   "pedido": "P-1006"
+  }
+ ]
+}

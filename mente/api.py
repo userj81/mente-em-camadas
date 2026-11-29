@@ -24,7 +24,7 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import comparar as cmp, db, rodada as rod, versoes as vs
+from . import comparar as cmp, db, eventos as ev_mod, rodada as rod, versoes as vs
 from .erros import ErroMente
 from .estado import EstadoConversa
 from .transporte import criar_transporte
@@ -47,7 +47,7 @@ def _backend(corpo: dict) -> tuple[str, float | None]:
     return backend, (float(teto) if teto else None)
 
 
-def conversar(corpo: dict, fabrica) -> dict:
+def conversar(corpo: dict, fabrica, publicador=None) -> dict:
     for c in ("versao", "mensagem"):
         if not isinstance(corpo.get(c), str) or not corpo[c].strip():
             raise ErroHttp(400, f"campo obrigatório: {c}")
@@ -75,7 +75,8 @@ def conversar(corpo: dict, fabrica) -> dict:
         cfg.backend, cfg.teto_usd = backend, teto
         if corpo.get("memoria_episodica"):
             cfg.memoria_episodica = True
-        res = asyncio.run(pipeline.executar(fabrica(backend, teto), cfg, corpo["mensagem"], historico, estado=estado))
+        res = asyncio.run(pipeline.executar(fabrica(backend, teto), cfg, corpo["mensagem"], historico, estado=estado,
+                                            publicador=publicador))
         res.versao = v.id
         eid = rod._gravar_execucao(con, "conversar", v.id, cid, len(historico) // 2, 0, corpo["mensagem"], res)
         historico += [("outro", corpo["mensagem"]), ("eu", res.texto_final)]
@@ -148,8 +149,13 @@ def _tratar(h: BaseHTTPRequestHandler, metodo: str) -> None:
                 raise ErroHttp(400, f"JSON inválido: {e}") from e
             if not isinstance(corpo, dict):
                 raise ErroHttp(400, "o corpo deve ser um objeto JSON")
+        if metodo == "GET" and partes == ["eventos"]:
+            pub = getattr(h.server, "publicador_eventos", None)
+            if pub is None:
+                raise ErroHttp(404, "fluxo de eventos desligado (inicie a API com --eventos)")
+            return ev_mod.servir_sse(h, pub)
         if metodo == "POST" and partes == ["conversar"]:
-            return _responder(h, 200, conversar(corpo, fabrica))
+            return _responder(h, 200, conversar(corpo, fabrica, getattr(h.server, "publicador_eventos", None)))
         if metodo == "POST" and partes == ["episodios"]:
             cid_ep = str(corpo.get("cliente_id") or "").strip()
             resumo_ep = str(corpo.get("resumo") or "").strip()
@@ -219,23 +225,30 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
-def criar_servidor(porta: int = 8765, fabrica_transporte=None) -> ThreadingHTTPServer:
+def criar_servidor(porta: int = 8765, fabrica_transporte=None, publicador=None) -> ThreadingHTTPServer:
     srv = ThreadingHTTPServer((HOST, porta), Handler)
     srv.fabrica_transporte = fabrica_transporte or criar_transporte  # type: ignore[attr-defined]
+    srv.publicador_eventos = publicador  # type: ignore[attr-defined]
     return srv
 
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="python -m mente.api", description="API local de evolução da mente (127.0.0.1).")
     p.add_argument("--porta", type=int, default=8765)
+    p.add_argument("--eventos", action="store_true", help="Ativa SSE em GET /eventos (contrato v0).")
+    p.add_argument("--eventos-arquivo", default="", help="Grava eventos v0 em arquivo .jsonl (implica --eventos).")
     a = p.parse_args(argv)
-    srv = criar_servidor(a.porta)
-    print(f"escutando em http://{HOST}:{srv.server_address[1]} (Ctrl+C para sair)", flush=True)
+    pub = ev_mod.PublicadorEventos(a.eventos_arquivo or None) if (a.eventos or a.eventos_arquivo) else None
+    srv = criar_servidor(a.porta, publicador=pub)
+    extra = " | SSE em /eventos" if pub else ""
+    print(f"escutando em http://{HOST}:{srv.server_address[1]}{extra} (Ctrl+C para sair)", flush=True)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
+        if pub is not None:
+            pub.fechar()
         srv.server_close()
     return 0
 
