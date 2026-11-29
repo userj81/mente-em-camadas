@@ -130,3 +130,12 @@ fala de assistente, com as regras chatas da comunicação perfeita. Dá para man
 Situação: o banco de conceitos, a ativação que se espalha e as cadeias em paralelo são um primeiro passo, ainda sem
 bateria real. Falta o que faz uma rede mudar com o uso: ligações com peso que se reforçam, ativação que persiste e decai,
 inibição entre concorrentes e limiar de disparo.
+
+## Elixir para a arquitetura (28/11/2026)
+
+> Tenho a impressão de que Elixir faz muito sentido para isso, por conta da arquitetura.
+
+Situação: faz sentido para uma mente que fica ligada, com muitos nós independentes que guardam estado, trocam mensagens,
+têm tempo próprio e podem se interromper (reflexo, rompante, voz). Hoje o laboratório está em Python e a demora vem das
+chamadas aos modelos, não da linguagem. Caminho: provar que as sinapses valem em Python e, antes da fase de voz e de
+conversa contínua, construir a rede em Elixir como segundo protótipo e medir os dois.
