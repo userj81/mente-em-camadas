@@ -146,7 +146,7 @@ class TransporteMock(Transporte):
             return self._escolher_memoria(estado["mensagem_recebida"], perguntas["memoria"]["criteria"])
         if "palavra_ou_expressao" in estado:
             return respostas_do_conceito(estado["palavra_ou_expressao"])
-        if "n0" in perguntas:  # neurônios: probabilidade fixa para cada par (fala, conceito)
+        if "n0" in perguntas or "g0" in perguntas:  # neurônios e temas: probabilidade fixa para cada par (fala, pergunta)
             return {nome: {"type": "noul", "noul": hashlib.md5(f"{estado}|{q['instructions']}".encode("utf-8")).digest()[0] / 255}
                     for nome, q in perguntas.items()}
         if "ameaca" not in perguntas:

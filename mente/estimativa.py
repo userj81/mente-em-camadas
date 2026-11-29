@@ -3,7 +3,8 @@
 Os tokens de entrada saem dos prompts reais montados pelo pipeline com o backend mock (caracteres ÷ 3,5, heurística para
 português); os de saída são suposições por papel (``SAIDA``). Com banco de conceitos, o limiar de ativação é zerado na
 estimativa, para que todas as ``abas_n`` abas sejam contadas em todo turno (teto de chamadas); pelo mesmo motivo, a
-inibição e o limiar de disparo das sinapses, que só tiram abas, ficam desligados nela. A rotulagem do banco é
+inibição e o limiar de disparo das sinapses e a inibição de parecidos, que só tiram abas, ficam desligados nela, e nas
+camadas todos os ``camadas_grupos_max`` grupos contam como acesos. A rotulagem do banco é
 estimada à parte (``estimar_rotulagem``) e não entra no total da rodada. Os preços vêm de ``precos.toml`` (com a fonte de cada um).
 Modelo sem preço na tabela custa o maior preço conhecido (conservador). Nada aqui chama a rede.
 
@@ -55,19 +56,20 @@ def _papel(sistema: str) -> str:
     return "fallback"
 
 
-async def _turnos_da_versao(cfg: Config, itens, tab: dict, sensibilidade: bool = False) -> dict:
-    """Custo estimado de 1 repetição da bateria nesta versão (sem juiz)."""
-    t = TransporteMock()
+def teto_de_chamadas(cfg: Config) -> None:
+    """Ajusta a configuração (uma cópia) para o mock fazer o máximo de chamadas que a versão pode fazer."""
     if cfg.banco_conceitos:
         cfg.abas_limiar = -1e9  # teto: todas as abas em foco em todo turno
         cfg.sinapses_inibicao = cfg.sinapses_disparo = False  # as duas peças só tiram abas
-    for item in itens:
-        estado, hist = EstadoConversa(), []
-        for msg in item.turnos:
-            r = await pipeline.executar(t, cfg, msg, hist, estado=estado, sensibilidade=sensibilidade)
-            hist += [("outro", msg), ("eu", r.texto_final)]
+        cfg.abas_parecidos_limiar = 1e9  # a inibição de parecidos também só tira abas
+        cfg.camadas_minimo = 0.0  # camadas: sempre camadas_grupos_max grupos acesos
+
+
+def custo_do_registro(registro: list[dict], tab: dict, cfg: Config) -> tuple[float, set]:
+    """(custo estimado, modelos sem preço) das chamadas que o mock registrou: tokens de entrada pelos caracteres, saída
+    suposta por papel."""
     custo, sem_preco = 0.0, set()
-    for c in t.registro:
+    for c in registro:
         if c["tipo"] == "embedar":
             e, s, ok = _preco(tab, c["modelo"])
             custo += _tok(sum(len(x) for x in c["textos"])) * e / 1e6
@@ -85,18 +87,38 @@ async def _turnos_da_versao(cfg: Config, itens, tab: dict, sensibilidade: bool =
             custo += (ent * e + saida * s) / 1e6
         if not ok:
             sem_preco.add(c["modelo"])
+    return custo, sem_preco
+
+
+async def _turnos_da_versao(cfg: Config, itens, tab: dict, sensibilidade: bool = False) -> dict:
+    """Custo estimado de 1 repetição da bateria nesta versão (sem juiz)."""
+    t = TransporteMock()
+    teto_de_chamadas(cfg)
+    for item in itens:
+        estado, hist = EstadoConversa(), []
+        for msg in item.turnos:
+            r = await pipeline.executar(t, cfg, msg, hist, estado=estado, sensibilidade=sensibilidade)
+            hist += [("outro", msg), ("eu", r.texto_final)]
+    custo, sem_preco = custo_do_registro(t.registro, tab, cfg)
     return {"custo": custo, "chamadas": len(t.registro), "sem_preco": sem_preco}
 
 
-def estimar_rotulagem(id_: str = "v1", caminho_precos: str = "precos.toml", modelo: str | None = None) -> dict:
-    """Custo de pedir ao Jev a carga de cada palavra da lista (uma chamada por palavra; só a entrada é cobrada)."""
+def estimar_rotulagem(id_: str = "v1", caminho_precos: str = "precos.toml", modelo: str | None = None,
+                      reaproveitar: str | None = None) -> dict:
+    """Custo de pedir ao Jev a carga de cada palavra da lista (uma chamada por palavra; só a entrada é cobrada).
+    ``reaproveitar``: desconta as palavras que aquele banco já rotulou com o mesmo modelo."""
     tab = precos(caminho_precos)
     modelo = modelo or Config().modelo_instinto
     palavras = conceitos.ler_lista(id_)
+    desconto = {}
+    if reaproveitar:
+        antigos = conceitos.itens_reaproveitaveis(reaproveitar, modelo)
+        desconto = {"reaproveitadas": sum(1 for p in palavras if p in antigos)}
+        palavras = [p for p in palavras if p not in antigos]
     perguntas = len(json.dumps(conceitos.perguntas(), ensure_ascii=False))
     tokens = sum(_tok(len(json.dumps(conceitos.estado_da_palavra(p), ensure_ascii=False)) + perguntas) for p in palavras)
     e, _, ok = _preco(tab, modelo)
-    return {"chamadas": len(palavras), "modelo": modelo, "tokens_de_entrada_estimados": round(tokens),
+    return {"chamadas": len(palavras), **desconto, "modelo": modelo, "tokens_de_entrada_estimados": round(tokens),
             "total_usd": round(tokens * e / 1e6, 5), "modelo_sem_preco_na_tabela": not ok}
 
 

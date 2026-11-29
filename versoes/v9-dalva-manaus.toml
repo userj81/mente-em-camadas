@@ -1,0 +1,62 @@
+id = "v9-dalva-manaus"
+descricao = "Sinapses que aprendem sobre os neurônios do Jev, persona simulada Dalva. Base v8-dalva-manaus; liga o reforço de Hebb, a persistência da ativação, a inibição entre concorrentes e o limiar de disparo."
+base = "v8-dalva-manaus"
+muda = ["disparo_limiar", "sinapses_disparo", "sinapses_hebb", "sinapses_inibicao", "sinapses_persistencia"]
+controle = "controle-dalva-manaus"
+
+[hipotese]
+hipotese = '''H14 sobre os neurônios: em conversas longas em que os assuntos voltam muitos turnos depois, sinapses que aprendem com o uso soam mais humanas que as ligações fixas da v8.'''
+fonte = '''docs/hipoteses.md, H14; docs/sinapses.md, seções sobre as sinapses que aprendem e sobre os neurônios. Neste modo a disputa é só pela ativação (como na v8). O limiar de disparo (0,25, metade do mínimo de um neurônio) e os outros parâmetros não foram calibrados.'''
+metrica = '''Voto humano às cegas em pares v9 × v8 dos turnos de retorno da bateria longas (os juízes de máquina não decidem). Mecânicas: turnos em que as abas mudam por causa dos turnos anteriores, abas diferentes das fixas, memória relevante nos retornos e abas por turno.'''
+confirma = '''Num lote de 10 pares v9 × v8 sorteados entre os turnos de retorno das personas rodadas (exportar_pares --so-retornos, semente 0, os 10 primeiros), o voto humano dá 7 pontos ou mais à v9 (empate vale meio), e as abas mudam por causa dos turnos anteriores em 20% ou mais dos turnos a partir do segundo. Um lote só indica direção. O voto é registrado à parte.'''
+refuta = '''O voto humano dá 4 pontos ou menos à v9 nos 10 pares, ou as abas mudam por causa dos turnos anteriores em menos de 20% dos turnos a partir do segundo.'''
+contra = "base"
+
+[[hipotese.refuta_se]]
+metrica = "sinapses_taxa_abas_mudadas_pela_historia"
+op = "<"
+valor = 0.2
+
+[persona]
+id = "dalva-manaus"
+
+[config]
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "proporcional"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+memorias_busca = "vetorial"
+memorias_candidatos = 6
+memorias_limiar = 0.2
+memorias_max = 2
+banco_conceitos = true
+conceitos_id = "v1"
+abas_k = 5
+abas_decaimento = 0.5
+abas_limiar = 1.5
+abas_n = 4
+conceitos_busca = "jev"
+conceitos_minimo = 0.5
+conceitos_por_chamada = 100
+abas_palavras_max = 12
+alfa_abas = 0.4
+sinapses_hebb = true
+sinapses_persistencia = true
+sinapses_inibicao = true
+sinapses_disparo = true
+hebb_taxa = 0.5
+hebb_teto = 0.8
+hebb_esquecimento = 0.05
+hebb_ganho = 1.0
+hebb_minimo = 0.02
+hebb_conjunto = 8
+persistencia_decaimento = 0.5
+persistencia_minimo = 0.05
+persistencia_max = 16
+inibicao_forca = 0.25
+disparo_limiar = 0.25
+
+[config.humor]
+ativo = true

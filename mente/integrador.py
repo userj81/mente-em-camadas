@@ -183,8 +183,9 @@ async def falar(transporte: Transporte, cfg: Config, mensagem: str, rascunho: Ra
                 memorias: list[dict] | None = None, voz_interior: str | None = None, abas: list[dict] | None = None) -> Fala:
     pers = prompt_da_persona(cfg, "integrador")
     lim = limite_de_palavras(painel, cfg.comprimento) if cfg.limite_comprimento == "proporcional" else None
+    em_palavras = abas if cfg.abas_na_fala else None  # H17: sem elas, as abas só chegam pelo painel já misturado
     msgs = montar_mensagens(mensagem, rascunho, painel, nota, modo, cfg.cortes, pers, memorias, lim, voz_interior,
-                            cfg.saida_racional, cfg.cacoetes, abas, cfg.memoria_uso)
+                            cfg.saida_racional, cfg.cacoetes, em_palavras, cfg.memoria_uso)
     maxtok = cfg.max_tokens_integrador if lim is None else min(cfg.max_tokens_integrador, max(80, int(lim * 3.5)))
     texto = await transporte.chat(cfg.modelo_integrador, msgs, max_tokens=maxtok, temperatura=0.8)
     romp, fala = _interpretar(texto, modo)

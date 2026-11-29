@@ -1,0 +1,2177 @@
+# Banco de conceitos v2: palavras e expressões do português do Brasil, escritas para este projeto
+# (não derivadas de ANEW nem de outro léxico publicado). Uma por linha; linhas com "#" são comentários.
+# Contém todas as da lista v1, reagrupadas. Comentário seguido de palavra = nome do grupo: nas versões em
+# camadas, o grupo é o tema que acende antes dos neurônios dele.
+# A lista é imutável depois de usada numa versão: mudança = lista v3.
+
+# emoções
+alegria
+tristeza
+raiva
+medo
+vergonha
+orgulho
+saudade
+carinho
+ansiedade
+alívio
+esperança
+frustração
+decepção
+ciúme
+inveja
+gratidão
+culpa
+remorso
+euforia
+calma
+paz
+nojo
+surpresa
+susto
+pavor
+irritação
+mágoa
+ressentimento
+ternura
+compaixão
+pena
+empolgação
+desânimo
+melancolia
+nervosismo
+insegurança
+confiança
+admiração
+desprezo
+indignação
+constrangimento
+curiosidade
+encantamento
+angústia
+desespero
+satisfação
+aflição
+coragem
+felicidade
+ódio
+amor
+fúria
+pânico
+tranquilidade
+tédio
+
+# emoções finas
+nostalgia
+apreensão
+receio
+incômodo
+impaciência
+fascínio
+deslumbramento
+comoção
+resignação
+conformismo
+desalento
+amargura
+embaraço
+timidez
+vaidade
+soberba
+cobiça
+pesar
+perplexidade
+espanto
+estranheza
+desconfiança
+suspeita
+frio na barriga
+vontade de sumir
+coração apertado
+sensação de injustiça
+vergonha alheia
+orgulho ferido
+esperança teimosa
+raiva engolida
+medo de perder
+medo do julgamento
+ansiedade de espera
+tédio de domingo
+paz de espírito
+leveza
+peso no peito
+indiferença
+apatia
+animação
+receio do futuro
+emoção à flor da pele
+
+# pensamento e mente
+pensamento
+ideia
+dúvida
+certeza
+escolha
+dilema
+confusão
+concentração
+foco
+atenção
+raciocínio
+intuição
+palpite
+sonho acordado
+plano
+objetivo
+vontade
+desejo
+interesse
+crença
+convicção
+cabeça cheia
+mente em branco
+pensar demais
+indecisão
+hesitação
+sensatez
+bom senso
+lógica
+conclusão
+engano
+ilusão
+expectativa
+previsão
+ponto de vista
+reflexão
+consciência pesada
+lembrar de repente
+ficha caindo
+pressa de decidir
+cisma
+implicância
+mudança de ideia
+
+# caráter e jeito de ser
+honestidade
+sinceridade
+humildade
+generosidade
+gentileza
+educação
+grosseria
+arrogância
+autoritarismo
+teimosia
+birra
+disciplina
+responsabilidade
+pontualidade
+capricho
+desleixo
+esperteza
+malandragem
+sabedoria
+maturidade
+egoísmo
+solidariedade
+hipocrisia
+ganância
+pão-durismo
+esbanjamento
+coerência
+caráter
+reputação
+modéstia
+ousadia
+prudência
+impulsividade
+persistência
+perseverança
+bom humor
+mau humor
+simpatia
+carisma
+frieza
+jeitinho
+força de vontade
+cara de pau
+
+# família
+família
+mãe
+pai
+filho
+filha
+irmão
+irmã
+avó
+avô
+neto
+sobrinho
+marido
+esposa
+sogra
+padrinho
+madrinha
+sogro
+nora
+cunhado
+tio
+tia
+primo
+prima
+bisavó
+neta
+sobrinha
+enteada
+madrasta
+irmão caçula
+filho único
+pais separados
+mãe solo
+guarda dos filhos
+adoção
+filho adotivo
+parente distante
+briga de família
+herdeiros
+árvore genealógica
+cuidar dos pais
+filho saindo de casa
+casa dos pais
+responsabilidade com os filhos
+
+# amor e namoro
+namoro
+casamento
+separação
+beijo
+traição
+reconciliação
+ciúme do namorado
+intimidade
+noivado
+amor correspondido
+divórcio
+paixão
+paquera
+encontro romântico
+declaração de amor
+aliança
+lua de mel
+namorado
+namorada
+ex-namorado
+relacionamento
+relacionamento à distância
+amor platônico
+término de namoro
+coração partido
+dar um tempo
+volta com o ex
+rotina a dois
+romantismo
+serenata
+mensagem de boa noite
+amor antigo
+química
+desejo escondido
+amante
+caso escondido
+controle no namoro
+cobrança do parceiro
+encontro pela internet
+bolo no encontro
+casamento em crise
+terapia de casal
+amor de verdade
+
+# amizade e vizinhança
+amigo
+amizade
+vizinho
+colega
+parceria
+amizade que acabou
+melhor amigo
+amigo de infância
+turma
+grupo de amigos
+confidente
+companheirismo
+camaradagem
+convite para sair
+resenha
+favor
+pedir um favor
+emprestar dinheiro a amigo
+amigo falso
+amizade interesseira
+afastamento
+perder o contato
+reatar amizade
+visita inesperada
+vizinhança
+vizinho barulhento
+briga de vizinho
+som alto
+muro dividido
+condomínio
+síndico
+porteiro
+morador
+comunidade
+ajuda do vizinho
+fofoca do bairro
+roda de conversa
+conhecido
+desconhecido
+popularidade
+ficar de fora
+exclusão do grupo
+turma do trabalho
+
+# convivência e cuidado
+conselho
+segredo
+mentira
+promessa
+perdão
+colo
+saudade de casa
+conversa franca
+apoio
+rejeição
+acolhimento
+companhia
+distância
+reencontro
+visita
+cuidado
+lealdade
+respeito
+convivência
+abraço
+almoço em família
+ouvir com atenção
+consolo
+torcida
+abandono afetivo
+solidão
+carência
+limite pessoal
+espaço próprio
+favoritismo
+cobrança em casa
+bronca de pai
+proteção
+paciência com criança
+acompanhante
+oferecer ajuda
+recusar ajuda
+consideração
+confiança quebrada
+gesto simples
+esquecer o aniversário
+ficar sem resposta
+sentir falta de afeto
+
+# conflito
+conflito
+briga
+discussão
+grito
+xingamento
+insulto
+humilhação
+deboche
+ironia
+sarcasmo
+provocação
+desafio
+disputa
+acusação
+calúnia
+fofoca
+intriga
+vingança
+rancor
+cara fechada
+gelo
+bloqueio
+ignorar
+interrupção
+desrespeito
+mandar calar a boca
+bater a porta
+dedo na cara
+pedido de desculpa
+trégua
+mal-entendido
+climão
+duvidar
+cobrar satisfação
+briga em casa
+bronca
+indireta
+apelido ofensivo
+ofensa
+tomar as dores
+opinião contrária
+jogar na cara
+revidar
+
+# violência e golpes
+violência
+agressão
+tapa
+empurrão
+intimidação
+chantagem
+ameaça
+perseguição
+golpe
+roubo
+fraude
+assalto
+furto
+arrombamento
+sequestro
+bala perdida
+arma
+faca
+chute
+surra
+abuso
+assédio
+bullying
+vandalismo
+briga de rua
+polícia
+boletim de ocorrência
+denúncia
+rua deserta
+celular roubado
+golpe por telefone
+golpe do falso parente
+link suspeito
+clonagem de cartão
+estelionato
+ameaça anônima
+medida protetiva
+suspeito
+vítima
+testemunha
+alarme
+cadeado
+insegurança no bairro
+
+# injustiça e cidadania
+injustiça
+preconceito
+discriminação
+justiça
+dever
+lei
+processo na justiça
+advogado
+tribunal
+audiência
+sentença
+acordo na justiça
+indenização
+causa ganha
+racismo
+machismo
+intolerância
+pobreza
+fome na rua
+morador de rua
+voto
+governo
+prefeitura
+político
+corrupção
+protesto
+greve
+abaixo-assinado
+reivindicação
+cidadania
+fila do posto
+descaso
+abandono do poder público
+fiscalização
+inocência
+culpado
+liberdade provisória
+punição
+impunidade
+inclusão
+acessibilidade
+direitos do consumidor
+conciliação
+
+# documentos e burocracia
+documento
+contrato
+assinatura
+carteira de identidade
+carteira de motorista
+certidão
+passaporte
+comprovante
+comprovante de residência
+cadastro
+formulário
+inscrição
+matrícula
+cartório
+reconhecer firma
+cópia autenticada
+segunda via
+prazo vencido
+documento perdido
+agendamento
+senha de atendimento
+guichê
+repartição
+declaração
+imposto de renda
+recibo
+protocolo perdido
+pendência
+regularização
+licença
+alvará
+autorização
+inventário
+testamento
+seguro
+apólice
+benefício negado
+perícia
+aposentadoria negada
+atestado
+cadastro desatualizado
+erro no sistema
+fila de madrugada
+
+# trabalho: carreira
+trabalho
+emprego
+salário
+demissão
+desemprego
+promoção
+entrevista
+currículo
+estágio
+aprendiz
+concurso
+aposentadoria
+carteira assinada
+bico
+freela
+contratação
+vaga de emprego
+período de experiência
+efetivação
+aviso prévio
+seguro-desemprego
+décimo terceiro
+férias vencidas
+plano de carreira
+mudança de área
+negócio próprio
+empreender
+sócio
+abrir empresa
+trabalho temporário
+trabalho remoto
+trabalho presencial
+ser mandado embora
+procurar emprego
+mandar currículo
+emprego dos sonhos
+emprego perdido
+vocação
+profissão
+indicação para vaga
+recusa de vaga
+salário baixo
+direitos trabalhistas
+
+# trabalho: rotina
+chefe
+patrão
+equipe
+reunião
+prazo
+meta
+cobrança
+hora extra
+folga
+férias
+supervisor
+gerente
+escritório
+balcão
+turno
+plantão
+expediente
+tarefa
+relatório
+planilha
+mensagem urgente
+sobrecarga
+esgotamento
+reconhecimento
+elogio do chefe
+erro no serviço
+retrabalho
+capacitação
+curso
+patrimônio da empresa
+subordinado
+delegar
+atraso no trabalho
+bater o ponto
+marmita
+crachá
+projeto
+urgência
+puxa-saco
+perseguição do chefe
+atestado médico
+sexta-feira no serviço
+chegar cansado do trabalho
+
+# ofícios e profissões
+pedreiro
+pintor
+encanador
+marceneiro
+costureira
+cozinheiro
+vendedor
+caixa de mercado
+motorista
+motoboy
+entregador
+vigilante
+faxineira
+diarista
+babá
+professor
+médico
+enfermeiro
+dentista
+agricultor
+pescador
+feirante
+ambulante
+cabeleireiro
+manicure
+mecânico
+borracheiro
+soldador
+padeiro
+açougueiro
+recepcionista
+secretária
+engenheiro
+arquiteto
+programador
+jornalista
+fotógrafo
+artesão
+bombeiro
+policial
+carteiro
+sapateiro
+veterinário
+
+# estudo e escola
+escola
+aula
+aluno
+sala de aula
+prova
+nota
+reprovação
+aprovação
+passei na prova
+vestibular
+faculdade
+universidade
+formatura
+diploma
+mensalidade
+matrícula na escola
+lição de casa
+apresentação na sala
+estudar de madrugada
+véspera de prova
+recuperação
+repetir de ano
+biblioteca
+livro
+mochila
+lápis
+recreio
+reunião de pais
+diretora da escola
+colégio novo
+alfabetização
+analfabetismo
+matemática
+leitura
+pesquisa
+curso técnico
+voltar a estudar
+desistir do curso
+trancar a faculdade
+banca examinadora
+gabarito
+inglês
+explicação difícil
+
+# atendimento: contato
+cliente
+atendimento
+fila
+espera
+protocolo
+reclamação
+suporte
+chat
+telefone mudo
+mensagem sem resposta
+gerência
+ouvidoria
+procon
+avaliação
+nota baixa
+nota alta
+cliente irritado
+cliente confuso
+pedido impossível
+solução
+explicação
+paciência
+ameaça de processo
+fidelidade
+recomendação
+indicação
+senha esquecida
+robô de atendimento
+música de espera
+transferência de setor
+atendente gentil
+mau atendimento
+promessa de retorno
+horário de atendimento
+confirmação de dados
+encaminhamento
+abrir chamado
+pesquisa de satisfação
+fila virtual
+cordialidade
+dar satisfação ao cliente
+insistência do cliente
+cliente novo
+
+# atendimento: pedidos e problemas
+troca
+devolução
+reembolso
+garantia
+defeito
+atraso na entrega
+pedido errado
+produto quebrado
+nota fiscal
+entrega
+frete
+rastreio
+cancelamento
+cobrança indevida
+fatura
+encomenda
+pacote violado
+endereço errado
+entrega não realizada
+ninguém em casa
+peça trocada
+tamanho errado
+cor errada
+produto falsificado
+propaganda enganosa
+preço diferente
+estorno
+prazo estourado
+pedido cancelado
+retirada na loja
+assistência técnica
+conserto na garantia
+peça em falta
+embalagem amassada
+avaria
+arrependimento da compra
+assinatura que não cancela
+multa de cancelamento
+visita do técnico
+esperar o técnico o dia todo
+internet fora do ar
+corte indevido
+religação
+
+# comércio e vendas
+feira
+orçamento
+preço
+desconto
+promoção da loja
+estoque
+falta de estoque
+loja
+vendedor insistente
+compra
+comprar fiado
+fiado
+freguês
+mercado
+supermercado
+shopping
+provador
+liquidação
+pechincha
+barganha
+negociação
+fechar negócio
+concorrência
+fornecedor
+balanço da loja
+caixa da loja
+abrir a loja
+ponto comercial
+barraca
+lucro na venda
+prejuízo no negócio
+comissão
+amostra grátis
+cupom
+sacola
+maquininha
+pagamento recusado
+carrinho de compras
+anúncio
+só estou olhando
+preço alto
+caro demais
+qualidade duvidosa
+
+# dinheiro: contas e dívidas
+dinheiro
+dívida
+empréstimo
+juros
+banco
+conta
+boleto
+cartão de crédito
+limite estourado
+nome sujo
+conta atrasada
+cobrador
+parcela
+prestação
+financiamento
+multa
+imposto
+aluguel atrasado
+conta de luz
+cheque especial
+agiota
+renegociação
+atraso no pagamento
+cobrança por telefone
+carta de cobrança
+limpar o nome
+dívida antiga
+parcela vencida
+pagamento mínimo
+bola de neve
+penhora
+despejo
+dever dinheiro a parente
+fiador
+avalista
+saldo negativo
+conta bloqueada
+tarifa do banco
+vencimento
+débito automático
+quitação
+pedir dinheiro emprestado
+não ter como pagar
+
+# dinheiro: renda e gastos
+economia
+poupança
+investimento
+prejuízo
+lucro
+salário atrasado
+aperto no fim do mês
+bolso vazio
+gasto
+troco
+caixa
+pix
+transferência
+herança
+aposta
+sorte grande
+prêmio
+bônus
+aumento
+inflação
+carestia
+esmola
+doação
+ajuda financeira
+mesada
+cofrinho
+fartura
+renda
+salário mínimo
+reserva de emergência
+lista de gastos
+gasto inesperado
+luxo
+juntar dinheiro
+dinheiro na mão
+depósito
+saldo
+dinheiro esquecido no bolso
+aperto
+loteria
+vaquinha
+pagar a conta de alguém
+preço do gás
+
+# corpo
+corpo
+cabeça
+cabelo
+rosto
+olhos
+ouvido
+nariz
+boca
+língua
+garganta
+pescoço
+braço
+cotovelo
+mão
+dedos
+peito
+coração
+pulmão
+estômago
+costas
+coluna
+perna
+joelho
+pé
+calcanhar
+pele
+músculo
+sangue
+veia
+fígado
+intestino
+cérebro
+cicatriz
+calo
+cabelo branco
+queda de cabelo
+sorriso
+voz
+lágrima
+barba
+sobrancelha
+punho
+útero
+
+# sensações do corpo
+cansaço
+sono
+fome
+sede
+choro
+riso
+gargalhada
+suor
+arrepio
+aperto no peito
+nó na garganta
+coração disparado
+respiração
+suspiro
+tremedeira
+fraqueza
+energia
+disposição
+tontura
+enjoo
+coceira
+dormência
+ardência
+calafrio
+calorão
+bocejo
+espreguiçar
+espirro
+tosse
+boca seca
+mão suada
+perna bamba
+ficar vermelho
+ficar pálido
+ouvido zunindo
+vista embaçada
+peso nas pernas
+corpo moído
+piscar de olhos
+lágrimas nos olhos
+sensação de desmaio
+alívio no corpo
+gosto amargo
+
+# saúde: doenças e sintomas
+dor
+dor de cabeça
+dor nas costas
+febre
+gripe
+doença
+alergia
+machucado
+doença grave
+resfriado
+dor de garganta
+dor de barriga
+dor no peito
+cólica
+enxaqueca
+prisão de ventre
+azia
+pressão alta
+diabetes
+colesterol
+infarto
+asma
+bronquite
+infecção
+inflamação
+dengue
+verme
+micose
+corte no dedo
+fratura
+osso quebrado
+hematoma
+ferida
+caroço
+câncer
+anemia
+hérnia
+artrose
+surdez
+vista fraca
+cadeira de rodas
+muleta
+doença crônica
+
+# saúde: tratamentos
+saúde
+remédio
+hospital
+consulta
+exame
+cirurgia
+internação
+vacina
+terapia
+cura
+alta do hospital
+diagnóstico ruim
+posto de saúde
+ambulância
+emergência
+sala de espera
+receita
+farmácia
+injeção
+soro
+pontos na pele
+gesso
+anestesia
+ultrassom
+radiografia
+retorno ao médico
+segunda opinião
+fisioterapia
+quimioterapia
+transplante
+leito
+acompanhamento médico
+fila da cirurgia
+remédio caro
+esquecer o remédio
+repouso
+atestado de saúde
+check-up
+pré-natal
+cesárea
+óculos
+aparelho nos dentes
+primeiros socorros
+
+# saúde da mente
+depressão
+crise de ansiedade
+crise de pânico
+estresse
+trauma
+fobia
+recaída
+abstinência
+bebida em excesso
+cigarro
+jogo compulsivo
+compulsão por comida
+autoestima
+autoimagem
+solidão profunda
+vontade de chorar
+choro sem motivo
+falta de vontade
+não querer levantar
+isolamento
+psicólogo
+psiquiatra
+grupo de apoio
+calmante
+desabafar com alguém
+pedir socorro
+sofrimento calado
+cobrança de si mesmo
+perfeccionismo
+sensação de fracasso
+sensação de vazio
+irritabilidade
+cabeça a mil
+esgotamento mental
+respirar fundo
+meditação
+recuperação emocional
+um dia de cada vez
+melhora
+medo de ficar louco
+autocuidado
+limite emocional
+luto não resolvido
+
+# sono, hábitos e cuidado pessoal
+insônia
+descanso
+ressaca
+exercício
+corrida
+caminhada
+alimentação
+dieta
+peso
+pesadelo
+cochilo
+soneca
+acordar cedo
+acordar tarde
+perder a hora
+madrugada em claro
+sonho bom
+travesseiro
+banho
+banho gelado
+escovar os dentes
+cortar o cabelo
+unhas feitas
+perfume
+sabonete
+academia
+alongamento
+bicicleta
+natação
+sedentarismo
+engordar
+balança
+água o dia todo
+parar de fumar
+beber menos
+rotina saudável
+hábito ruim
+roer unha
+tempo na tela
+protetor solar
+dia de preguiça
+recarregar as energias
+espelho
+
+# fases da vida
+infância
+velhice
+gravidez
+parto
+nascimento
+bebê
+criança
+adolescência
+adolescente
+juventude
+meia-idade
+idoso
+terceira idade
+fralda
+mamadeira
+amamentação
+primeiro dente
+primeiros passos
+choro de bebê
+creche
+brincadeira
+brinquedo
+história para dormir
+castigo
+teimosia de criança
+primeira menstruação
+puberdade
+maioridade
+sair de casa
+independência
+primeiro filho
+esperar um filho
+teste de gravidez
+dificuldade de engravidar
+crise de idade
+fazer aniversário
+envelhecer
+asilo
+aposentado
+histórias de antigamente
+amadurecer
+legado
+geração
+
+# casa: cômodos e móveis
+casa
+lar
+quarto
+cozinha
+sala
+banheiro
+quintal
+varanda
+telhado
+parede
+porta
+janela
+chave
+rede
+sofá
+cama
+geladeira
+fogão
+jardim
+casa própria
+mesa
+cadeira
+armário
+estante
+tapete
+colchão
+cobertor
+ventilador
+televisão
+rádio
+pia
+tanque de lavar
+micro-ondas
+liquidificador
+muro
+garagem
+escada
+quartinho dos fundos
+piso
+tomada
+lâmpada
+barraco de madeira
+quitinete
+
+# casa: tarefas e objetos
+limpeza
+bagunça
+panela
+faxina
+varrer a casa
+passar pano
+lavar roupa
+estender roupa
+passar roupa
+arrumar a cama
+tirar o lixo
+lixo acumulado
+cuidar do quintal
+regar plantas
+cozinhar para a família
+louça suja
+roupa suja
+vassoura
+balde
+pano de chão
+sabão
+desinfetante
+poeira
+mau cheiro
+prato quebrado
+copo
+talher
+tesoura
+agulha e linha
+pilha
+vela
+fósforo
+isqueiro
+caixa de ferramentas
+prego
+parafuso
+escada de mão
+sacola de lixo
+divisão de tarefas
+ninguém ajuda em casa
+casa silenciosa
+receber visita
+arrumar tudo às pressas
+
+# casa: problemas e obras
+aluguel
+mudança
+reforma
+obra
+construção
+goteira
+vazamento
+falta de luz
+falta de água
+conserto
+cano estourado
+infiltração
+parede rachada
+telha quebrada
+fossa entupida
+curto-circuito
+fio desencapado
+choque elétrico
+botijão vazio
+fechadura quebrada
+chave perdida
+ficar trancado para fora
+porta emperrada
+cupim
+barata
+mosquito
+formiga
+dedetização
+cimento
+tijolo
+areia
+pintar a casa
+mestre de obras
+obra parada
+orçamento da obra
+caixas empacotadas
+procurar casa
+contrato de aluguel
+inquilino
+desabamento
+casa alagada
+muro caído
+vizinho de obra
+
+# comida
+comida caseira
+arroz
+feijão
+farinha
+macaxeira
+tapioca
+pão
+carne
+frango
+peixe
+ovo
+leite
+manteiga
+macarrão
+caldo
+salada
+legume
+fruta
+banana
+açaí
+cupuaçu
+abacaxi
+laranja
+limão
+tomate
+cebola
+pimenta
+sal
+doce
+brigadeiro
+cocada
+pamonha
+cuscuz
+churrasco
+moqueca
+vatapá
+pastel
+pão de queijo
+biscoito
+sorvete
+sobremesa
+prato favorito
+comida estragada
+
+# cozinha, bebidas e mesa
+café
+café da manhã
+almoço
+ceia
+merenda da tarde
+suco
+refrigerante
+cerveja
+cachaça
+vinho
+chá
+chimarrão
+vitamina de fruta
+garrafa térmica
+xícara
+cozinhar
+tempero
+panela de pressão
+queimar o arroz
+passar do ponto
+assado
+forno
+brasa
+cheiro de comida
+mesa posta
+comer junto
+comer sozinho
+comer em pé
+gula
+apetite
+falta de apetite
+restaurante
+lanchonete
+delivery de comida
+cardápio
+conta do restaurante
+gorjeta
+fome de madrugada
+despensa vazia
+cesta básica
+sobras na geladeira
+dividir o prato
+brinde na mesa
+
+# rua e cidade
+bairro
+rua
+cidade
+interior
+capital
+centro da cidade
+praça
+calçada
+esquina
+avenida
+viela
+ponte
+viaduto
+poste
+semáforo
+buraco na rua
+asfalto
+rua de barro
+esgoto a céu aberto
+lixão
+iluminação pública
+ponto de ônibus
+terminal
+parada lotada
+barulho da rua
+sirene
+multidão
+muvuca
+banca de jornal
+parque
+mercadinho
+casa lotérica
+delegacia
+cemitério
+estádio
+arranha-céu
+favela
+vila
+povoado
+zona rural
+vida na roça
+sossego do interior
+correria da cidade grande
+
+# transporte e trânsito
+ônibus
+trânsito
+carro
+moto
+caminhão
+táxi
+corrida por aplicativo
+metrô
+barco
+canoa
+lancha
+balsa
+carona
+engarrafamento
+atraso do ônibus
+perder o ônibus
+passagem
+passe
+gasolina cara
+tanque vazio
+pneu furado
+oficina
+guincho
+batida de carro
+acidente
+capacete
+cinto de segurança
+multa de trânsito
+blitz
+habilitação vencida
+autoescola
+estacionamento
+flanelinha
+viagem de ônibus
+estrada
+buzinaço
+briga no trânsito
+moto na chuva
+andar a pé
+longe de casa
+hora do rush
+embarque
+bagagem extraviada
+
+# viagem
+viagem
+mala
+arrumar a mala
+passeio
+praia
+férias em família
+hotel
+pousada
+reserva
+passagem aérea
+aeroporto
+rodoviária
+despedida na rodoviária
+chegada
+turista
+foto de viagem
+lembrancinha
+mapa
+roteiro
+fuso horário
+país estrangeiro
+outro idioma
+imigração
+saudade da terra
+acampamento
+trilha
+mirante
+paisagem
+pôr do sol
+banho de rio
+excursão
+viagem cancelada
+viagem dos sonhos
+pegar estrada
+parar no caminho
+enjoo de viagem
+sem sinal no caminho
+conhecer lugar novo
+se perder na cidade
+estadia
+milhas
+fim de semana fora
+visitar parentes longe
+
+# tempo e clima
+calor
+frio
+sombra
+chuva
+sol
+nuvem
+vento
+ventania
+tempestade
+trovão
+raio
+temporal
+garoa
+sereno
+arco-íris
+lua
+estrelas
+amanhecer
+entardecer
+seca
+estiagem
+verão
+primavera
+outono
+estação das chuvas
+abafado
+mormaço
+sol quente
+previsão do tempo
+guarda-chuva
+capa de chuva
+enchente
+alagamento
+cheia do rio
+vazante
+deslizamento
+geada
+queimada
+fumaça no ar
+mudança do clima
+tempo bom
+tempo feio
+barulho de chuva no telhado
+
+# natureza
+rio
+igarapé
+açude
+nascente
+floresta
+mato
+árvore
+folha
+raiz
+galho
+flor
+fruto
+muda
+planta
+grama
+roça
+plantação
+plantar
+colher
+terra
+barro
+montanha
+morro
+serra
+campo
+sertão
+cerrado
+várzea
+mangue
+onda
+correnteza
+areia da praia
+horta
+pomar
+praga na lavoura
+desmatamento
+incêndio na mata
+ar puro
+silêncio do mato
+sombra de árvore
+fim de safra
+gado no pasto
+água suja
+
+# animais
+cachorro
+gato
+filhote
+papagaio
+galinha
+galo
+pato
+boi
+vaca
+cavalo
+jumento
+bode
+coelho
+peixe de aquário
+tartaruga
+jacaré
+cobra
+sapo
+macaco
+boto
+tubarão
+abelha
+marimbondo
+aranha
+lagartixa
+morcego
+coruja
+beija-flor
+borboleta
+grilo
+cigarra
+pulga
+latido
+miado
+picada
+ração
+coleira
+gato no telhado
+adotar um bicho
+maus-tratos a animais
+bicho de estimação
+criação no quintal
+caça
+
+# perda e luto
+perda
+morte
+luto
+velório
+enterro
+despedida
+adeus
+falecimento
+desaparecimento
+ausência
+vazio
+cadeira vazia
+foto antiga
+lembrança
+memória
+nunca mais
+fim
+término
+abandono
+partida
+exílio
+ruína
+destruição
+incêndio
+perdi tudo
+falência
+fracasso
+derrota
+sonho adiado
+oportunidade perdida
+tempo perdido
+arrependimento
+choro escondido
+silêncio pesado
+quarto vazio
+animal de estimação que morreu
+saúde perdida
+objeto roubado
+casa levada
+passado
+má notícia
+coroa de flores
+fim de uma fase
+
+# conquista e superação
+conquista
+vitória
+sucesso
+primeiro lugar
+medalha
+troféu
+aplauso
+parabéns
+meta batida
+sonho realizado
+carro novo
+primeiro emprego
+descoberta
+recomeço
+superação
+volta por cima
+elogio sincero
+agradecimento
+homenagem
+notícia boa
+sorte
+esforço recompensado
+trabalho bem feito
+talento
+criatividade
+liberdade
+reconhecimento público
+dever cumprido
+fim de semana livre
+realização
+crescimento
+evolução
+virar o jogo
+segunda chance
+porta que se abre
+destaque
+promoção merecida
+última parcela paga
+objetivo alcançado
+coragem recompensada
+começo promissor
+autoconfiança
+vencer o medo
+
+# festas e datas
+comemoração
+festa
+brinde
+presente
+convite
+aniversário
+bolo de aniversário
+vela do bolo
+balão
+enfeite
+chá de bebê
+festa de casamento
+festa de quinze anos
+confraternização
+amigo oculto
+natal
+ano-novo
+virada do ano
+carnaval
+bloco de rua
+fantasia
+festa junina
+quadrilha
+fogueira
+arraial
+páscoa
+dia das mães
+dia dos pais
+dia das crianças
+dia dos namorados
+feriado
+véspera de feriado
+festejo
+bingo
+forró
+baile
+pista de dança
+convidado
+penetra
+ser esquecido no convite
+decoração
+foto da festa
+fim de festa
+
+# lazer, arte e esporte
+música
+cantar
+dançar
+violão
+show
+filme
+série
+novela
+teatro
+poesia
+desenho
+pintura
+fotografia
+leitura por prazer
+videogame
+jogo de cartas
+dominó
+xadrez
+quebra-cabeça
+futebol
+pelada no fim de semana
+time do coração
+final do campeonato
+torcida no estádio
+vôlei
+pipa
+bola
+brincar na rua
+passeio no parque
+piquenique
+folga merecida
+hobby
+coleção
+palavras cruzadas
+rádio ligado
+cantar no chuveiro
+assistir deitado
+maratonar série
+história engraçada
+roda de samba
+competição
+empate
+perder no jogo
+
+# tecnologia e telas
+computador
+sistema travado
+e-mail
+celular
+tela quebrada
+bateria fraca
+carregador
+internet
+sem sinal
+senha
+senha errada
+aplicativo
+atualização
+arquivo perdido
+foto apagada
+rede social
+curtida
+comentário maldoso
+postagem
+seguidor
+bloqueio na rede
+áudio longo
+mensagem visualizada
+figurinha
+videochamada
+ligação perdida
+número desconhecido
+notificação
+vazamento de dados
+vírus no computador
+código de verificação
+reconhecimento facial
+robô
+inteligência artificial
+teclado
+fone de ouvido
+câmera
+vídeo viral
+notícia falsa
+privacidade na internet
+aparelho antigo
+pouco jeito com tecnologia
+pedir ajuda para mexer no celular
+
+# conversa e comunicação
+conversa
+assunto
+pergunta
+resposta
+notícia
+boato
+piada
+elogio
+crítica
+sugestão
+confissão
+revelação
+meia verdade
+verdade dolorida
+silêncio
+pausa
+falar alto
+sussurro
+mudar de assunto
+puxar assunto
+conversa fiada
+cumprimento
+bom-dia
+despedida rápida
+obrigado
+por favor
+desculpa
+recusa
+dizer não
+ordem
+aviso
+lembrete
+convencer
+insistir
+falar a verdade
+esconder o jogo
+entrelinhas
+sotaque
+gíria
+carta
+bilhete
+falar em público
+boa escuta
+
+# tempo e rotina
+rotina
+pressa
+atraso
+correria
+falta de tempo
+espera longa
+agenda
+compromisso
+horário marcado
+cancelar em cima da hora
+adiar
+deixar para depois
+prazo apertado
+calendário
+fim de semana
+feriado prolongado
+manhã cedo
+meio-dia
+tarde arrastada
+noite longa
+madrugada
+hoje em dia
+antigamente
+futuro
+amanhã incerto
+relógio
+contagem regressiva
+fim do ano
+ano que passa voando
+dia ruim
+dia bom
+dia cheio
+dia comum
+imprevisto
+mudança de planos
+recado urgente
+chegar atrasado
+sair mais cedo
+esperar alguém que não vem
+hábito
+costume
+repetição
+novidade
+
+# fé e sentido da vida
+fé
+milagre
+bênção
+oração
+reza
+igreja
+culto
+missa
+terreiro
+promessa ao santo
+graça alcançada
+esperança no impossível
+destino
+sina
+carma
+superstição
+mau-olhado
+sinal do céu
+alma
+espírito
+vida após a morte
+pecado
+arrependimento sincero
+perdoar a si mesmo
+conversão
+dúvida de fé
+descrença
+propósito
+sonho de vida
+vazio existencial
+gratidão pela vida
+caridade
+voluntariado
+fazer o bem
+moral
+certo e errado
+tentação
+sacrifício
+silêncio interior
+contemplação
+crença diferente
+intolerância religiosa
+domingo de igreja
+
+# roupa e aparência
+roupa
+roupa nova
+sapato
+sandália
+chinelo
+camisa
+calça
+vestido
+saia
+bermuda
+boné
+chapéu
+bolsa
+carteira
+relógio de pulso
+colar
+anel
+óculos escuros
+maquiagem
+batom
+tintura no cabelo
+tatuagem
+piercing
+vaidade com a aparência
+beleza
+elegância
+desarrumado
+roupa apertada
+roupa emprestada
+roupa rasgada
+sapato apertado
+estilo
+moda
+provar roupa
+não ter o que vestir
+comentário sobre o corpo
+altura
+magreza
+gordura
+envelhecimento da pele
+se arrumar para sair
+cheiro bom
+suor na camisa

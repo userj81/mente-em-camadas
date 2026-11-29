@@ -103,8 +103,23 @@ class Config:
     conceitos_busca: str = "embedding"
     conceitos_minimo: float = 0.5  # no "jev", probabilidade mínima para o conceito acender
     conceitos_por_chamada: int = 100  # no "jev", perguntas por chamada
+    # no "jev", inibição entre neurônios (H16): o conceito escolhido para uma aba abafa os parecidos, para as abas
+    # cobrirem ideias diferentes. Parecido = cosseno entre os embeddings dos dois >= média + abas_parecidos_limiar
+    # desvios das semelhanças entre pares de conceitos do banco (amostra fixa de abas_parecidos_amostra pares).
+    # O limiar não foi calibrado.
+    abas_inibir_parecidos: bool = False
+    abas_parecidos_limiar: float = 2.0
+    abas_parecidos_amostra: int = 4000
+    # no "jev", camadas (H16): primeiro uma pergunta por grupo da lista (o tema), depois só os neurônios dos grupos
+    # acesos. Nenhum dos três parâmetros foi calibrado.
+    conceitos_camadas: bool = False
+    camadas_minimo: float = 0.2  # probabilidade mínima para o grupo acender
+    camadas_grupos_max: int = 10  # no máximo tantos grupos (os mais prováveis)
+    camadas_exemplos: int = 6  # conceitos do grupo citados na pergunta dele
     abas_palavras_max: int = 12  # palavras relevantes da mensagem que acendem conceitos
     alfa_abas: float = 0.4  # peso das abas no painel final
+    # H17: falso = as abas só mudam o estado (entram na mistura do painel) e não aparecem em palavras para quem fala
+    abas_na_fala: bool = True
     # sinapses que aprendem (H14, sinapses.py): quatro peças locais, cada uma com a sua chave; exigem banco_conceitos.
     # O aprendido vive no estado da conversa. Nenhum dos parâmetros abaixo foi calibrado.
     sinapses_hebb: bool = False  # peso que se reforça entre itens que acendem juntos
@@ -121,7 +136,7 @@ class Config:
     persistencia_minimo: float = 0.05  # resto menor que isto apaga
     persistencia_max: int = 16  # no máximo tantos itens guardados entre turnos
     inibicao_forca: float = 0.25  # cada um perde força × (maior pontuação − a própria)
-    disparo_limiar: float = 0.08  # pontuação (ativação × intensidade) mínima para virar aba
+    disparo_limiar: float = 0.08  # pontuação mínima para virar aba (vetor: ativação × intensidade; "jev": ativação)
     conhecimento: str = "livre"  # H8: "limitado" = a persona define o que sabe e o que não sabe (racional, integrador e controle recebem a fronteira)
     persona_conhecimento: dict = field(default_factory=dict)  # {"sabe", "nao_sabe"} da persona
     saida_racional: str = "rascunho"  # "pauta": o racional entrega fatos e pontos (sem frases prontas) e o integrador escreve a fala
@@ -146,14 +161,24 @@ class Config:
             raise ValueError("memorias_candidatos, memorias_max, abas_k e abas_n devem ser >= 1")
         if self.conceitos_busca not in ("embedding", "jev"):
             raise ValueError('conceitos_busca deve ser "embedding" ou "jev"')
-        if self.conceitos_busca == "jev" and (not self.banco_conceitos or self.sinapses_ligadas):
-            raise ValueError("conceitos_busca = \"jev\" exige banco_conceitos e, por enquanto, sinapses desligadas")
+        if self.conceitos_busca == "jev" and not self.banco_conceitos:
+            raise ValueError("conceitos_busca = \"jev\" exige banco_conceitos")
         if self.conceitos_por_chamada < 1:
             raise ValueError("conceitos_por_chamada deve ser >= 1")
+        if (self.abas_inibir_parecidos or self.conceitos_camadas) and self.conceitos_busca != "jev":
+            raise ValueError("abas_inibir_parecidos e conceitos_camadas só valem com conceitos_busca = \"jev\"")
+        if self.abas_parecidos_amostra < 2:
+            raise ValueError("abas_parecidos_amostra deve ser >= 2")
+        if not 0.0 <= self.camadas_minimo <= 1.0:
+            raise ValueError(f"camadas_minimo={self.camadas_minimo!r} fora de 0 a 1")
+        if min(self.camadas_grupos_max, self.camadas_exemplos) < 1:
+            raise ValueError("camadas_grupos_max e camadas_exemplos devem ser >= 1")
         if self.banco_conceitos and self.modo_geracao != "camadas":
             raise ValueError("banco_conceitos só vale no modo em camadas")
         if self.sinapses_ligadas and not self.banco_conceitos:
             raise ValueError("as sinapses que aprendem exigem banco_conceitos")
+        if not self.abas_na_fala and not self.banco_conceitos:
+            raise ValueError("abas_na_fala = false exige banco_conceitos")
         for nome in ("hebb_taxa", "hebb_teto", "hebb_esquecimento", "hebb_minimo", "persistencia_decaimento",
                      "persistencia_minimo", "disparo_limiar"):
             if not 0.0 <= getattr(self, nome) <= 1.0:

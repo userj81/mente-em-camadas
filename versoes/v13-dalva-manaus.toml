@@ -1,0 +1,43 @@
+id = "v13-dalva-manaus"
+descricao = "Abas só no estado, persona simulada Dalva. Base v8-dalva-manaus; as abas continuam entrando na mistura do painel e deixam de aparecer no prompt de quem fala."
+base = "v8-dalva-manaus"
+muda = ["abas_na_fala"]
+controle = "controle-dalva-manaus"
+
+[hipotese]
+hipotese = '''H17: as abas devem influenciar o estado (o painel) sem serem ditas em palavras a quem fala.'''
+fonte = '''Voto humano de 28/11/2026: a v8 perdeu da v5 por 2 × 8. H17 foi escrita depois desse voto e antes de rodar a v13; docs/sinapses.md, seção sobre os neurônios.'''
+metrica = '''Voto humano às cegas, na bateria catálogo, em dois lotes de 10 pares: v13 × v8 (isola a mudança) e v13 × v5 (contra a versão que ganhou da v8). Os juízes de máquina não decidem. Cada lote são os 10 primeiros pares do arquivo exportado (exportar_pares, semente 0) da bateria catálogo, juntando as personas rodadas.'''
+confirma = '''No lote v13 × v8 o voto humano dá 7 pontos ou mais à v13 (empate vale meio). O lote v13 × v5 é lido junto: 5 pontos ou mais indicam que o banco de conceitos, calado, deixa de atrapalhar. Um lote só indica direção. O voto é registrado à parte.'''
+refuta = '''O voto humano dá 4 pontos ou menos à v13 nos 10 pares contra a v8. No lote v13 × v5, 4 pontos ou menos dizem que o problema da v8 não era só dizer as abas (entre a v5 e a v13 também mudam a busca de memória e o banco no painel).'''
+contra = "base"
+
+[persona]
+id = "dalva-manaus"
+
+[config]
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "proporcional"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+memorias_busca = "vetorial"
+memorias_candidatos = 6
+memorias_limiar = 0.2
+memorias_max = 2
+banco_conceitos = true
+conceitos_id = "v1"
+abas_k = 5
+abas_decaimento = 0.5
+abas_limiar = 1.5
+abas_n = 4
+conceitos_busca = "jev"
+conceitos_minimo = 0.5
+conceitos_por_chamada = 100
+abas_palavras_max = 12
+alfa_abas = 0.4
+abas_na_fala = false
+
+[config.humor]
+ativo = true
