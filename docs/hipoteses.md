@@ -13,7 +13,7 @@ conta como prova.
 | H3 | Emoção basta como instinto | estudo | sem prova | Painel novo × V1: 10 × 13 (juiz-v1, reprovado) | Voto humano |
 | H4 | A escala de tempo exagerada é necessária para o vazamento | estudo | não testada | Sem experimento | Variar o atraso artificial (0, 0,3, 1, 3 s) |
 | H5 | Mapa de associações pelo Jev rende tanto quanto embeddings | estudo | **sinal a favor** | Neurônios do Jev acendem conceitos pertinentes; por vetor saiu ruído (leitura, sem voto). 0,67 s e US$ 0,00054 por mensagem com 500 neurônios | Gabarito de associações ou voto; efeito na fala (v8) |
-| H6 | Sentimento por palavra no banco muda a fala | idealizador (sinapses) | não testada | Só especificação | Etapa 3: ablação palavra × memória × nada |
+| H6 | Sentimento por palavra no banco muda a fala | idealizador (sinapses) | em votação | Memória por sentido: acerto de 35% para 81%. Neurônios (v8): acendem 24 conceitos por turno, sem mudar o acerto de memória, com tempo de 4,1 para 7,6 s | Voto no lote 5 (v8 × v5) |
 | H7 | Modelo leve e sem travas soa mais humano | idealizador | aberta, sinais opostos | Juiz-v1 contra (7 × 16); juiz-v3 contra (6 × 17); voto humano a favor (4 × 2); sensibilidade ao instinto a favor (0,41 × 0,24) | Mais votos humanos; repetir com as personas detalhadas |
 | H8 | Não saber tudo soa mais humano | idealizador | não testada | Bateria "fora do mundo" pronta, não rodada | Rodar com as três personas |
 | H9 | O Jev escolhe o conceito certo melhor que a busca vetorial | idealizador | não testada | Só especificação | Etapa 4: gabarito de atendimento |

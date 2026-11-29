@@ -123,6 +123,11 @@ São poucos votos, de uma pessoa ligada ao projeto, somando versões diferentes:
 25 para 85 palavras em média. No voto, **o limite venceu por 6 × 4**, praticamente empate, com diferença entre personas
 ([voto](docs/diario/2026-11-28-voto-limite-de-tamanho.md)).
 
+**Memória e neurônios** ([diário](docs/diario/2026-11-28-bateria-sinapses.md)): buscar a memória pelo sentido, com o Jev
+escolhendo, levou o acerto da memória certa de **35% para 81%**. Com cada conceito virando um neurônio do Jev, **4.000
+neurônios responderam em 0,91 s** ([medição](docs/diario/2026-11-28-neuronios-simultaneos.md)). O efeito dos neurônios
+na fala está em votação.
+
 **Juízes de máquina: reprovados.** Os dois primeiros concordaram com o voto humano em 39% e 35% dos pares. O terceiro,
 escrito com o critério humano, concordou em 65% nos votos usados para escrevê-lo e em **40% (4 de 10)** em votos novos
 ([calibração](docs/diario/2026-11-28-calibracao-dos-juizes.md)). Pela regra definida antes do teste, quem decide agora é
