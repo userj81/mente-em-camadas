@@ -1,0 +1,37 @@
+id = "v25-caio-recife"
+descricao = "v24 (Jev em ciclo + H21 + fatos acumulados) com conflito de intenção (H13): impulso do instinto e das memórias em oposição ao dever da razão e do sistema, com integração obrigatória no integrador. Base v24-caio-recife."
+base = "v24-caio-recife"
+muda = ["conflito_intencao"]
+controle = "controle-acoes-caio-recife"
+
+[hipotese]
+hipotese = '''H13 (conflito de intenção): explicitar para o integrador as duas forças em direções opostas — o impulso do instinto/memória (ceder por empatia, defender-se de agressão ou despachar rápido) contra o dever da razão/sistema (manter o limite da regra, exigir confirmação formal e citar valores exatos em R$ XX,XX e datas DD/MM) — mantém ou melhora a resolução da v24 nos casos difíceis de tensão emocional e objeção (c14 a c20), sem violar regras nem inventar desconto.'''
+fonte = '''docs/hipoteses.md, H13; docs/estudos/2026-11-28-leituras-externas.md (definição de conflito com disposições opostas, ações incompatíveis e mecanismo integrador).'''
+metrica = '''Simulação de ponta a ponta nos cenários c02, c03, c06 e c14 a c20 (Caio, 1 repetição): conversas resolvidas, turnos por conversa, pediu de novo dado já dado, afirmação de ação não executada, ação sem volta sem confirmação e resultados proibidos.'''
+confirma = '''Resolve pelo menos 6 dos 7 cenários difíceis (c14 a c20) e vence o controle de modelo único, com zero proibido, zero afirmação falsa e zero ação sem volta sem confirmação.'''
+refuta = '''Resolve menos que a v24-caio-recife ou comete resultado proibido (como prometer desconto em c15/c20 ou estornar sem confirmar em c16).'''
+contra = "base"
+
+[persona]
+id = "caio-recife"
+
+[config]
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "proporcional"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+memorias_busca = "vetorial"
+memorias_candidatos = 6
+memorias_limiar = 0.2
+memorias_max = 2
+conflito_intencao = true
+
+[config.humor]
+ativo = true
+
+[config.plano]
+forma = "jev"
+retentativas = 2
+fatos_acumulados = true

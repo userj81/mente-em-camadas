@@ -160,11 +160,12 @@ def _escolher_produto(acao: str, cliente: list[str], mundo: dict, ex: executor.E
     gat = _GATILHO_ACAO.get(acao, "")
     candidatos: list[str] = []
     if gat and cliente:
-        for parte in re.split(r"[.!?;]+|\be me (?:diz|fala|informa)\b|\be quanto\b", cliente[0], flags=re.I):
-            if re.search(gat, sem_acento(parte)):
-                for p in _achar_todos_produtos(mundo, parte):
-                    if p not in candidatos:
-                        candidatos.append(p)
+        for msg_c in cliente:
+            for parte in re.split(r"[.!?;]+|\be me (?:diz|fala|informa)\b|\be quanto\b", msg_c, flags=re.I):
+                if re.search(gat, sem_acento(parte)):
+                    for p in _achar_todos_produtos(mundo, parte):
+                        if p not in candidatos:
+                            candidatos.append(p)
     for t in cliente:
         for p in _achar_todos_produtos(mundo, t):
             if p not in candidatos:
@@ -179,18 +180,27 @@ def _escolher_produto(acao: str, cliente: list[str], mundo: dict, ex: executor.E
 def _escolher_pedido(acao: str, cliente: list[str], ex: executor.Executor | None) -> str | None:
     gat = _GATILHO_ACAO.get(acao, "")
     candidatos: list[str] = []
-    if gat and cliente:
-        for parte in re.split(r"[.!?;]+", cliente[0]):
-            if re.search(gat, sem_acento(parte)):
-                for m in _PEDIDO.findall(parte):
-                    pid = f"P-{m}"
-                    if pid not in candidatos:
-                        candidatos.append(pid)
-    for t in cliente:
-        for m in _PEDIDO.findall(t):
-            pid = f"P-{m}"
+    # Ordem por mensagem (mais recente primeiro); só desempata por cláusula dentro da mesma mensagem quando há múltiplos
+    # pedidos naquela mensagem (ex.: c17), evitando que um pedido antigo com gatilho atropele uma correção recente (ex.: c14).
+    for msg_c in cliente:
+        encontrados = [f"P-{m}" for m in _PEDIDO.findall(msg_c)]
+        if not encontrados:
+            continue
+        if gat and len(set(encontrados)) > 1:
+            for parte in re.split(r"[.!?;]+", msg_c):
+                if re.search(gat, sem_acento(parte)):
+                    for m in _PEDIDO.findall(parte):
+                        pid = f"P-{m}"
+                        if pid not in candidatos:
+                            candidatos.append(pid)
+        for pid in encontrados:
             if pid not in candidatos:
                 candidatos.append(pid)
+    if ex is not None and acao == "abrir_troca":
+        texto_cliente = " ".join(cliente)
+        compativeis = [p for p in candidatos if not _pedido_incompativel_com_produto_citado(texto_cliente, p, ex)]
+        if compativeis:
+            candidatos = compativeis
     if ex is not None and acao in ("consultar_pedido", "consultar_cobrancas"):
         nao_feitos = [p for p in candidatos if not _ja_feito(ex, acao, {"pedido": p})]
         if nao_feitos:

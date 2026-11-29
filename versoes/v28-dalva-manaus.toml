@@ -1,0 +1,53 @@
+id = "v28-dalva-manaus"
+descricao = "v26 (via rápida + fatos acumulados + H13) unificada com o banco de 2.076 conceitos em 2 camadas (H16), inibição entre parecidos, abas caladas só no estado (H17) e sinapses que aprendem (H14: persistência, Hebb, inibição, limiar). Base v26-dalva-manaus."
+base = "v26-dalva-manaus"
+muda = [
+  "banco_conceitos", "conceitos_id", "conceitos_busca", "conceitos_camadas",
+  "abas_inibir_parecidos", "abas_na_fala",
+  "sinapses_hebb", "sinapses_persistencia", "sinapses_inibicao", "sinapses_disparo", "disparo_limiar"
+]
+controle = "controle-acoes-dalva-manaus"
+
+[hipotese]
+hipotese = '''Unir 2.076 conceitos em 2 camadas (H16) + sinapses que aprendem (H14) com abas caladas no estado (H17) em paralelo sobre a v26 mantém a resolução (>= 85%) e a velocidade (<= 7 s/turno) da v26, sem degradar a decisão por ruído como ocorreu na v20, enquanto ativa sinapses aprendidas entre turnos.'''
+fonte = '''docs/sinapses.md (H14, H16, H17) + resultado da v26 (21/21 nos casos difíceis).'''
+metrica = '''Simulação de ponta a ponta nos 7 cenários difíceis (c14 a c20, Dalva): resolvidas, tempo/turno, custo/conversa, zero proibido, e ativação de sinapses/abas em conversas multi-turno.'''
+confirma = '''Resolve >= 6/7 nos casos difíceis com zero ação proibida, tempo médio <= 8 s/turno e sinapses mudando abas nos turnos seguintes.'''
+refuta = '''Resolve < 5/7, introduz ação proibida, ou dobra a latência da v26.'''
+contra = "base"
+
+[persona]
+id = "dalva-manaus"
+
+[config]
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "proporcional"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+memorias_busca = "vetorial"
+memorias_candidatos = 6
+memorias_limiar = 0.2
+memorias_max = 2
+conflito_intencao = true
+via_rapida = "pauta_do_plano"
+banco_conceitos = true
+conceitos_id = "v2"
+conceitos_busca = "jev"
+conceitos_camadas = true
+abas_inibir_parecidos = true
+abas_na_fala = false
+sinapses_hebb = true
+sinapses_persistencia = true
+sinapses_inibicao = true
+sinapses_disparo = true
+disparo_limiar = 0.25
+
+[config.humor]
+ativo = true
+
+[config.plano]
+forma = "jev"
+retentativas = 2
+fatos_acumulados = true

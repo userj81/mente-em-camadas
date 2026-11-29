@@ -246,7 +246,7 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
         return r
 
     t_ins = asyncio.ensure_future(_instinto())
-    t_rac = None if cfg.racional_ve_painel else asyncio.ensure_future(_racional())
+    t_rac = None if (cfg.racional_ve_painel or cfg.via_rapida == "pauta_do_plano") and cfg.via_rapida != "paralelo" else asyncio.ensure_future(_racional())
     t_voz = asyncio.ensure_future(_voz()) if cfg.voz_interior == "da_mensagem" else None
     t_ativ = asyncio.ensure_future(_ativar()) if cfg.banco_conceitos else None
 
@@ -281,12 +281,27 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
             ao_reflexo(marca)
         if cfg.voz_interior == "do_painel":  # em paralelo com o racional: não soma latência
             t_voz = asyncio.ensure_future(_voz(painel))
-        plano = await t_plano if (t_plano is not None and cfg.plano.get("fatos_acumulados")) else None
+        plano = await t_plano if (t_plano is not None and (cfg.plano.get("fatos_acumulados") or cfg.via_rapida == "pauta_do_plano")) else None
         fatos_rac = plano.fatos_racional if plano is not None else None
-        if cfg.racional_ve_painel:
+        if cfg.via_rapida == "pauta_do_plano" and fatos_rac:
+            # Duas velocidades (v26): quando o planejador já produziu fatos verificados do sistema, a pauta sai em 0 ms
+            linhas_pauta = [ln.lstrip("- ").strip() for ln in fatos_rac.splitlines() if ln.strip().startswith("- ")]
+            pauta_dict = {
+                "fatos": linhas_pauta or [fatos_rac],
+                "o_que_dizer": [
+                    "Responder ao cliente com base nos fatos verificados do sistema, citando valores exatos em R$ XX,XX e datas DD/MM, e pedindo confirmação explícita (?) se houver ação pendente."
+                ],
+                "sei": linhas_pauta[:4],
+                "nao_sei": [],
+            }
+            rascunho = Rascunho(texto=fatos_rac, raciocinio="pauta direta do executor", confianca=1.0, pauta=pauta_dict)
+            tempos["racional"] = time.perf_counter() - t0
+        elif cfg.via_rapida == "paralelo" and t_rac is not None:
+            rascunho = await t_rac
+        elif cfg.racional_ve_painel:
             rascunho = await _racional(painel.para_texto(), fatos_rac)
         else:
-            rascunho = await ( _racional(None, fatos_rac) if fatos_rac else t_rac )
+            rascunho = await (_racional(None, fatos_rac) if fatos_rac else t_rac)
         voz = await t_voz if t_voz is not None else None
         abas, paineis, resumo, aprendizado = await t_abas if t_abas is not None else (None, [], None, None)
         acesas, rastro = await _acesas()
@@ -315,7 +330,10 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
         misto = a.misturar_com_as_abas(painel_cru, cfg.alfa_abas)
         a.painel = estado.aplicar_humor(misto, cfg) if estado else misto
     t1 = time.perf_counter()
-    a.nota = await conflito.detectar(transporte, cfg, mensagem, rascunho.texto, a.painel)
+    if cfg.via_rapida != "nenhuma":
+        a.nota = conflito.detectar_precoce(a.painel, cfg)
+    else:
+        a.nota = await conflito.detectar(transporte, cfg, mensagem, rascunho.texto, a.painel)
     tempos["conflito"] = time.perf_counter() - t1
     if cands_falas is not None:  # a conta única de força, com o painel final (humor incluído) e o cansaço da conversa
         a.fala_modelo = falas_mod.escolher(cands_falas, a.painel, estado.falas_usadas if estado else [], cfg)

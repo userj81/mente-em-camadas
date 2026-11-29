@@ -77,6 +77,8 @@ def direcao(instinto: Painel, rascunho: Painel) -> str:
 def contra_outro_painel(nota: Nota, painel: Painel, cfg: Config) -> Nota:
     """A mesma leitura do rascunho comparada com outro painel do instinto (só cálculo, nenhuma chamada)."""
     p_rascunho = nota.painel_rascunho
+    if p_rascunho is None:
+        return detectar_precoce(painel, cfg)
     dist = distancia(painel, p_rascunho)
     dirc = direcao(painel, p_rascunho) if dist >= cfg.limiar_conflito else "sem_conflito"
     precoce = painel.dispersao()
@@ -114,6 +116,14 @@ async def detectar(transporte: Transporte, cfg: Config, mensagem: str, rascunho:
     if painel.intuicao and p_rascunho.intuicao:
         diverge = painel.intuicao != p_rascunho.intuicao
     return Nota(dist, dirc, origem, p_rascunho, precoce, ativo, alto, diverge)
+
+
+def detectar_precoce(painel: Painel, cfg: Config) -> Nota:
+    """Sinal precoce de conflito calculado em código (0 ms, sem chamada extra ao Jev): usado na via rápida (v26)."""
+    precoce = painel.dispersao()
+    alto = precoce >= cfg.limiar_precoce
+    dirc = "diferente" if alto else "sem_conflito"
+    return Nota(0.0, dirc, "precoce", None, precoce, True, alto, None)
 
 
 def conflito_intencao_em_texto(painel: Painel, memorias: list[dict] | None, resultados: str | None) -> str:

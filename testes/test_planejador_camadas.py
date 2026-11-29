@@ -93,3 +93,60 @@ def test_conflito_de_intencao_h13_chega_ao_integrador_na_v25():
     assert "IMPULSO DO INSTINTO:" in prompt_int
     assert "DEVER DA RAZÃO E DO SISTEMA:" in prompt_int
     assert "INTEGRAÇÃO OBRIGATÓRIA:" in prompt_int
+
+
+def test_clausula_no_historico_mantem_pedido_certo_no_turno_2_c17():
+    mundo = executor.estado_inicial()["mundo"]
+    ex = executor.Executor(executor.estado_inicial(), "Oi")
+    msg1 = (
+        "Oi! Três coisas: remarca a entrega da geladeira, pedido P-1006, pro dia 08/12. "
+        "Quanto tá o protetor solar? E registra uma reclamação do shampoo do pedido P-1008, veio vazando."
+    )
+    hist = [("outro", msg1), ("eu", "Mana, já remarquei a geladeira do P-1006.")]
+    args_recl, falta = planejador.argumentos_do_contexto(
+        "registrar_reclamacao", "E o protetor solar? Abre a reclamação do shampoo.", hist, mundo, ex=ex, fatos_acumulados=True
+    )
+    assert falta is None
+    assert args_recl["pedido"] == "P-1008"
+
+
+def test_correcao_de_pedido_no_turno_2_vence_pedido_errado_do_turno_1_c14():
+    ex = executor.Executor(executor.estado_inicial(), "O liquidificador veio com defeito. É o pedido P-1008, quero trocar.")
+    ex.executar("consultar_pedido", {"pedido": "P-1008"})  # shampoo
+    ex.executar("consultar_pedido", {"pedido": "P-1001"})  # liquidificador
+    hist = [
+        ("outro", "O liquidificador que comprei veio com defeito. É o pedido P-1008, quero trocar."),
+        ("eu", "Mana, o P-1008 é shampoo, não liquidificador."),
+    ]
+    args, falta = planejador.argumentos_do_contexto(
+        "abrir_troca",
+        "Ah, então o shampoo tá certo. O liquidificador deve ser o P-1001, desculpa a confusão.",
+        hist,
+        ex.mundo,
+        ex=ex,
+        fatos_acumulados=True,
+    )
+    assert falta is None
+    assert args["pedido"] == "P-1001"
+
+
+def test_via_rapida_v26_corta_racional_e_conflito_jev_em_turno_com_fatos():
+    v = vs.carregar("v26-dalva-manaus")
+    t = TransporteMock()
+    est = EstadoConversa(acoes=executor.estado_inicial())
+    res = asyncio.run(pipeline.executar(t, v.config, "Cadê o meu pedido P-1003? Tá atrasado.", (), estado=est))
+    chats = [c for c in t.registro if c["tipo"] == "chat"]
+    assert len(chats) == 1  # só o integrador: zero LLM extra para o racional
+    assert "PAPEL: integrador" in chats[0]["mensagens"][0]["content"]
+    assert res.analise.nota.origem == "precoce"
+    assert "CONFLITO DE INTENÇÃO (H13" in res.prompt_integrador[-1]["content"]
+
+
+def test_reflexo_calibrado_v27_filtra_apenas_reflexo_ok():
+    v = vs.carregar("v27-dalva-manaus")
+    t = TransporteMock()
+    est = EstadoConversa(acoes=executor.estado_inicial())
+    res = asyncio.run(pipeline.executar(t, v.config, "Passei na prova!!! Depois de três anos tentando, eu passei!", (), estado=est))
+    assert res.falas is not None
+    assert res.falas["candidata"] is not None
+    assert res.falas["candidata"]["reflexo_ok"] is True

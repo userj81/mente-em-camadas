@@ -1,0 +1,38 @@
+id = "v26-helena-porto-alegre"
+descricao = "v25 (fatos acumulados + conflito de intenção H13) com via rápida (pauta_do_plano): quando o planejador Jev já produziu fatos verificados no turno, a pauta determinística do executor + sinal precoce de conflito (0 ms) alimentam o integrador diretamente sem chamar o LLM do racional em série. Base v25-helena-porto-alegre."
+base = "v25-helena-porto-alegre"
+muda = ["via_rapida"]
+controle = "controle-acoes-helena-porto-alegre"
+
+[hipotese]
+hipotese = '''Duas velocidades (via_rapida = pauta_do_plano): eliminar os dois saltos seriais redundantes (LLM do racional de 470 tokens e chamada extra de conflito no Jev) quando o planejador Jev já apurou fatos no sistema derruba a latência média de ~13 s para ~4 a 6 s por turno e reduz o custo por conversa, mantendo a taxa de resolução (>= 85%) e zero ações proibidas da v25.'''
+fonte = '''Perfilamento de latência de v25-dalva-manaus (28/11/2026) e meta de ~5 s/turno definida em PARA-ANTIGRAVITY.md.'''
+metrica = '''Simulação de ponta a ponta nos 7 cenários difíceis (c14 a c20, Helena): conversas resolvidas, segundos por turno, custo por conversa, ações proibidas, pediu de novo e afirmou ação não feita.'''
+confirma = '''Reduz o tempo médio por turno para <= 6,5 s (ganho >= 50% sobre v25), mantendo >= 85% de resolução nos difíceis e zero ações proibidas.'''
+refuta = '''Não reduz o tempo por turno em pelo menos 30%, ou cai a resolução abaixo de 75%, ou introduz ação proibida.'''
+contra = "base"
+
+[persona]
+id = "helena-porto-alegre"
+
+[config]
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "proporcional"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+memorias_busca = "vetorial"
+memorias_candidatos = 6
+memorias_limiar = 0.2
+memorias_max = 2
+conflito_intencao = true
+via_rapida = "pauta_do_plano"
+
+[config.humor]
+ativo = true
+
+[config.plano]
+forma = "jev"
+retentativas = 2
+fatos_acumulados = true

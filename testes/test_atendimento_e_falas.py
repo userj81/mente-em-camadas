@@ -82,11 +82,13 @@ def test_banco_invalido_e_recusado(tmp_path, monkeypatch):
 def test_tudo_desligado_por_padrao_e_so_as_versoes_novas_ligam():
     c = Config()
     assert c.atendimento["ativo"] is False and c.falas["forma"] == "nenhuma"
-    ligadas = {"v20-dalva-manaus": ("atendimento", True), "v21-dalva-manaus": ("atendimento", True)}
+    ligadas = {"v20-dalva-manaus": ("atendimento", True), "v21-dalva-manaus": ("atendimento", True),
+               "v29-dalva-manaus": ("empresa", True)}
     for id_ in vs.listar():
         cfg = vs.carregar(id_).config
         assert cfg.atendimento["ativo"] is (id_ in ligadas), id_
-        assert cfg.falas["forma"] == {"v22-dalva-manaus": "exemplo", "v23-dalva-manaus": "reflexo"}.get(id_, "nenhuma"), id_
+        assert cfg.falas["forma"] == {"v22-dalva-manaus": "exemplo", "v23-dalva-manaus": "reflexo",
+                                      "v27-dalva-manaus": "reflexo"}.get(id_, "nenhuma"), id_
 
 
 def test_as_quatro_versoes_novas_tem_base_ficha_e_mudam_so_o_declarado():

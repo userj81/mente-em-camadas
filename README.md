@@ -4,7 +4,7 @@
 > teste. **A tese ainda não está comprovada:** os resultados dependem de quem julga, e a régua está sendo calibrada com
 > voto humano. Acertos, erros e mudanças de rumo ficam no [diário](docs/diario/).
 >
-> Atualizado em 28/11/2026.
+> Atualizado em 29/11/2026.
 
 ## A ideia em uma frase
 
@@ -135,9 +135,14 @@ resolveu **0 de 13**. Com o Jev decidindo as ações em ciclo, **13 de 13**, em 
 único com as mesmas ações (que também fez 13). O preço: 11 s por turno, contra 2,3 s. A simulação pegou e levou a corrigir
 um cancelamento sem volta executado com um "tá bom, espero".
 
-**Casos difíceis** ([diário](docs/diario/2026-11-28-casos-dificeis.md)): em 7 situações mais duras, três repetições,
-o Jev em ciclo resolveu **12 de 21** e o modelo único **11 de 21**: empate. A mente em camadas não fez nenhuma ação errada
-no sistema (o modelo único fez 2) e não deixou "um momento" sem voltar, mas foi 3 a 5 vezes mais lenta.
+**Casos difíceis, conflito H13, via rápida e motor Elixir** ([diário 28/11](docs/diario/2026-11-28-casos-dificeis.md) ·
+[diário 29/11](docs/diario/2026-11-29-conflito-velocidade-e-elixir.md)): nos 7 cenários mais duros (`c14..c20`) nas 3
+personas (35 conversas), o modelo único (`controle-acoes`) resolveu **21/35 (60%)** com **4 ações proibidas** e **19** "um
+momento" sem voltar. Com fatos acumulados + **Conflito de Intenção (H13)** + **via rápida (`v26`)**, a mente em camadas
+chegou a **34/35 (97%)** — incluindo **21/21 (100%)** nas 3 repetições da Dalva — com **0 ações proibidas**, **0** "um
+momento" sem voltar, tempo de **4,3 a 6,8 s/turno** e o mesmo custo por conversa (~US$ 0,0016). O reflexo de fala calibrado
+(`v27`, H19) passou a disparar em turnos relacionais, e o protótipo OTP em [`elixir_mente/`](elixir_mente/README.md) executou
+o pulso completo de sinapses `H14` em **50.000 conceitos em 0,092 ms** (11,9 MB de RAM).
 
 **Juízes de máquina: reprovados.** Os dois primeiros concordaram com o voto humano em 39% e 35% dos pares. O terceiro,
 escrito com o critério humano, concordou em 65% nos votos usados para escrevê-lo e em **40% (4 de 10)** em votos novos

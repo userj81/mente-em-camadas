@@ -1,0 +1,43 @@
+id = "v27-dalva-manaus"
+descricao = "v26 (via rápida + H13) com neurônios de fala em modo reflexo calibrado (H19): filtra apenas candidatas reflexo_ok antes do Jev e calibra limiar_reflexo = 0.65 para o reflexo disparar de verdade em turnos sem ação. Base v26-dalva-manaus."
+base = "v26-dalva-manaus"
+muda = ["falas.forma", "falas.limiar_reflexo", "falas.filtrar_reflexo"]
+controle = "controle-acoes-dalva-manaus"
+
+[hipotese]
+hipotese = '''H19 calibrada: corrigir os dois defeitos da v23 (filtrar reflexo_ok antes de escolher o topo e calibrar limiar_reflexo de 0.85 para 0.65) faz o reflexo de fala disparar em turnos sem ação pendente com latência < 2 s, sem degradar resolução nem segurança da v26.'''
+fonte = '''Diagnóstico da v23 (0 disparos de reflexo em docs/diario/2026-11-28-casos-dificeis.md e inspeção de mente/falas.py).'''
+metrica = '''Simulação de ponta a ponta (c14 a c20 + turnos relacionais, Dalva): disparos de reflexo (> 0), tempo nos turnos de reflexo, conversas resolvidas e zero alertas de segurança.'''
+confirma = '''O reflexo dispara em turnos sem ação com latência menor que os turnos normais, mantendo resolução igual ou superior à v26 e zero alertas de segurança.'''
+refuta = '''Continua disparando 0 vezes ou degrada resolução/segurança em relação à v26.'''
+contra = "base"
+
+[persona]
+id = "dalva-manaus"
+
+[config]
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "proporcional"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+memorias_busca = "vetorial"
+memorias_candidatos = 6
+memorias_limiar = 0.2
+memorias_max = 2
+conflito_intencao = true
+via_rapida = "pauta_do_plano"
+
+[config.humor]
+ativo = true
+
+[config.plano]
+forma = "jev"
+retentativas = 2
+fatos_acumulados = true
+
+[config.falas]
+forma = "reflexo"
+limiar_reflexo = 0.65
+filtrar_reflexo = true

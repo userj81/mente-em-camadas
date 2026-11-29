@@ -30,6 +30,7 @@ OPCOES = {
     "voz_interior": ("nenhuma", "do_painel", "da_mensagem"),
     "memorias_busca": ("palavra", "vetorial"),
     "memoria_uso": ("informar", "transferir"),
+    "via_rapida": ("nenhuma", "pauta_do_plano", "paralelo"),
 }
 
 
@@ -87,6 +88,9 @@ class Config:
     pauta_afetiva: bool = False
     # H13: conflito de intenção (vontade impulsiva do instinto × dever pragmático do racional/sistema, com integração obrigatória)
     conflito_intencao: bool = False
+    # Duas velocidades (v26): "pauta_do_plano" usa a pauta determinística do executor + sinal precoce em 0 ms quando o
+    # planejador produziu fatos no turno; "paralelo" roda o racional em paralelo desde t=0 + sinal precoce.
+    via_rapida: str = "nenhuma"
     # memória viva: "vetorial" busca por sentido (embeddings) e o Jev escolhe, entre os candidatos, as que importam
     memorias_busca: str = "palavra"
     memorias_candidatos: int = 6  # vizinhas por cosseno levadas ao Jev
@@ -174,7 +178,7 @@ class Config:
     # planejador não executou nem propôs ação no turno, a fala sai direto, sem integrador. Pesos e limiares NÃO calibrados.
     falas: dict = field(default_factory=lambda: {
         "forma": "nenhuma", "banco": "falas-v1", "candidatos": 24, "limiar_exemplo": 0.35, "limiar_reflexo": 0.85,
-        "cansaco_turnos": 3,
+        "cansaco_turnos": 3, "filtrar_reflexo": False,
         "pesos": {"relevancia": 0.40, "proximidade": 0.25, "sintonia": 0.15, "historico": 0.20, "cansaco": 0.30}})
 
     def __post_init__(self) -> None:
@@ -213,6 +217,8 @@ class Config:
             raise ValueError("plano.fatos_acumulados exige planejador nas camadas (llm, jev ou llm_jev)")
         if self.conflito_intencao and self.modo_geracao != "camadas":
             raise ValueError("conflito_intencao só vale no modo em camadas")
+        if self.via_rapida != "nenhuma" and (self.modo_geracao != "camadas" or self.plano["forma"] not in ("llm", "jev", "llm_jev")):
+            raise ValueError("via_rapida exige modo em camadas com planejador (llm, jev ou llm_jev)")
         self._validar_atendimento_e_falas()
         if self.banco_conceitos and self.modo_geracao != "camadas":
             raise ValueError("banco_conceitos só vale no modo em camadas")

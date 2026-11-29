@@ -118,10 +118,11 @@ async def candidatas(transporte: Transporte, cfg: Config, mensagem: str) -> list
     do resto do turno: não depende do painel, do rascunho nem do planejador."""
     f = cfg.falas
     banco = carregar_banco(f["banco"])
-    itens = [i for i in banco.itens if i.get("persona", "") in ("", cfg.persona_id)]
+    so_reflexo = f["forma"] == "reflexo" and bool(f.get("filtrar_reflexo"))
+    itens = [i for i in banco.itens if i.get("persona", "") in ("", cfg.persona_id) and (not so_reflexo or i.get("reflexo_ok"))]
     if not itens:
         return []
-    chave = ("falas", banco.id, cfg.modelo_embedding, cfg.persona_id)
+    chave = ("falas", banco.id, cfg.modelo_embedding, cfg.persona_id, so_reflexo)
     if chave not in transporte.memo:
         vet = await transporte.embedar(cfg.modelo_embedding, [i["situacao"] for i in itens])
         transporte.memo[chave] = [normalizar(v) for v in vet]
