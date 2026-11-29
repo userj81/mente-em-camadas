@@ -25,6 +25,7 @@ Duas frentes trabalham neste repositório ao mesmo tempo. Para não haver confli
 - [`expressao.py`](expressao.py): o modelo de referência, sem dependências.
 - [`modelos-3d.md`](modelos-3d.md): rostos 3D prontos, o que escolher e a ordem de trabalho.
 - [`ponte_3d.py`](ponte_3d.py): unidades de ação para os 52 blendshapes do ARKit e a linha do tempo de um turno.
+- [`fase-2-ver-o-rosto.md`](fase-2-ver-o-rosto.md): fase 2, a mente lê o rosto de quem fala pela câmera (registrada, não iniciada).
 - Testes: 21. `pytest bancada/face_e_voz`
 
 ## Estado
