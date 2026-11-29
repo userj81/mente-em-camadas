@@ -21,7 +21,7 @@ de concordância medida dentro da amostra).
 | H10 | Sentimento em palavras (voz interior) muda mais a fala que números | idealizador | aberta, sem ganho até agora | Juiz-v3 contra a pauta: voz da mensagem 12 × 11, voz do painel 9 × 14 | Voto humano no lote 2; rodar com as personas |
 | H11 | A emoção escolhendo e pesando os fatos da pauta (sem afirmar falso) soa mais humano | leitura externa | não testada | Sem experimento | Pauta neutra × pauta afetiva, com as personas |
 | H12 | A memória que colore a leitura da mensagem (transferência) soa mais humano que a memória que só informa | leitura externa | não testada | Sem experimento | Memória informa × memória transfere |
-| H13 | Conflito de intenção (instinto quer, razão recusa) gera fala melhor que distância numérica | leitura externa | não testada | Sem experimento | Depois do atendente |
+| H13 | Conflito de intenção (disposições opostas, ações incompatíveis, integração obrigatória) gera fala melhor que distância numérica | leitura externa | não testada | Sem experimento | Depois do atendente |
 
 ## Decisões de arquitetura já medidas
 

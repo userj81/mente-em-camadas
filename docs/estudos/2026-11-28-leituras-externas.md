@@ -49,3 +49,17 @@ do juiz, que prefere fala longa. O que vale é o teste.
 2. H11, a pauta afetiva.
 3. H12, a transferência pela memória.
 4. H13, conflito de intenção, e o freio de cima para baixo: depois do atendente.
+
+## Segunda rodada, depois da correção
+
+As duas análises concordaram com o plano e acrescentaram cuidados.
+
+| Ponto | Resposta do projeto |
+| --- | --- |
+| Como os vencedores tinham o racional cego, ver o painel "pacificaria" a pauta | **O único teste direto aponta o contrário:** mudando só isso, o racional que vê o painel ganhou do cego (13 × 9 no juiz-v3; 18 × 5 no juiz-v1). Segue aberto |
+| A pauta afetiva (H11) precisa ser comparada com o racional cego, para separar cegueira de viés | Aceito. A bateria de base ganha a variante **cego sem limite** |
+| Na transferência (H12), a memória muda a leitura da intenção, sem virar explicação na fala e sem ser tomada como verdade | Aceito. A memória não vai para o racional; ela dispõe a leitura, e a fala não precisa citá-la |
+| No atendimento, o afeto muda o que se faz com o dado, por exemplo omitindo uma condição melhor | Aceito em parte: o afeto muda tom e empenho. **Não omite preço nem condição** que o cliente precisa saber |
+| Uma repetição por bateria é exploração, não validação | Aceito. Resultado de uma repetição indica direção; H11 e H12 não são descartadas por uma rodada só, e o que vencer é rodado de novo |
+| Conflito (H13) pede três coisas: disposições em direções diferentes, ações incompatíveis e um mecanismo que integre | Fica como definição de partida da H13 |
+| O integrador **produz** a unidade, ou é só onde uma unidade já produzida aparece? | Pergunta guardada. Um teste possível, mais adiante: integrador escritor × um seletor que só escolhe entre as falas das camadas |
