@@ -17,6 +17,7 @@
 | **Neurônios de Fala / Reflexo** | `mente/falas.py`, `falas/falas-v1.json` | Filtro `reflexo_ok` + limiar calibrado `0,65` (`v27`, `H19`) | 🟡 dispara em sonda (`2/3`); banco operacional pequeno |
 | **Domínio 2 — Agente Geral Ops/DevOps** | `mente/dominio_ops.py`, `testes/test_agente_geral.py` | Prova de generalização fora do varejo (`checar_logs`, `checar_metricas`, `rollback_deploy`, `limpar_cache_producao`, `escalar_plantao`) | ✅ `4/5` × `1/5` no gateway |
 | **Chat Interativo Ao Vivo** | `mente/chat_vivo.py` | CLI interativa exibindo painel afetivo, pulso Elixir, ações do `Executor` e memória episódica `:dets` | ✅ pronto |
+| **Bancada IA Nativa Elixir (`Nx`/`Bumblebee`)** | `elixir_nx/` (`buscador.ex`, `embedder.ex`, `benchmark.ex`) | Busca vetorial `Nx+EXLA` em **50.000 conceitos em `0,971 ms`** e embedding local PT-BR (`Bumblebee` `e5-small`) em **`20,39 ms/msg`** (US$ 0,00) | ✅ benchmarkado |
 | **Bancada Externa Estudada: Face & Voz** | `bancada/face_e_voz/expressao.py` *(em bancada de pesquisa)* | Modelo matemático FACS (18 Action Units, controlabilidade $\kappa_k$, máscara $m(t)$, vazamento e dinâmica `passo`) + prosódia vocal (`f0_st`, `amplitude_f0`, `intensidade_db`, `ritmo`, `contorno`) | 🔍 estudada; integração proposta na Seção 4 |
 
 ---

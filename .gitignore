@@ -17,3 +17,5 @@ saidas/
 # elixir
 elixir_mente/_build/
 elixir_mente/deps/
+elixir_nx/_build/
+elixir_nx/deps/
