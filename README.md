@@ -87,7 +87,7 @@ hipótese, com os números: [quadro das hipóteses](docs/hipoteses.md).
 | V1: três camadas em texto | Instinto, racional, integrador, reflexo, conflito, rompante | ✅ rodando com modelos reais |
 | API de evolução | Versões imutáveis, baterias, juiz cego, caderno de observação | ✅ |
 | Personas | Três pessoas simuladas (Manaus, Recife, Porto Alegre) com memórias | ✅ |
-| Régua confiável | Mais de um juiz, voto humano às cegas, calibração | 🟡 juiz com o critério humano em validação |
+| Régua confiável | Mais de um juiz, voto humano às cegas, calibração | 🟡 voto humano decide; juízes de máquina reprovados |
 | Fala que nasce do sentimento | Pauta no lugar do rascunho, fim do cacoete, voz interior | ✅ pauta · 🟡 voz interior |
 | **Sinapses** | Memória por sentido, banco de conceitos, abas em foco, cadeias paralelas | 🚧 em construção |
 | Atendente | Produtos, preços datados, respostas anteriores | ⏳ |
@@ -109,28 +109,23 @@ Plano atual: [plano direto](docs/plano-direto.md).
 
 ### Comparações às cegas (dependem de quem julga)
 
-**Voto humano** (uma pessoa, 23 pares da primeira bateria): as camadas venceram o modelo único com emoção por prompt por
-**13 × 4**; o modelo leve venceu o forte por 4 × 2.
+**Voto humano** (às cegas, uma pessoa, o idealizador, 33 pares):
 
-**Juízes de máquina.** Os dois primeiros concordaram com o voto humano em só 39% e 35% dos pares, abaixo de cara ou coroa.
-Um terceiro juiz, escrito com o critério humano (fala com vida e personalidade), concorda em **65%**, medido nos mesmos
-votos que serviram para escrevê-lo, então ainda falta a prova em votos novos
-([calibração](docs/diario/2026-11-28-calibracao-dos-juizes.md)). Pelo terceiro juiz:
-
-| Comparação (camadas × modelo único, mesma persona) | Placar |
+| Comparação | Placar |
 | --- | --- |
-| Persona de teste, sem memórias | **19 × 4** |
-| Persona de teste, com memórias | **13 × 10** |
-| Dalva, Caio e Helena, primeira combinação | 35 × 103 |
-| Dalva, Caio e Helena, com a pauta | 31 × 107 |
-| Persona de teste, com limite de tamanho (duas combinações) | 21 × 25 e 9 × 14 |
-| Sem persona nenhuma | 6 × 17 |
+| Camadas × modelo único, persona de teste (bateria 1, 23 pares no total) | **13 × 4** |
+| Camadas × modelo único, três personas detalhadas ([10 pares novos](docs/diario/2026-11-28-votos-nas-personas.md)) | **7 × 3** |
+| Modelo leve × modelo forte dentro das camadas | 4 × 2 |
 
-**O achado que muda o rumo:** com as personas detalhadas, as camadas perdem por larga margem para o modelo único nesse
-juiz. As falas delas têm cerca de 20 a 25 palavras, contra 35 a 75 do modelo único, por causa de um limite de tamanho que
-foi adotado com base no primeiro juiz, que preferia fala curta. Sob o juiz novo, esse limite perde por **3 × 20**. O juiz
-novo, por sua vez, prefere a fala mais longa na maioria dos pares. Quem decide é o voto humano: o próximo teste tira o
-limite e compara de novo.
+São poucos votos, de uma pessoa ligada ao projeto, somando versões diferentes: sinal, não conclusão.
+
+**Juízes de máquina: reprovados.** Os dois primeiros concordaram com o voto humano em 39% e 35% dos pares. O terceiro,
+escrito com o critério humano, concordou em 65% nos votos usados para escrevê-lo e em **40% (4 de 10)** em votos novos
+([calibração](docs/diario/2026-11-28-calibracao-dos-juizes.md)). Pela regra definida antes do teste, quem decide agora é
+só o voto humano.
+
+**Correção.** Uma versão anterior desta página dizia que, com as personas detalhadas, as camadas perdiam por larga margem
+(35 × 103). Esse placar vinha do terceiro juiz e o voto humano não o confirmou.
 
 ## Como acompanhar
 

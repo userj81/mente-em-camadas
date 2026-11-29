@@ -11,6 +11,9 @@ fica para depois.
 - Validar o juiz-v3 nos 10 votos do lote 2.
 - **Regra:** juiz-v3 com 65% ou mais de concordância vira o juiz das baterias. Abaixo de 55%, só o voto humano decide.
 
+**Resultado (28/11):** o juiz-v3 fez 4 de 10 em votos novos. **Só o voto humano decide**; as baterias rodam sem juiz.
+Onde este plano fala em juiz-v3, vale o voto humano ([diário](diario/2026-11-28-votos-nas-personas.md)).
+
 ## 2 · Sinapses (o núcleo da teoria · ~US$ 0,80)
 
 Construído de uma vez, numa versão só (V6):
@@ -24,6 +27,9 @@ Construído de uma vez, numa versão só (V6):
 **Bateria:** catálogo inteiro de situações, as três personas, 3 repetições, V6 × V5 × controle.
 **Regra:** a V6 fica se vencer a V5 (juiz-v3 e voto humano). Se não vencer, o banco de conceitos sai e fica só a
 memória vetorial, que se mede à parte na mesma bateria.
+
+**Votos em lotes de 10, uma comparação por lote**, a mais importante primeiro: (1) sem limite × atual; (2) pauta afetiva ×
+racional cego sem limite.
 
 **Antes da V6, uma bateria de base (~US$ 0,60):** versão atual × sem limite de tamanho × pauta afetiva (H11) × racional
 cego sem limite × controle,
