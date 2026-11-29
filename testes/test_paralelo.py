@@ -57,3 +57,10 @@ def test_retomar_nao_roda_de_novo_o_que_ja_esta_pronto():
     assert len(depois) == len(antes)
     assert len(depois - antes) == 1
     assert r["custo_usd"] >= 0.5
+
+
+def test_custo_por_turno_nao_soma_o_das_conversas_vizinhas():
+    rid = _rodada()
+    r = asyncio.run(rodada.rodar(rid, Contador(custo_por_chamada=0.001), paralelo=4))
+    assert r["custo_usd"] > 0
+    assert abs(sum(e["custo_usd"] for e in _linhas(rid)) - r["custo_usd"]) < 1e-6

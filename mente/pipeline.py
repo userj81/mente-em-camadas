@@ -24,7 +24,7 @@ from .painel import Painel
 from .portao import ROMPANTE, decidir_modo
 from .racional import Rascunho
 from .reflexo import gerar_reflexo
-from .transporte import Transporte
+from .transporte import Transporte, medir_custo
 
 
 @dataclass
@@ -269,7 +269,14 @@ async def sondar(transporte: Transporte, cfg: Config, mensagem: str) -> Painel:
 
 async def falar(transporte: Transporte, cfg: Config, analise: Analise, estado: EstadoConversa | None = None,
                 sensibilidade: bool = False) -> Resultado:
-    custo0 = transporte.custo_total
+    with medir_custo() as medidor:
+        res = await _falar(transporte, cfg, analise, estado, sensibilidade)
+    res.custo = medidor.custo
+    return res
+
+
+async def _falar(transporte: Transporte, cfg: Config, analise: Analise, estado: EstadoConversa | None,
+                 sensibilidade: bool) -> Resultado:
     painel, nota, rascunho = analise.painel, analise.nota, analise.rascunho
     relativa = cfg.urgencia_formula == "relativa"
     ctl = estado_mod.controle(painel, analise.mensagem, estado, cfg) if relativa else 0.0
@@ -310,18 +317,18 @@ async def falar(transporte: Transporte, cfg: Config, analise: Analise, estado: E
     )
     sens = None
     if sensibilidade:  # H7: o mesmo rascunho, agora com painel neutro, sem memórias, regulado e sem conflito
-        c1 = transporte.custo_total
-        neutra = await integrador.falar(transporte, cfg, analise.mensagem, rascunho, sens_mod.painel_neutro(), sens_mod.nota_neutra(), "regulado", None)
+        with medir_custo() as m_sens:
+            neutra = await integrador.falar(transporte, cfg, analise.mensagem, rascunho, sens_mod.painel_neutro(), sens_mod.nota_neutra(), "regulado", None)
         sens = sens_mod.medir(fala.fala if not fala.rompante else fala.rompante + " " + fala.fala,
                               neutra.fala if not neutra.rompante else neutra.rompante + " " + neutra.fala)
-        sens["custo_usd"] = round(transporte.custo_total - c1, 6)
+        sens["custo_usd"] = round(m_sens.custo, 6)
     humor_depois = None
     if estado is not None:
         estado.fechar_turno(analise.painel_cru or analise.painel, modo == ROMPANTE, cfg)
         humor_depois = estado.humor_atual(cfg) if cfg.humor["ativo"] else None
     res = Resultado(
         analise, modo, analise.reflexo, fala.rompante, fala.fala, reavaliado, suspeitos, fala.prompt, tempos,
-        transporte.custo_total - custo0, analise.mensagem,
+        0.0, analise.mensagem,
         analise.humor_antes if cfg.humor["ativo"] else None, humor_depois, ctl, cfg.theta, reav_info, painel, nota,
     )
     res._limiar = cfg.limiar_conflito
@@ -330,25 +337,25 @@ async def falar(transporte: Transporte, cfg: Config, analise: Analise, estado: E
 
 
 async def executar_controle(transporte: Transporte, cfg: Config, mensagem: str, historico=(), estado: EstadoConversa | None = None) -> Resultado:
-    custo0 = transporte.custo_total
-    acesas, _ = await _memorias(transporte, cfg, mensagem, historico)
-    t = time.perf_counter()
-    f = await controle_mod.responder(transporte, cfg, mensagem, historico, acesas or None)
-    tempos = {"controle": time.perf_counter() - t}
+    with medir_custo() as medidor:
+        acesas, _ = await _memorias(transporte, cfg, mensagem, historico)
+        t = time.perf_counter()
+        f = await controle_mod.responder(transporte, cfg, mensagem, historico, acesas or None)
+        tempos = {"controle": time.perf_counter() - t}
     if estado is not None:
         estado.turnos += 1
     suspeitos = integrador.checar_fatos(" ".join(x for x in (f.rompante, f.fala) if x), "", mensagem)
     # sem rascunho não há "fato de origem": o controle é conferido só contra a mensagem recebida
     return Resultado(None, "controle", None, f.rompante, f.fala, False, suspeitos, f.prompt, tempos,
-                     transporte.custo_total - custo0, mensagem)
+                     medidor.custo, mensagem)
 
 
 async def executar(transporte: Transporte, cfg: Config, mensagem: str, historico=(), ao_reflexo=None,
                    estado: EstadoConversa | None = None, sensibilidade: bool = False) -> Resultado:
     if cfg.modo_geracao == "controle_persona":
         return await executar_controle(transporte, cfg, mensagem, historico, estado)
-    custo0 = transporte.custo_total
-    analise = await analisar(transporte, cfg, mensagem, historico, ao_reflexo, estado)
-    res = await falar(transporte, cfg, analise, estado, sensibilidade)
-    res.custo = transporte.custo_total - custo0
+    with medir_custo() as medidor:
+        analise = await analisar(transporte, cfg, mensagem, historico, ao_reflexo, estado)
+        res = await falar(transporte, cfg, analise, estado, sensibilidade)
+    res.custo = medidor.custo
     return res

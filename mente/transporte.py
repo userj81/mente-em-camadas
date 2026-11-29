@@ -10,6 +10,8 @@ Cada transporte soma o custo informado em ``usage.cost`` e respeita um teto opci
 from __future__ import annotations
 
 import asyncio
+import contextlib
+import contextvars
 import json
 import time
 import os
@@ -22,6 +24,26 @@ from . import jev, vetores
 from .erros import ErroTransporte, JevIndisponivel, TetoExcedido
 
 BASE_OPENROUTER = "https://openrouter.ai/api/v1"
+
+# Medidores abertos no contexto atual. Cada conversa em paralelo tem o seu contexto, então o custo de um turno não
+# soma o que as outras gastaram no mesmo intervalo.
+_MEDIDORES: contextvars.ContextVar[tuple] = contextvars.ContextVar("medidores", default=())
+
+
+@dataclass
+class Medidor:
+    custo: float = 0.0
+
+
+@contextlib.contextmanager
+def medir_custo():
+    """Soma o custo das chamadas feitas dentro do bloco (e das tarefas criadas nele)."""
+    m = Medidor()
+    marca = _MEDIDORES.set(_MEDIDORES.get() + (m,))
+    try:
+        yield m
+    finally:
+        _MEDIDORES.reset(marca)
 
 
 @dataclass
@@ -50,6 +72,8 @@ class Transporte:
 
     def _depois(self, tipo: str, modelo: str, uso: Uso) -> None:
         self.custo_total += uso.custo
+        for m in _MEDIDORES.get():
+            m.custo += uso.custo
         self.chamadas.append(
             {"tipo": tipo, "modelo": modelo, "entrada": uso.entrada, "saida": uso.saida, "custo": uso.custo}
         )
