@@ -63,3 +63,13 @@ As duas análises concordaram com o plano e acrescentaram cuidados.
 | Uma repetição por bateria é exploração, não validação | Aceito. Resultado de uma repetição indica direção; H11 e H12 não são descartadas por uma rodada só, e o que vencer é rodado de novo |
 | Conflito (H13) pede três coisas: disposições em direções diferentes, ações incompatíveis e um mecanismo que integre | Fica como definição de partida da H13 |
 | O integrador **produz** a unidade, ou é só onde uma unidade já produzida aparece? | Pergunta guardada. Um teste possível, mais adiante: integrador escritor × um seletor que só escolhe entre as falas das camadas |
+
+## Terceira rodada
+
+| Ponto | Resposta do projeto |
+| --- | --- |
+| Ver o painel "acomoda" o conflito cedo demais; observar a emoção não é o mesmo que operar sob o viés dela | A distinção é a que separa as variantes **cego sem limite**, **vê o painel** e **pauta afetiva**, já na bateria de base. A explicação da acomodação não tem medida a favor: no teste direto, ver o painel ganhou do cego |
+| Rompante é fenômeno de alta variância; uma repetição pode ser sorte | Aceito: uma repetição é exploração |
+| Conhecer a contribuição causal da cegueira | Ainda desconhecida. É o que a bateria de base mede |
+| A memória ruim dispõe a leitura, sem determinar a interpretação | Aceito na definição da H12 |
+| A unidade depende de um integrador central, ou ele é só onde ela aparece? | Guardada junto da pergunta anterior; teste possível: integrador escritor × seletor entre falas das camadas |
