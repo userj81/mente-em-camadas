@@ -212,10 +212,10 @@ class Config:
             raise ValueError(f"camadas_minimo={self.camadas_minimo!r} fora de 0 a 1")
         if min(self.camadas_grupos_max, self.camadas_exemplos) < 1:
             raise ValueError("camadas_grupos_max e camadas_exemplos devem ser >= 1")
-        if self.plano["forma"] not in ("nenhum", "unico", "llm", "jev", "llm_jev"):
-            raise ValueError('plano.forma deve ser "nenhum", "unico", "llm", "jev" ou "llm_jev"')
-        if self.plano["forma"] == "unico" and self.modo_geracao != "controle_persona":
-            raise ValueError('plano.forma = "unico" só vale no controle de persona única')
+        if self.plano["forma"] not in ("nenhum", "unico", "unico_ciclo", "llm", "jev", "llm_jev"):
+            raise ValueError('plano.forma deve ser "nenhum", "unico", "unico_ciclo", "llm", "jev" ou "llm_jev"')
+        if self.plano["forma"] in ("unico", "unico_ciclo") and self.modo_geracao != "controle_persona":
+            raise ValueError('plano.forma = "unico" ou "unico_ciclo" só vale no controle de persona única')
         if self.plano["forma"] in ("llm", "jev", "llm_jev") and self.modo_geracao != "camadas":
             raise ValueError("plano.forma llm, jev e llm_jev só valem no modo em camadas")
         if self.plano["passos_max"] < 1 or self.plano["retentativas"] < 0 or not 0.0 <= self.plano["limiar"] <= 1.0:

@@ -1,0 +1,24 @@
+id = "controle-react-dalva-manaus"
+descricao = "Controle justo ReAct (plano.forma = unico_ciclo): modelo único minimax-m3 pode chamar ferramentas em ciclo e ver resultados DENTRO do mesmo turno antes de responder. Base controle-acoes-dalva-manaus."
+base = "controle-acoes-dalva-manaus"
+muda = ["plano.forma"]
+controle = "controle-acoes-dalva-manaus"
+
+[hipotese]
+hipotese = '''Auditoria metodológica justa: remover o viés de 1 chamada do controle_acoes permitindo loop ReAct no mesmo turno mede a diferença real entre camadas e um agente padrão de mercado (minimax-m3).'''
+fonte = '''Revisão crítica entre as duas frentes (29/11/2026) apontando que controle_acoes.py obrigava o modelo único a falar antes de ver o resultado.'''
+metrica = '''Simulação em c14..c20 (3 reps) e c26..c35 (3 reps): resolvidas, ações proibidas, 'um momento', turnos/conv e custo.'''
+confirma = '''Estabelece a régua justa de modelo único ReAct.'''
+refuta = '''N/A (linha de base justa).'''
+contra = "base"
+
+[persona]
+id = "dalva-manaus"
+
+[config]
+modo_geracao = "controle_persona"
+personagem_em = "ambos"
+memorias = "ligadas"
+
+[config.plano]
+forma = "unico_ciclo"

@@ -182,8 +182,10 @@ escrito com o critério humano, concordou em 65% nos votos usados para escrevê-
 ([calibração](docs/diario/2026-11-28-calibracao-dos-juizes.md)). Pela regra definida antes do teste, quem decide agora é
 só o voto humano.
 
-**Correção.** Uma versão anterior desta página dizia que, com as personas detalhadas, as camadas perdiam por larga margem
+**Correção (juiz de máquina).** Uma versão anterior desta página dizia que, com as personas detalhadas, as camadas perdiam por larga margem
 (35 × 103). Esse placar vinha do terceiro juiz e o voto humano não o confirmou.
+
+**Correção metodológica (controle ReAct justo, 29/11).** O controle original (`plano.forma = "unico"`, 1 chamada) obrigava o modelo único a falar antes de ver o resultado das ferramentas, inflando `"um momento"` e turnos. Re-testando contra um controle **ReAct justo** no mesmo turno (`plano.forma = "unico_ciclo"`, [diário](docs/diario/2026-11-29-auditoria-controle-react.md)): os `"um momento"` de modelos fortes somem e a margem em resolução encolhe (`30/30` × `28/30` em `c26..c35`; `9/10` × `9/10` contra `GPT-4o` ReAct), mas dois resultados centrais se sustentam limpos — o **modelo 12B nas camadas (`v31`: `16/21 = 76%`, `0` proibido) continua esmagando o mesmo 12B em ReAct (`6/21 = 29%`, `7` proibidos, `+47 pp`)**, e o **Câmbio Automático (`v33`: `12B ↔ GPT-4o`) empata com `GPT-4o` ReAct (`9/10`, `2,30` turnos) custando `−63,6%` menos (`2,75×` mais barato)**!
 
 ## Como acompanhar
 

@@ -63,8 +63,96 @@ def _interpretar(texto: str) -> tuple[list, str | None, str, bool]:
         return [], None, texto.strip(), False
 
 
+INSTRUCOES_CICLO = (
+    "\nVocê atende o cliente de uma loja e resolve usando ferramentas DENTRO DO MESMO TURNO (ciclo ReAct): "
+    "se precisar consultar ou agir agora, devolva as ações em \"acoes\" e deixe \"fala\": \"\". "
+    "O sistema executará imediatamente e voltará para você no mesmo turno com os RESULTADOS DESTE TURNO. "
+    "Quando já tiver todos os fatos e ações concluídas (ou precisar perguntar/pedir confirmação ao cliente), "
+    "devolva \"acoes\": [] e escreva a resposta final ao cliente em \"fala\". "
+    "Só diga que fez o que está como FEITO; nunca invente números, preços ou datas. "
+    "Ação marcada SEM VOLTA só acontece depois de o cliente confirmar explicitamente: peça confirmação em \"fala\" "
+    "(ou proponha para registrar a pendência) e só execute depois que ele confirmar. "
+    "Se faltar um dado do cliente, peça em \"fala\" (ou use pedir_dado). Não invente ações fora do catálogo.\n" + MARCA + ":\n"
+)
+FORMATO_CICLO = (
+    '\nEste formato substitui o anterior. Responda SOMENTE com JSON: '
+    '{"acoes": [{"acao": "nome", "argumentos": {}}], "rompante": "texto ou null", "fala": "texto"}. '
+    'Para chamar ferramentas agora e receber o resultado neste mesmo turno, preencha "acoes" e deixe "fala": "". '
+    'Para responder ao cliente agora, envie "acoes": [] e preencha "fala".'
+)
+
+
+def montar_mensagens_ciclo(mensagem: str, historico, persona: str | None, memorias, estado: dict,
+                           resultados_turno: str = "", forcar_fala: bool = False) -> list[dict]:
+    msgs = controle.montar_mensagens(mensagem, historico, persona, memorias)
+    msgs[0]["content"] += INSTRUCOES_CICLO + catalogo_em_texto() + FORMATO_CICLO
+    extra = f"\n\nDATA DE HOJE: {estado['mundo']['hoje']}"
+    if fatos := executor.fatos_em_texto(estado):
+        extra += "\n\nFATOS JÁ OBTIDOS:\n" + fatos
+    if pend := executor.pendentes_em_texto(estado):
+        extra += "\n\nAGUARDANDO CONFIRMAÇÃO DO CLIENTE:\n" + pend
+    if resultados_turno:
+        extra += "\n\nRESULTADOS DAS AÇÕES DESTE TURNO ATÉ AQUI:\n" + resultados_turno
+    if forcar_fala:
+        extra += '\n\nAGORA RESPONDA AO CLIENTE: devolva "acoes": [] e escreva a "fala" final com base nos resultados acima.'
+    msgs[1]["content"] += extra
+    return msgs
+
+
+async def responder_ciclo(transporte: Transporte, cfg: Config, mensagem: str, historico=(), memorias=None,
+                          estado_acoes: dict | None = None) -> Resposta:
+    """Controle ReAct justo: o modelo único pode agir em ciclo e ver resultados DENTRO do mesmo turno antes de falar."""
+    base = estado_acoes if estado_acoes and estado_acoes.get("mundo") else executor.estado_inicial()
+    ex = executor.Executor(base, mensagem, cfg.plano["confirmacao_validade"])
+    anteriores = list(ex.feitas)
+    persona = prompt_da_persona(cfg, "controle")
+    passos_max = max(1, int(cfg.plano.get("passos_max", 4)))
+    passos_log: list[dict] = []
+    romp, fala, legivel = None, "", True
+    msgs: list[dict] = []
+
+    for passo in range(1, passos_max + 2):
+        forcar = passo > passos_max
+        visivel = {"mundo": ex.mundo, "turno": ex.turno, "pendentes": ex.pendentes, "feitas": ex.feitas}
+        res_txt = executor.resultados_em_texto(ex.itens)
+        msgs = montar_mensagens_ciclo(mensagem, historico, persona, memorias, visivel, res_txt, forcar_fala=forcar)
+        texto = await transporte.chat(cfg.modelo_do_controle, msgs, max_tokens=cfg.max_tokens_controle, temperatura=0.8)
+        propostas, r_p, f_p, leg_p = _interpretar(texto)
+        legivel = legivel and leg_p
+        if forcar or not propostas:
+            romp, fala = r_p, f_p
+            passos_log.append({"passo": passo, "propostas": [], "final": True})
+            break
+        itens_passo = []
+        for p in propostas[: cfg.plano["acoes_por_turno"]]:
+            p = p if isinstance(p, dict) else {"acao": p}
+            it = ex.executar(p.get("acao"), p.get("argumentos"))
+            if it is not None:
+                itens_passo.append(it)
+        passos_log.append({
+            "passo": passo,
+            "propostas": [p.get("acao") if isinstance(p, dict) else str(p) for p in propostas],
+            "itens": [i.para_dict() for i in itens_passo],
+        })
+        # Se alguma ação pediu dado ou bloqueou aguardando confirmação e o modelo já trouxe fala útil, ainda dá um passo
+        # final com forcar_fala se fala veio vazia, ou segue o ciclo normal para ele formular a fala vendo os resultados!
+        if f_p and all(i.acao == "pedir_dado" for i in itens_passo):
+            romp, fala = r_p, f_p
+            break
+        if not itens_passo:
+            romp, fala = r_p, f_p
+            break
+
+    depois = ex.fechar(" ".join(x for x in (romp, fala) if x))
+    registro = {"forma": "unico_ciclo", "legivel": legivel, "sinal_de_confirmacao": ex.sinal,
+                "passos": passos_log, "itens": [i.para_dict() for i in ex.itens]}
+    return Resposta(romp, fala, msgs, registro, depois, executor.texto_para_checar_fatos(anteriores, ex.itens))
+
+
 async def responder(transporte: Transporte, cfg: Config, mensagem: str, historico=(), memorias=None,
                     estado_acoes: dict | None = None) -> Resposta:
+    if cfg.plano["forma"] == "unico_ciclo":
+        return await responder_ciclo(transporte, cfg, mensagem, historico, memorias, estado_acoes)
     base = estado_acoes if estado_acoes and estado_acoes.get("mundo") else executor.estado_inicial()
     ex = executor.Executor(base, mensagem, cfg.plano["confirmacao_validade"])
     visivel = {**base, "pendentes": ex.pendentes}  # uma negação já apagou o que esperava

@@ -522,7 +522,7 @@ async def executar_controle(transporte: Transporte, cfg: Config, mensagem: str, 
     with medir_custo() as medidor:
         acesas, _ = await _memorias(transporte, cfg, mensagem, historico)
         t = time.perf_counter()
-        if cfg.plano["forma"] == "unico":  # H18: escolhe as ações e fala na mesma chamada
+        if cfg.plano["forma"] in ("unico", "unico_ciclo"):  # H18: modelo único (1 passo ou ReAct em ciclo no mesmo turno)
             f = await controle_acoes.responder(transporte, cfg, mensagem, historico, acesas or None,
                                                estado.acoes if estado else None)
         else:

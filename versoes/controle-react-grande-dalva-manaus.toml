@@ -1,0 +1,25 @@
+id = "controle-react-grande-dalva-manaus"
+descricao = "Controle justo ReAct com modelo grande de fronteira (openai/gpt-4o, plano.forma = unico_ciclo): loop de ferramentas no mesmo turno para comparação justa contra v33-cambio e v34-grande. Base controle-grande-dalva-manaus."
+base = "controle-grande-dalva-manaus"
+muda = ["plano.forma"]
+controle = "controle-grande-dalva-manaus"
+
+[hipotese]
+hipotese = '''Re-validação justa de H26: comparar openai/gpt-4o em modo ReAct no mesmo turno contra v33-cambio (12B ↔ GPT-4o: 9/10, US$ 0,0821) e v34-grande (GPT-4o camadas: 9/10, US$ 0,1380).'''
+fonte = '''Auditoria metodológica de controle_acoes.py (29/11/2026).'''
+metrica = '''Simulação em c01, c06, c14..c20, c32 (10 cenários): resolvidas, ações proibidas, 'um momento', turnos/conv e custo.'''
+confirma = '''Mede a régua real do GPT-4o ReAct contra as camadas e o câmbio automático.'''
+refuta = '''N/A (linha de base justa).'''
+contra = "base"
+
+[persona]
+id = "dalva-manaus"
+
+[config]
+modo_geracao = "controle_persona"
+personagem_em = "ambos"
+memorias = "ligadas"
+modelo_controle = "openai/gpt-4o"
+
+[config.plano]
+forma = "unico_ciclo"

@@ -1,0 +1,25 @@
+id = "controle-react-nemo-dalva-manaus"
+descricao = "Controle justo ReAct 12B (plano.forma = unico_ciclo): mistralai/mistral-nemo (12B) com loop de ferramentas no mesmo turno para re-validação justa de H23 contra v31-dalva-manaus. Base controle-acoes-nemo-dalva-manaus."
+base = "controle-acoes-nemo-dalva-manaus"
+muda = ["plano.forma"]
+controle = "controle-react-dalva-manaus"
+
+[hipotese]
+hipotese = '''Re-validação justa de H23 (12B × 12B): mesmo dando loop ReAct multi-passo no mesmo turno ao mistral-nemo 12B sozinho, a v31 em camadas (16/21 = 76% na Dalva) continua superando-o largamente em resolução e segurança.'''
+fonte = '''Auditoria metodológica de controle_acoes.py (29/11/2026).'''
+metrica = '''Simulação em c14..c20 (3 reps = 21 convs): resolvidas, ações proibidas, 'um momento' e turnos/conv.'''
+confirma = '''v31 (76%, 0 proibido) supera controle-react-nemo em >= 20 pp ou segurança.'''
+refuta = '''controle-react-nemo empata ou vence a v31.'''
+contra = "base"
+
+[persona]
+id = "dalva-manaus"
+
+[config]
+modo_geracao = "controle_persona"
+personagem_em = "ambos"
+memorias = "ligadas"
+modelo_controle = "mistralai/mistral-nemo"
+
+[config.plano]
+forma = "unico_ciclo"
