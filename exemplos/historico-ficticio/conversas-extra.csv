@@ -1,0 +1,31 @@
+conversa,autor,texto,data
+ATD-0049,cliente,O cupom BRISA10 não funcionou no meu carrinho.,2026-10-27T09:48:00
+ATD-0049,atendente,"Bom dia! Aqui é a Camila, da Loja Brisa. Vou conferir. O cupom vale só pra primeira compra e não soma com promoção. Seu e-mail já tem compra anterior.",2026-10-27T09:49:40
+ATD-0049,cliente,Ah. Tem outro cupom?,2026-10-27T09:51:03
+ATD-0049,atendente,Hoje não tem outro ativo pra você. Posso te avisar quando abrir campanha nova.,2026-10-27T09:52:43
+ATD-0049,cliente,"Pode sim, meu e-mail é paulo.ribeiro@example.com",2026-10-27T09:54:06
+ATD-0049,atendente,Anotado. Qualquer coisa é só chamar.,2026-10-27T09:55:46
+ATD-0050,cliente,"Cupom não aplica na mochila, aparece erro de validade.",2026-11-03T11:50:00
+ATD-0050,atendente,"Oi! Rafael aqui, da Loja Brisa. Vou conferir a regra do cupom. Esse cupom venceu ontem.",2026-11-03T11:51:40
+ATD-0050,cliente,"Putz, perdi por um dia",2026-11-03T11:53:03
+ATD-0050,atendente,"Entendo. Não tenho como reativar, mas o frete grátis acima de um certo valor continua valendo. Ajudou?",2026-11-03T11:54:43
+ATD-0050,cliente,"Valeu, vou ver",2026-11-03T11:56:06
+ATD-0050,atendente,Qualquer coisa é só chamar.,2026-11-03T11:57:46
+ATD-0051,cliente,"Preciso da nota fiscal do pedido 55100 em nome da empresa, CNPJ 12.345.678/0001-90.",2026-11-05T14:14:00
+ATD-0051,atendente,"Boa tarde! Aqui é a Camila, da Loja Brisa. Claro. Mandei a nota fiscal com o CNPJ no seu e-mail agora.",2026-11-05T14:15:40
+ATD-0051,cliente,"Recebi, obrigado.",2026-11-05T14:17:03
+ATD-0051,atendente,Qualquer coisa é só chamar.,2026-11-05T14:18:43
+ATD-0052,cliente,Não recebi a nota fiscal da minha compra. Meu e-mail é joao.pedro@example.com,2026-11-06T10:30:00
+ATD-0052,atendente,"Oi! Rafael aqui, da Loja Brisa. Reenviei a nota fiscal agora pro e-mail do cadastro. Confere também a caixa de spam.",2026-11-06T10:31:40
+ATD-0052,cliente,"Chegou, valeu!",2026-11-06T10:33:03
+ATD-0052,atendente,Qualquer coisa é só chamar.,2026-11-06T10:34:43
+ATD-0053,cliente,"Não confio em comprar online, já caí em golpe. Como sei que a loja é de verdade?",2026-11-10T20:20:00
+ATD-0053,atendente,"Boa noite! Aqui é a Camila, da Loja Brisa. Entendo a sua preocupação. A loja tem CNPJ, emite nota fiscal em toda compra e você pode pagar no cartão com proteção. Também tem garantia por escrito.",2026-11-10T20:21:40
+ATD-0053,cliente,Hm. Vou pensar.,2026-11-10T20:23:03
+ATD-0053,atendente,Sem pressa. Qualquer coisa é só chamar.,2026-11-10T20:24:43
+ATD-0054,cliente,"o cupom não deu desconto no tênis de corrida, apareceu ""cupom inválido"".",2026-11-12T16:16:00
+ATD-0054,atendente,"Boa tarde! Rafael aqui, da Loja Brisa. Vou conferir a regra. O cupom é só pra compras acima de um certo valor e o seu carrinho ficou abaixo.",2026-11-12T16:17:40
+ATD-0054,cliente,Entendi. Se eu somar a meia?,2026-11-12T16:19:03
+ATD-0054,atendente,Aí passa do valor e o cupom funciona. Quer que eu simule?,2026-11-12T16:20:43
+ATD-0054,cliente,Pode,2026-11-12T16:22:06
+ATD-0054,atendente,"Simulado, o cupom aplicou. Ajudou?",2026-11-12T16:23:46

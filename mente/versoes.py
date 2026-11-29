@@ -128,6 +128,8 @@ def _bancos_extras(cfg: Config) -> tuple:
     extras = []
     if cfg.atendimento["ativo"] and cfg.atendimento["fonte"] in ("atendimento", "ambos"):
         extras.append(atendimento.caminho_banco(cfg.atendimento["banco"]))
+    if cfg.atendimento["ativo"] and cfg.atendimento["fonte"].startswith(atendimento.PREFIXO_EMPRESA):
+        extras.append(atendimento.caminho_empresa(cfg.atendimento["fonte"]))
     if cfg.falas["forma"] != "nenhuma":
         extras.append(falas.caminho_banco(cfg.falas["banco"]))
     return tuple(extras)

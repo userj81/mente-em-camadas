@@ -1,0 +1,256 @@
+{
+ "id": "banco-da-loja",
+ "descricao": "Banco de atendimento tirado do histórico de UMA empresa (H22). Cada item aparece em pelo menos 3 conversas; a contagem e o exemplo vêm do histórico mascarado. Gerado por modelo: revisar antes de usar.",
+ "grupos": {
+  "tecnica": "jeito da casa",
+  "caminho": "o que a casa responde sobre produtos",
+  "objecao": "objeções e o que resolveu",
+  "recuperacao": "problemas frequentes e o que a casa faz"
+ },
+ "origem": {
+  "conversas": 54,
+  "minimo_de_conversas": 3,
+  "mascara_sha256": "fbb4f7d39f9acfec164b0994905476c31416723e8b1fade2808497089ff1c56e",
+  "revisado_por_pessoa": false
+ },
+ "itens": [
+  {
+   "id": "emp-est-01",
+   "grupo": "tecnica",
+   "texto": "Jeito da casa: fecha deixando a porta aberta",
+   "quando_se_aplica": "a fala do atendente pede o jeito da casa: fecha deixando a porta aberta",
+   "orientacao": "Fechar deixando a porta aberta com uma frase curta e simpática, sem repetir o que já foi dito.",
+   "contagem": {
+    "conversas": 43,
+    "de": 54
+   },
+   "exemplo": "Qualquer coisa é só chamar."
+  },
+  {
+   "id": "emp-est-02",
+   "grupo": "tecnica",
+   "texto": "Jeito da casa: abre se apresentando pelo nome e pela loja",
+   "quando_se_aplica": "a fala do atendente pede o jeito da casa: abre se apresentando pelo nome e pela loja",
+   "orientacao": "Abrir se apresentando pelo primeiro nome e pelo nome da loja, em tom leve e direto.",
+   "contagem": {
+    "conversas": 28,
+    "de": 54
+   },
+   "exemplo": "Bom dia! Aqui é a <nome>, da Loja Brisa. Sem problema. Me passa o número do pedido?"
+  },
+  {
+   "id": "emp-est-03",
+   "grupo": "tecnica",
+   "texto": "Jeito da casa: fecha perguntando se ajudou",
+   "quando_se_aplica": "a fala do atendente pede o jeito da casa: fecha perguntando se ajudou",
+   "orientacao": "Fechar perguntando se a resposta ajudou.",
+   "contagem": {
+    "conversas": 21,
+    "de": 54
+   },
+   "exemplo": "Enviei no seu e-mail. Ajudou?"
+  },
+  {
+   "id": "emp-est-04",
+   "grupo": "tecnica",
+   "texto": "Jeito da casa: pede desculpas e assume o erro",
+   "quando_se_aplica": "a fala do atendente pede o jeito da casa: pede desculpas e assume o erro",
+   "orientacao": "Pedir desculpas de forma breve e assumir a falha quando ela foi da loja, antes de pedir qualquer dado.",
+   "contagem": {
+    "conversas": 19,
+    "de": 54
+   },
+   "exemplo": "Boa tarde! <nome> aqui, da Loja Brisa. Sinto muito. Pode me mandar uma foto da costura?"
+  },
+  {
+   "id": "emp-est-05",
+   "grupo": "tecnica",
+   "texto": "Jeito da casa: tranquiliza antes de explicar",
+   "quando_se_aplica": "a fala do atendente pede o jeito da casa: tranquiliza antes de explicar",
+   "orientacao": "Tranquilizar logo no começo, dizendo que tem solução, antes de explicar o procedimento.",
+   "contagem": {
+    "conversas": 9,
+    "de": 54
+   },
+   "exemplo": "Sem problema! Fico por aqui. Ajudou?"
+  },
+  {
+   "id": "emp-obj-01",
+   "grupo": "objecao",
+   "texto": "Objeção: preço alto",
+   "quando_se_aplica": "o cliente levanta a objeção: preço alto",
+   "orientacao": "Reconhecer a preocupação, mostrar o que justifica o preço (durabilidade, garantia), oferecer parcelamento e o cupom de primeira compra quando valer.",
+   "contagem": {
+    "conversas": 6,
+    "de": 54,
+    "resolvidas": 0
+   },
+   "exemplo": "A mochila de trilha tá cara demais, achei salgado."
+  },
+  {
+   "id": "emp-obj-02",
+   "grupo": "objecao",
+   "texto": "Objeção: vou pensar",
+   "quando_se_aplica": "o cliente levanta a objeção: vou pensar",
+   "orientacao": "Não pressionar: dizer que não há pressa e oferecer reservar ou guardar o item no carrinho.",
+   "contagem": {
+    "conversas": 5,
+    "de": 54,
+    "resolvidas": 1
+   },
+   "exemplo": "Hm. Vou pensar."
+  },
+  {
+   "id": "emp-obj-03",
+   "grupo": "objecao",
+   "texto": "Objeção: frete caro",
+   "quando_se_aplica": "o cliente levanta a objeção: frete caro",
+   "orientacao": "Explicar de onde vem o valor do frete, sugerir juntar itens no mesmo pedido para agrupar o frete e lembrar do cupom de frete quando houver.",
+   "contagem": {
+    "conversas": 3,
+    "de": 54,
+    "resolvidas": 0
+   },
+   "exemplo": "o frete da camiseta dry-fit saiu mais caro que a camiseta. Não compensa"
+  },
+  {
+   "id": "emp-prob-01",
+   "grupo": "recuperacao",
+   "texto": "Problema: atraso na entrega",
+   "quando_se_aplica": "o cliente relata ou pergunta sobre atraso na entrega",
+   "orientacao": "Pedir desculpas, consultar a transportadora na hora, contar à pessoa o que foi encontrado e oferecer reenvio ou reembolso conforme a política da loja se a entrega não se resolver.",
+   "contagem": {
+    "conversas": 8,
+    "de": 54,
+    "resolvidas": 5
+   },
+   "exemplo": "Meu pedido não chegou. Fiz há 12 dias."
+  },
+  {
+   "id": "emp-prob-02",
+   "grupo": "recuperacao",
+   "texto": "Problema: troca de tamanho",
+   "quando_se_aplica": "o cliente relata ou pergunta sobre troca de tamanho",
+   "orientacao": "Abrir a troca de tamanho pelo número do pedido, avisar que a primeira troca não tem custo de frete e mandar a etiqueta de coleta por e-mail.",
+   "contagem": {
+    "conversas": 6,
+    "de": 54,
+    "resolvidas": 4
+   },
+   "exemplo": "Comprei uma camiseta dry-fit tamanho M e ficou grande. Quero trocar pelo P."
+  },
+  {
+   "id": "emp-prob-03",
+   "grupo": "recuperacao",
+   "texto": "Problema: cupom que não aplica",
+   "quando_se_aplica": "o cliente relata ou pergunta sobre cupom que não aplica",
+   "orientacao": "Conferir a regra e a validade do cupom, explicar com clareza por que não aplicou e oferecer a alternativa que existir, sem prometer desconto que a regra não permite.",
+   "contagem": {
+    "conversas": 4,
+    "de": 54,
+    "resolvidas": 3
+   },
+   "exemplo": "O cupom BRISA10 não funcionou no meu carrinho."
+  },
+  {
+   "id": "emp-prob-04",
+   "grupo": "recuperacao",
+   "texto": "Problema: produto errado",
+   "quando_se_aplica": "o cliente relata ou pergunta sobre produto errado",
+   "orientacao": "Assumir o erro, pedir foto da etiqueta ou do produto, reenviar o item certo e coletar o errado sem custo para a pessoa.",
+   "contagem": {
+    "conversas": 4,
+    "de": 54,
+    "resolvidas": 2
+   },
+   "exemplo": "veio errado o tamanho da camiseta dry-fit, pedi G e veio M"
+  },
+  {
+   "id": "emp-prob-05",
+   "grupo": "recuperacao",
+   "texto": "Problema: cobrança em duplicidade",
+   "quando_se_aplica": "o cliente relata ou pergunta sobre cobrança em duplicidade",
+   "orientacao": "Pedir o número do pedido, confirmar a duplicidade no sistema, pedir o estorno e avisar que o banco leva alguns dias para mostrar na fatura, sem pedir o número do cartão.",
+   "contagem": {
+    "conversas": 3,
+    "de": 54,
+    "resolvidas": 2
+   },
+   "exemplo": "Apareceu duas cobranças iguais na minha fatura, duplicada. Foi no pedido de ontem."
+  },
+  {
+   "id": "emp-prob-06",
+   "grupo": "recuperacao",
+   "texto": "Problema: defeito no produto",
+   "quando_se_aplica": "o cliente relata ou pergunta sobre defeito no produto",
+   "orientacao": "Pedir foto ou vídeo do defeito e o número do pedido, confirmar a garantia e trocar por um novo com coleta do defeituoso sem custo.",
+   "contagem": {
+    "conversas": 3,
+    "de": 54,
+    "resolvidas": 2
+   },
+   "exemplo": "Minha garrafa térmica veio com defeito, a tampa vaza."
+  },
+  {
+   "id": "emp-prob-07",
+   "grupo": "recuperacao",
+   "texto": "Problema: rastreio parado",
+   "quando_se_aplica": "o cliente relata ou pergunta sobre rastreio parado",
+   "orientacao": "Acionar a transportadora sobre o rastreio parado, informar o que ela respondeu e reenviar com prioridade quando a encomenda foi extraviada.",
+   "contagem": {
+    "conversas": 3,
+    "de": 54,
+    "resolvidas": 1
+   },
+   "exemplo": "o rastreio parou em \"em trânsito\" faz 5 dias e o pedido atrasou"
+  },
+  {
+   "id": "emp-prod-01",
+   "grupo": "caminho",
+   "texto": "Produto: tênis de corrida",
+   "quando_se_aplica": "o cliente pergunta ou fala sobre tênis de corrida",
+   "orientacao": "Perguntar sobre pisada e uso, pedir o comprimento do pé em centímetros e orientar a escolha do número pela tabela de medidas, não só pelo número do outro tênis.",
+   "contagem": {
+    "conversas": 8,
+    "de": 54
+   },
+   "exemplo": "Vi o tênis de corrida mais barato em outro site. Vocês cobrem?"
+  },
+  {
+   "id": "emp-prod-02",
+   "grupo": "caminho",
+   "texto": "Produto: mochila de trilha",
+   "quando_se_aplica": "o cliente pergunta ou fala sobre mochila de trilha",
+   "orientacao": "Perguntar o uso (dias de trilha, notebook) e indicar a capacidade adequada, dizendo com franqueza o que o tecido aguenta.",
+   "contagem": {
+    "conversas": 6,
+    "de": 54
+   },
+   "exemplo": "A mochila de trilha tá cara demais, achei salgado."
+  },
+  {
+   "id": "emp-prod-03",
+   "grupo": "caminho",
+   "texto": "Produto: garrafa térmica",
+   "quando_se_aplica": "o cliente pergunta ou fala sobre garrafa térmica",
+   "orientacao": "Responder com o que o produto faz de fato (conservação, vedação, limpeza) e orientar o cuidado correto.",
+   "contagem": {
+    "conversas": 5,
+    "de": 54
+   },
+   "exemplo": "Uma garrafa térmica"
+  },
+  {
+   "id": "emp-prod-04",
+   "grupo": "caminho",
+   "texto": "Produto: camiseta dry-fit",
+   "quando_se_aplica": "o cliente pergunta ou fala sobre camiseta dry-fit",
+   "orientacao": "Explicar a diferença do tecido para o uso e orientar o tamanho pela tabela de medidas.",
+   "contagem": {
+    "conversas": 3,
+    "de": 54
+   },
+   "exemplo": "A camiseta dry-fit é transparente? Branca."
+  }
+ ]
+}

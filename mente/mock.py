@@ -12,7 +12,7 @@ import json
 import re
 import unicodedata
 
-from . import mock_acoes
+from . import mock_acoes, mock_historico
 from .erros import ErroTransporte
 from .painel import EMOCOES, INTUICOES, PERGUNTAS_SIM_NAO, REFLEXOS
 from .transporte import Transporte, Uso
@@ -272,6 +272,9 @@ class TransporteMock(Transporte):
         if "PAPEL: juiz" in sistema:
             self._depois("chat", modelo, uso)
             return self._juiz(usuario)
+        if mock_historico.MARCA_EXTRATOR in sistema or mock_historico.MARCA_CONSOLIDADOR in sistema:  # H22
+            self._depois("chat", modelo, uso)
+            return (mock_historico.extrator if mock_historico.MARCA_EXTRATOR in sistema else mock_historico.consolidador)(usuario)
         raise ValueError("papel desconhecido para o mock")
 
     def _controle(self, usuario: str) -> str:

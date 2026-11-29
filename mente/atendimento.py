@@ -11,7 +11,9 @@ integrador e ao planejador. Orientação NÃO é fato: o que foi feito vem dos r
 da política consultada; por isso o banco não tem número, prazo nem valor (um teste confere).
 
 ``atendimento.fonte`` escolhe de onde vêm os neurônios: o banco ("atendimento"), as memórias da persona usadas como
-neurônios ("persona": uma pergunta por memória, e as que acendem se juntam às memórias acesas do turno) ou os dois.
+neurônios ("persona": uma pergunta por memória, e as que acendem se juntam às memórias acesas do turno) ou os dois. Com
+``"empresa:<caminho>"`` o banco é o arquivo gerado por ``python -m mente.historico extrair`` (H22), no mesmo formato, e
+``atendimento.banco`` não é usado.
 
 O Jev vê só a fala do cliente (nem histórico, nem rascunho, nem painel), como nos neurônios de conceitos.
 """
@@ -45,10 +47,21 @@ def caminho_banco(id_: str = "atendimento-v1") -> Path:
     return conceitos_mod.pasta_conceitos() / f"{id_}.json"
 
 
+PREFIXO_EMPRESA = "empresa:"
+
+
+def caminho_empresa(fonte: str) -> Path:
+    """O arquivo do banco da empresa em ``atendimento.fonte = "empresa:<caminho>"``."""
+    return Path(fonte[len(PREFIXO_EMPRESA):]).expanduser()
+
+
 def carregar_banco(id_: str = "atendimento-v1") -> Banco:
-    arq = caminho_banco(id_)
+    return carregar_arquivo(caminho_banco(id_), id_)
+
+
+def carregar_arquivo(arq: Path, id_: str) -> Banco:
     if not arq.is_file():
-        raise ErroMente(f"banco de atendimento inexistente: {id_}.json")
+        raise ErroMente(f"banco de atendimento inexistente: {arq.name}")
     bruto = arq.read_bytes()
     itens = json.loads(bruto.decode("utf-8")).get("itens", [])
     vistos: set[str] = set()
@@ -96,7 +109,11 @@ async def acender(transporte: Transporte, cfg: Config, mensagem: str) -> dict:
     da persona acesas como neurônios, com ``pontuacao`` e ``relevancia`` = a probabilidade (mesmo formato das memórias
     acesas do turno)."""
     a = cfg.atendimento
-    banco = carregar_banco(a["banco"]) if a["fonte"] in ("atendimento", "ambos") else None
+    if a["fonte"].startswith(PREFIXO_EMPRESA):
+        arq = caminho_empresa(a["fonte"])
+        banco = carregar_arquivo(arq, arq.stem)
+    else:
+        banco = carregar_banco(a["banco"]) if a["fonte"] in ("atendimento", "ambos") else None
     persona = cfg.memorias_banco if a["fonte"] in ("persona", "ambos") else []
     t_banco = asyncio.ensure_future(_chances(transporte, cfg, mensagem, [i["quando_se_aplica"] for i in banco.itens], "at")
                                     if banco else _vazio())

@@ -1,0 +1,34 @@
+{
+ "versao": 1,
+ "autoteste": "passou",
+ "canarios": 13,
+ "arquivos": 2,
+ "linhas_lidas": 297,
+ "linhas_invalidas": 0,
+ "conversas": 54,
+ "mensagens_gravadas": 297,
+ "mascaras_aplicadas": {
+  "email": 4,
+  "cpf": 3,
+  "cnpj": 1,
+  "cartao": 2,
+  "valor": 3,
+  "pedido": 11,
+  "rastreio": 1,
+  "cep": 1,
+  "telefone": 2,
+  "endereco": 2,
+  "nome": 60,
+  "numero": 4
+ },
+ "nomes_distintos_aprendidos": 11,
+ "mensagens_removidas_por_residuo": 0,
+ "motivos_da_remocao": {},
+ "residuos_apos": 0,
+ "termos_mantidos": [
+  "Loja Brisa"
+ ],
+ "saida_sha256": "fbb4f7d39f9acfec164b0994905476c31416723e8b1fade2808497089ff1c56e",
+ "rede": "nenhuma chamada; só regra de código",
+ "limite": "máscara por regra não garante 100% em nome próprio isolado: revisar a amostra"
+}
