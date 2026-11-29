@@ -1,0 +1,45 @@
+id = "v11-caio-recife"
+descricao = "Inibição entre neurônios parecidos, persona simulada Caio. Base v10-caio-recife; o conceito escolhido para uma aba abafa os parecidos."
+base = "v10-caio-recife"
+muda = ["abas_inibir_parecidos"]
+controle = "controle-caio-recife"
+
+[hipotese]
+hipotese = '''H16: quando o conceito escolhido abafa os parecidos, as abas cobrem ideias diferentes em vez de quase sinônimos, e a fala melhora.'''
+fonte = '''docs/hipoteses.md, H16; docs/sinapses.md, seção sobre os neurônios (o problema visto: quase sinônimos ocupando as quatro abas). Parecido = cosseno dos embeddings pelo menos 2 desvios acima da média dos pares do banco: limiar não calibrado.'''
+metrica = '''Medição das mesmas 40 mensagens (python -m mente.medir_neuronios, v11 contra v10): semelhança média entre as abas e abas por mensagem. Fala: voto humano às cegas em pares v11 × v10. Cada lote são os 10 primeiros pares do arquivo exportado (exportar_pares, semente 0) da bateria catálogo, juntando as personas rodadas.'''
+confirma = '''Na medição, a semelhança média entre as abas da v11 é menor que a da v10, e num lote de 10 pares v11 × v10 o voto humano dá 7 pontos ou mais à v11 (empate vale meio). Um lote só indica direção.'''
+refuta = '''Na medição, a semelhança média entre as abas não cai, ou o voto humano dá 4 pontos ou menos à v11 nos 10 pares.'''
+contra = "base"
+
+[persona]
+id = "caio-recife"
+
+[config]
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "proporcional"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+memorias_busca = "vetorial"
+memorias_candidatos = 6
+memorias_limiar = 0.2
+memorias_max = 2
+banco_conceitos = true
+conceitos_id = "v2"
+abas_k = 5
+abas_decaimento = 0.5
+abas_limiar = 1.5
+abas_n = 4
+conceitos_busca = "jev"
+conceitos_minimo = 0.5
+conceitos_por_chamada = 100
+abas_palavras_max = 12
+alfa_abas = 0.4
+abas_inibir_parecidos = true
+abas_parecidos_limiar = 2.0
+abas_parecidos_amostra = 4000
+
+[config.humor]
+ativo = true

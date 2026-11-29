@@ -340,6 +340,177 @@ Os 10 votos são os 10 primeiros pares do arquivo.
 `conceitos_busca = "embedding"` (v6, v7) acende por vizinhança de vetores. `conceitos_busca = "jev"` (v8) trata cada
 conceito do banco como um neurônio: uma pergunta de sim ou não por conceito ("essa fala faz a pessoa que ouve pensar
 diretamente em X?"), em grupos de `conceitos_por_chamada` (100) enviados juntos. Acende quem passa de `conceitos_minimo`
-(0,5), e as `abas_n` mais prováveis viram abas. No modo "jev" não há propagação, abas de memória (as memórias seguem
-pela busca vetorial com escolha do Jev) nem, por enquanto, sinapses que aprendem.
+(0,5), e as `abas_n` mais prováveis viram abas. No modo "jev" não há propagação nem abas de memória (as memórias seguem
+pela busca vetorial com escolha do Jev). As sinapses que aprendem funcionam sobre ele a partir da v9 (seção abaixo).
 
+## Mais neurônios, abas diferentes, camadas, aprendizado e abas caladas (H16, H14, H17)
+
+28/11/2026. Estado: código e testes prontos com o backend mock. **Nada desta seção rodou com modelo de verdade**: não há
+resultado, a lista v2 não foi rotulada e **nenhum limiar novo foi calibrado**. Tudo é desligável por chave; com as
+chaves no padrão, as versões anteriores fazem as mesmas chamadas de antes.
+
+Dois problemas motivam a seção. Na v8 as quatro abas podem ficar com quase sinônimos (luto, morte, perda, falecimento).
+E, no voto humano de 28/11/2026, a v8 perdeu da v5 por 2 × 8: H17 pergunta se as abas devem mudar o estado (o painel)
+sem serem ditas em palavras a quem fala.
+
+### Versões
+
+Para `dalva-manaus`, `caio-recife` e `helena-porto-alegre`. Fichas escritas antes de rodar e hashes em
+`versoes/REGISTRO.json`.
+
+| Versão | Base | Muda | Hipótese |
+| --- | --- | --- | --- |
+| `v9-` | `v8-` | as quatro sinapses que aprendem ligadas, `disparo_limiar = 0.25` | H14 |
+| `v10-` | `v8-` | `conceitos_id = "v2"` | H16 |
+| `v11-` | `v10-` | `abas_inibir_parecidos` | H16 |
+| `v12-` | `v11-` | `conceitos_camadas` | H16 |
+| `v13-` | `v8-` | `abas_na_fala = false` | H17 |
+
+| Chave | Padrão | O que faz |
+| --- | --- | --- |
+| `abas_inibir_parecidos` | falso | o conceito escolhido para uma aba abafa os parecidos (só no modo "jev") |
+| `abas_parecidos_limiar` | 2,0 | parecido = cosseno ≥ média + 2 desvios das semelhanças entre pares do banco |
+| `abas_parecidos_amostra` | 4000 | pares sorteados (semente fixa) para medir essa média e esse desvio |
+| `conceitos_camadas` | falso | primeiro os temas, depois só os neurônios dos temas acesos (só no modo "jev") |
+| `camadas_minimo` | 0,2 | chance mínima para o tema acender |
+| `camadas_grupos_max` | 10 | máximo de temas acesos por mensagem |
+| `camadas_exemplos` | 6 | palavras do grupo citadas na pergunta do tema |
+| `abas_na_fala` | verdadeiro | falso = as abas entram só na mistura do painel e não vão ao prompt do integrador |
+
+### Lista v2
+
+`conceitos/lista-v2.txt`: 2.076 conceitos em 48 grupos, escritos para o projeto, com os 500 da v1 incluídos. O nome do
+grupo é o comentário colado na primeira palavra dele; é o que as camadas usam como tema. **Escrita por um modelo de
+linguagem, sem revisão humana item a item.**
+
+### Inibição entre neurônios parecidos
+
+Os conceitos acesos são percorridos do mais provável ao menos. Entra como aba quem não é parecido com nenhum já
+escolhido; parecido é ter, entre os embeddings das duas palavras (`modelo_embedding`), cosseno igual ou maior que o
+corte. O corte é relativo ao banco porque a escala do cosseno muda com o modelo. O abafado não volta para completar:
+podem sobrar menos de quatro abas. O rastro guarda o corte e quem abafou quem. O banco é vetorizado uma vez e fica no
+cache de embeddings.
+
+### Camadas
+
+Uma pergunta de sim ou não por grupo ("essa fala faz a pessoa que ouve pensar em algum assunto do tema X (como ...)?"),
+48 numa chamada. Acendem os temas com chance de 0,2 ou mais, no máximo 10; só os neurônios deles disparam (com a v2,
+cerca de 430 no máximo, em 5 chamadas). Sem tema aceso, não há neurônio nem aba. O preço é uma ida ao Jev a mais, em
+série, e um conceito de um tema apagado nunca acende: é a perda que a ficha da v12 mede contra a v11.
+
+### Sinapses que aprendem sobre os neurônios
+
+As mesmas quatro peças da v7, com três diferenças deste modo:
+
+- a disputa é pela **ativação** (a intensidade afetiva não entra, como na v8), inclusive na inibição entre
+  concorrentes, no limiar de disparo, no reforço e no que é guardado;
+- não há propagação nem abas de memória; um item trazido de turno anterior não é perguntado de novo ao Jev;
+- item zerado pela inibição não abre aba. Com `abas_inibir_parecidos`, a semelhança é aplicada depois, na escolha.
+
+`disparo_limiar` aqui é 0,25 (metade do mínimo de um neurônio): o 0,08 da v7 era para cosseno × intensidade.
+
+### Comandos
+
+As variáveis do backend `gateway` são as descritas no README. Estimativas das próprias ferramentas, com
+`precos.toml`; elas contam o **teto** de chamadas. Nas rodadas já publicadas o custo medido ficou entre 0,66 e 0,81 da
+estimativa; na ativação da v8, o medido foi US$ 0,00054 por mensagem contra US$ 0,00068 estimados.
+
+#### 1. Rotular a v2 sem pagar a v1 de novo
+
+```bash
+python -m mente.conceitos estimar --id v2 --reaproveitar v1
+python -m mente.conceitos rotular --id v2 --reaproveitar v1 --backend gateway --teto 0.05
+```
+
+Estimativa: **1.576 chamadas, US$ 0,021** (500 rótulos copiados). A rotulagem retoma de onde parou. Se o banco v2 já
+existir pela metade, o comando completa o que falta.
+
+O reaproveitamento copia carga, modelo e data, e marca o item com `origem`. Ele só vale para o mesmo nome de modelo,
+com as mesmas perguntas e com o arquivo da v1 igual ao hash registrado. O pedido ao Jev leva só a palavra, então a carga
+não depende da lista; o que não se pode garantir é que o provedor não tenha mudado o modelo sob o mesmo nome desde a
+rotulagem da v1.
+
+Os modos "jev" não usam a carga afetiva para escolher abas, mas a rodada paga exige o banco completo. Depois da primeira
+medição ou rodada paga com a v2, vão para o git `conceitos/conceitos-v2.json` e `conceitos/REGISTRO.json`.
+
+#### 2. Medir só a ativação
+
+```bash
+python -m mente.medir_neuronios --estimar
+python -m mente.medir_neuronios --backend gateway --teto 0.35
+```
+
+40 mensagens sorteadas (semente 0) das baterias `catalogo` e `longas`, nas versões v8, v10, v11 e v12 da Dalva. Só os
+neurônios e os embeddings são chamados; nenhum outro modelo. O relatório vai para `saidas/neuronios-<data>.md`: conceitos acesos, abas lado a lado, redundância
+entre as abas (cosseno médio dos pares, mesmo modelo de embedding para todas), conceitos distintos, tempo, custo, abas
+em comum com a base, temas acesos e quem abafou quem. Outras versões: `--versoes`; outra amostra: `--mensagens`,
+`--semente`, `--bateria`.
+
+| Versão | Chamadas ao Jev (40 mensagens) | Estimativa | Por mensagem |
+| --- | --- | --- | --- |
+| v8 (500 conceitos) | 200 | US$ 0,027 | US$ 0,00068 |
+| v10 (v2) | 840 | US$ 0,115 | US$ 0,00287 |
+| v11 (v2 + inibição) | 840 | US$ 0,115 | US$ 0,00287 |
+| v12 (camadas, teto de 10 temas) | até 240 | até US$ 0,029 | até US$ 0,00073 |
+| **Total** | | **US$ 0,286** | |
+
+A redundância e o tempo medidos no mock não dizem nada: os vetores e as probabilidades são sintéticos. Cada mensagem é
+medida sozinha, então a medição não mostra o aprendizado da v9.
+
+#### 3. Rodada v9 × v8 na bateria longas
+
+```bash
+python -m mente.rodada --bateria longas --repeticoes 1 --juizes nenhum --pares nenhum --backend gateway --teto 0.65 \
+  --versoes v8-dalva-manaus,v9-dalva-manaus,v8-caio-recife,v9-caio-recife,v8-helena-porto-alegre,v9-helena-porto-alegre
+```
+
+Estimativa: **US$ 0,630** com três personas (360 turnos); US$ 0,420 com Dalva e Caio (tirar as versões da Helena e usar
+`--teto 0.45`). Depois:
+
+```bash
+python -m mente.comparar --a v9-dalva-manaus --b v8-dalva-manaus --rodada <id>
+python -m mente.comparar --a v9-caio-recife --b v8-caio-recife --rodada <id>
+python -m mente.comparar --a v9-helena-porto-alegre --b v8-helena-porto-alegre --rodada <id>
+python -m mente.exportar_pares --rodada <id> --so-retornos --semente 0 --saida saidas/pares-v9.json \
+  --pares "v9-dalva-manaus,v8-dalva-manaus;v9-caio-recife,v8-caio-recife;v9-helena-porto-alegre,v8-helena-porto-alegre"
+```
+
+#### 4. v13: acrescentar a uma rodada do catálogo que já tem v5 e v8
+
+```bash
+python -m mente.rodada --retomar <id> --versoes v13-dalva-manaus,v13-caio-recife,v13-helena-porto-alegre
+python -m mente.exportar_pares --rodada <id> --semente 0 --saida saidas/pares-h17-v8.json \
+  --pares "v13-dalva-manaus,v8-dalva-manaus;v13-caio-recife,v8-caio-recife;v13-helena-porto-alegre,v8-helena-porto-alegre"
+python -m mente.exportar_pares --rodada <id> --semente 0 --saida saidas/pares-h17-v5.json \
+  --pares "v13-dalva-manaus,v5-dalva-manaus;v13-caio-recife,v5-caio-recife;v13-helena-porto-alegre,v5-helena-porto-alegre"
+```
+
+Estimativa do que é acrescentado (catálogo, três personas, sem juiz): **US$ 0,230**. Os 10 votos de cada lote são os 10
+primeiros pares do arquivo. Antes de rodar:
+
+- `--retomar` **mantém o teto da rodada**, e o já gasto conta: precisam sobrar cerca de US$ 0,23 entre o gasto e o teto.
+  Sem folga, a rodada para no teto;
+- a rodada precisa ter sido criada com `--juizes nenhum`; com juiz, os pares novos também seriam julgados e cobrados;
+- `--retomar` também refaz as conversas que tenham ficado incompletas ou com erro nas outras versões.
+
+Se a rodada existente não servir, uma rodada nova com v5, v8 e v13 das três personas é estimada em US$ 0,574
+(`--bateria catalogo --juizes nenhum --pares nenhum --teto 0.60`), com as falas de v5 e v8 geradas de novo.
+
+#### 5. Votos de H16 na bateria catálogo
+
+```bash
+python -m mente.rodada --bateria catalogo --repeticoes 1 --juizes nenhum --pares nenhum --backend gateway --paralelo 4 --teto 1.60 \
+  --versoes v8-dalva-manaus,v10-dalva-manaus,v11-dalva-manaus,v12-dalva-manaus,v8-caio-recife,v10-caio-recife,v11-caio-recife,v12-caio-recife,v8-helena-porto-alegre,v10-helena-porto-alegre,v11-helena-porto-alegre,v12-helena-porto-alegre
+```
+
+Estimativa: **US$ 1,54** (por persona: v8 US$ 0,077, v10 e v11 US$ 0,178 cada, v12 até US$ 0,079). É mais que o teto
+de US$ 1,20 das baterias A e B: precisa de autorização, ou de menos personas. Na v10 e na v11 cada mensagem
+dispara 21 chamadas de neurônios juntas; `--paralelo 4` (o padrão é 8) é precaução contra limite de taxa, não medida.
+
+### O que estes comandos não medem
+
+- Qual das quatro sinapses faz o efeito na v9: ela liga todas.
+- A v9 sobre a lista v2, com inibição ou camadas: nenhuma versão combina as duas linhas.
+- Se a pergunta por tema escolhe os temas certos: não há gabarito.
+- O corte de semelhança com o modelo de embedding de verdade. A medição mostra quem abafou quem; se abafar demais ou de
+  menos, o limiar vira uma versão nova com outro valor.

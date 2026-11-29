@@ -7,6 +7,18 @@
  "controle-persona-sem-memorias": "fb43c0f9ef27961869cbb4ed5c12ed107cdb6c206b4467ffdbf377a8bf774358",
  "controle-sem-ficha": "0814e58d9aba40846645accdabcf5b72b80e84b818946613837caf85b18b0bca",
  "v1-base": "fac99a29284fb71cfb992327d7e25d0d4325a02f95561f7ae35a70e54181e6da",
+ "v10-caio-recife": "ee33117d6a881b23325766b116b8a81b51a2bc4ec36a08b91a34b0c89a3b22f6",
+ "v10-dalva-manaus": "271ba4f506e9e8d404cdba07f251d07cf3347864b3e8320c1abd7ca46bba0223",
+ "v10-helena-porto-alegre": "618572eb3e9de690cf1776818655e747188d1cb596fa1bc0597d9aff70f9ea4a",
+ "v11-caio-recife": "15ecd456e998220096138ce73d0cdcd552e21019adae15ef80427a063afdebe4",
+ "v11-dalva-manaus": "abc134e4bc47fe9d9eb8a80a06535b67ce94ea7db8c9f92204b30cc71ca153db",
+ "v11-helena-porto-alegre": "7eb4a8bfe278182145a2724e3a1d9b6dee4c94ce6450db92aefce822cf942644",
+ "v12-caio-recife": "543ac7f03002bacbe3291915a4e01cf37f6672020ca54578413e40ab2a5b23a4",
+ "v12-dalva-manaus": "7c74217a060f8f877581084d234a47a5fd1726219b7375a5ed0f130a17823abd",
+ "v12-helena-porto-alegre": "990918d0c55d9b66ab15129b9c3121986f6b994a64dd022bb4e4ed1e26fbb287",
+ "v13-caio-recife": "513ed7993097b78b393052570f02e2854eb514fd1e92fbb9371cb1781bda8cf7",
+ "v13-dalva-manaus": "63057473c23671b78c66410cb67037900026783af989a1ec09201bffa5725232",
+ "v13-helena-porto-alegre": "a812eedcf89674f3825f80b78dfd89ea06864ca63c103eb5f7077d8e11b35492",
  "v2-comprimento-proporcional": "1f4d698bbf356c1dc654e9d07ac4c6eb3a7d7a65bb0ea895358883350a012664",
  "v2-conflito-dois-tempos": "1860e249cbef1b3661eae8d99537b021d79c996457171b8aac5946bddb06f921",
  "v2-conhecimento-limitado": "f5c4c890d7674d0383a85025de922b5cefdd6ca1c34f2901c862901fde9d38bd",
@@ -73,5 +85,8 @@
  "v7-helena-porto-alegre": "264ac32991222ea35d4a30f15d8b895fb60cf8850b200151e6d5a418373d226d",
  "v8-caio-recife": "0836b917ae578a826617991344d27dc1607a693beff7beae477efc621f6a9bd8",
  "v8-dalva-manaus": "8308665b083e2b71476b704ef8330d21310553d5d2666dccb03f7a8e22505ac1",
- "v8-helena-porto-alegre": "c9f326e5ae61378ff9c720c97c3113be47e45b0f0e8ab2aeac328b690cd498f0"
+ "v8-helena-porto-alegre": "c9f326e5ae61378ff9c720c97c3113be47e45b0f0e8ab2aeac328b690cd498f0",
+ "v9-caio-recife": "596f7e6a7325ac4e7a829da1435f19dba0531ef3c6e2bdd719aaf1adb55f1c69",
+ "v9-dalva-manaus": "5be154846ed6b5fdb4debd31bee7e6432f8a346cffdf1cbcc6087b0ae29ed076",
+ "v9-helena-porto-alegre": "ceaf75dce93bb5a654a678f2137ba5bbc431bfb83f286346249bfebe72080f21"
 }

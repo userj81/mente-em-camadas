@@ -13,11 +13,15 @@ Tudo é conta local sobre o que já foi calculado: nenhuma chamada a modelo, e o
 mesma conversa dá sempre o mesmo resultado, com qualquer número de conversas em paralelo.
 
 Somar ativação usa ``a + (1 − a) · b``, que cresce com as duas parcelas e nunca passa de 1.
+
+A disputa pelas abas vem de fora (``Competicao``): por vetor, a pontuação é ativação × intensidade afetiva; com os
+conceitos acesos por neurônios do Jev é só a ativação, como nas ligações fixas daquele modo.
 """
 
 from __future__ import annotations
 
 import itertools
+from dataclasses import dataclass
 from typing import Callable
 
 from .ativacao import competir
@@ -44,7 +48,21 @@ def _pontos(item: dict) -> float:
     return item["ativacao"] * item["intensidade"]
 
 
-def _selecionar(cfg: Config, acesos: list[dict], aprendido: dict, item_de: Callable[[str], dict | None]) -> dict:
+@dataclass(frozen=True)
+class Competicao:
+    """Como os itens disputam as abas: a pontuação de um item, a escolha das ``n`` abas e, opcionalmente, um relato do
+    que a escolha deixou de fora (entra no rastro como ``parecidos``)."""
+
+    pontos: Callable[[dict], float]
+    escolher: Callable[[list[dict], int], list[dict]]
+    relatar: Callable[[list[dict]], dict] | None = None
+
+
+POR_INTENSIDADE = Competicao(_pontos, competir)
+
+
+def _selecionar(cfg: Config, acesos: list[dict], aprendido: dict, item_de: Callable[[str], dict | None],
+                comp: Competicao) -> dict:
     """As quatro peças sobre os acesos de um turno, sem aprender nada. ``item_de`` devolve o item (sem ativação) de uma
     chave que a mensagem não acendeu, ou None se ele não existe mais."""
     itens = {chave(c): dict(c) for c in acesos}
@@ -91,26 +109,26 @@ def _selecionar(cfg: Config, acesos: list[dict], aprendido: dict, item_de: Calla
     abafadas: list[str] = []
     n_abafadas = 0
     if cfg.sinapses_inibicao and itens:
-        antes = {k: _pontos(c) for k, c in itens.items()}
+        antes = {k: comp.pontos(c) for k, c in itens.items()}
         topo = max(antes.values())
         for k, s in antes.items():
             perda = cfg.inibicao_forca * (topo - s)
             fator[k] = max(0.0, s - perda) / s if s > 0 else (0.0 if perda > 0 else 1.0)
         n_abafadas = sum(1 for k, s in antes.items() if s > 0 and fator[k] == 0)
-        abafadas = [chave(c) for c in competir(list(itens.values()), cfg.abas_n) if fator[chave(c)] == 0]
+        abafadas = [chave(c) for c in comp.escolher(list(itens.values()), cfg.abas_n) if fator[chave(c)] == 0]
     finais = [{**c, "ativacao": c["ativacao"] * fator[k]} for k, c in itens.items()]
 
     passam, cortadas = finais, []
     if cfg.sinapses_disparo:
-        passam = [c for c in finais if _pontos(c) >= cfg.disparo_limiar]
+        passam = [c for c in finais if comp.pontos(c) >= cfg.disparo_limiar]
         passaram = {chave(c) for c in passam}
-        cortadas = [chave(c) for c in competir(finais, cfg.abas_n) if chave(c) not in passaram]
-    return {"abas": competir(passam, cfg.abas_n), "itens": itens, "passam": passam, "evidencia": evidencia, "fator": fator,
+        cortadas = [chave(c) for c in comp.escolher(finais, cfg.abas_n) if chave(c) not in passaram]
+    return {"abas": comp.escolher(passam, cfg.abas_n), "itens": itens, "passam": passam, "evidencia": evidencia, "fator": fator,
             "carregada": carregada, "associada": associada, "abafadas": abafadas, "n_abafadas": n_abafadas,
             "cortadas": cortadas}
 
 
-def _reforcar(cfg: Config, pesos: dict, sel: dict) -> tuple[dict, list[dict]]:
+def _reforcar(cfg: Config, pesos: dict, sel: dict, comp: Competicao) -> tuple[dict, list[dict]]:
     """Regra de Hebb: todo peso esquece um pouco; os pares que acenderam juntos neste turno se reforçam.
 
     Acendem juntos os até ``hebb_conjunto`` itens de maior pontuação que passaram (do limiar, se ligado) e foram acesos
@@ -120,8 +138,8 @@ def _reforcar(cfg: Config, pesos: dict, sel: dict) -> tuple[dict, list[dict]]:
     novos = {p: w * (1 - cfg.hebb_esquecimento) for p, w in sorted(pesos.items())}
     novos = {p: w for p, w in novos.items() if w >= cfg.hebb_minimo}
     evidencia = sel["evidencia"]
-    juntos = [c for c in sel["passam"] if _pontos(c) > 0 and evidencia.get(chave(c), 0.0) > 0]
-    juntos = sorted(juntos, key=lambda c: (-_pontos(c), chave(c)))[: cfg.hebb_conjunto]
+    juntos = [c for c in sel["passam"] if comp.pontos(c) > 0 and evidencia.get(chave(c), 0.0) > 0]
+    juntos = sorted(juntos, key=lambda c: (-comp.pontos(c), chave(c)))[: cfg.hebb_conjunto]
     ks = sorted(chave(c) for c in juntos)
     if len(ks) < 2:
         return novos, []
@@ -139,13 +157,13 @@ def _reforcar(cfg: Config, pesos: dict, sel: dict) -> tuple[dict, list[dict]]:
     return novos, reforcadas
 
 
-def _persistir(cfg: Config, sel: dict) -> dict:
+def _persistir(cfg: Config, sel: dict, comp: Competicao) -> dict:
     """O que fica aceso para o turno seguinte: a ativação da mensagem e do carregado, depois da inibição. O empurrão
     dos pesos não se acumula (é recalculado a cada turno). Ficam só os que ainda vão valer o mínimo no turno seguinte,
     até ``persistencia_max``, os de maior pontuação."""
     restos = {k: a * sel["fator"][k] for k, a in sel["evidencia"].items()}
     vivos = [(k, a) for k, a in restos.items() if a > 0 and a * cfg.persistencia_decaimento >= cfg.persistencia_minimo]
-    vivos.sort(key=lambda x: (-x[1] * sel["itens"][x[0]]["intensidade"], -x[1], x[0]))
+    vivos.sort(key=lambda x: (-comp.pontos({**sel["itens"][x[0]], "ativacao": x[1]}), -x[1], x[0]))
     return {k: round(a, CASAS) for k, a in vivos[: cfg.persistencia_max]}
 
 
@@ -154,23 +172,24 @@ def _mudancas(abas: list[dict], referencia: list[dict]) -> dict:
     return {"entraram": [k for k in a if k not in b], "sairam": [k for k in b if k not in a]}
 
 
-def aplicar(cfg: Config, acesos: list[dict], aprendido: dict, item_de: Callable[[str], dict | None]) -> tuple[list[dict], dict, dict]:
+def aplicar(cfg: Config, acesos: list[dict], aprendido: dict, item_de: Callable[[str], dict | None],
+            comp: Competicao = POR_INTENSIDADE) -> tuple[list[dict], dict, dict]:
     """Um turno: devolve (abas em foco, o que a conversa passa a ter aprendido, rastro). Não altera ``aprendido``."""
-    sel = _selecionar(cfg, acesos, aprendido, item_de)
+    sel = _selecionar(cfg, acesos, aprendido, item_de, comp)
     novo: dict = {}
     reforcadas: list[dict] = []
     if cfg.sinapses_hebb:
-        pesos, reforcadas = _reforcar(cfg, aprendido.get("pesos", {}), sel)
+        pesos, reforcadas = _reforcar(cfg, aprendido.get("pesos", {}), sel, comp)
         if pesos:
             novo["pesos"] = {p: round(w, CASAS) for p, w in pesos.items()}
     if cfg.sinapses_persistencia:
-        vivos = _persistir(cfg, sel)
+        vivos = _persistir(cfg, sel, comp)
         if vivos:
             novo["ativacao"] = vivos
 
     da_mensagem = {chave(c): c["ativacao"] for c in acesos}
-    fixas = competir(acesos, cfg.abas_n)  # o que as ligações fixas abririam com esta mensagem
-    sem_historia = _selecionar(cfg, acesos, {}, item_de)["abas"]  # as mesmas peças, sem nada dos turnos anteriores
+    fixas = comp.escolher(acesos, cfg.abas_n)  # o que as ligações fixas abririam com esta mensagem
+    sem_historia = _selecionar(cfg, acesos, {}, item_de, comp)["abas"]  # as mesmas peças, sem os turnos anteriores
     pesos_depois = novo.get("pesos", {})
     carregadas = sorted(sel["carregada"].items(), key=lambda x: (-x[1], x[0]))
     associadas = sorted(sel["associada"].items(), key=lambda x: (-x[1]["empurrao"], x[0]))
@@ -191,4 +210,6 @@ def aplicar(cfg: Config, acesos: list[dict], aprendido: dict, item_de: Callable[
         "contra_as_fixas": _mudancas(sel["abas"], fixas),
         "pela_historia": _mudancas(sel["abas"], sem_historia),
     }
+    if comp.relatar is not None:
+        rastro["parecidos"] = comp.relatar(sel["passam"])
     return sel["abas"], novo, rastro

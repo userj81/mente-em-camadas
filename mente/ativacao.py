@@ -12,6 +12,13 @@
 Com alguma peça das sinapses que aprendem ligada (H14, ``sinapses.py``), a competição do passo 3 passa por ela, com o
 que a conversa aprendeu nos turnos anteriores.
 
+Com ``conceitos_busca = "jev"`` os passos 1 a 3 mudam: cada conceito do banco é um neurônio (uma pergunta de sim ou não
+ao Jev), acende quem passa de ``conceitos_minimo`` e as ``abas_n`` mais prováveis ficam em foco, sem propagação, sem
+abas de memória e sem intensidade afetiva na disputa. Duas chaves opcionais (H16):
+
+- ``conceitos_camadas``: antes dos neurônios, uma pergunta por grupo da lista; só disparam os dos grupos acesos;
+- ``abas_inibir_parecidos``: o conceito escolhido abafa os parecidos (cosseno entre os embeddings dos conceitos).
+
 A ativação não lê rascunho, pauta nem painel; o racional nunca recebe nada daqui.
 """
 
@@ -19,6 +26,7 @@ from __future__ import annotations
 
 import asyncio
 import math
+import random
 import re
 import unicodedata
 from dataclasses import dataclass, field
@@ -202,30 +210,57 @@ def perguntas_dos_neuronios(palavras: list[str]) -> dict:
             for i, p in enumerate(palavras)}
 
 
-async def neuronios(transporte: Transporte, cfg: Config, mensagem: str, banco) -> list[dict]:
-    """Cada conceito do banco é um neurônio: o Jev diz a chance de ele acender com a fala. Grupos em paralelo."""
+async def _chances(transporte: Transporte, cfg: Config, mensagem: str, itens: list, perguntas_de: Callable[[list], dict],
+                   prefixo: str) -> list[float]:
+    """A chance de "sim" de cada item, em chamadas paralelas de até ``conceitos_por_chamada`` perguntas."""
     estado = {"mensagem_recebida": mensagem}  # só a fala: nem histórico, nem rascunho, nem painel
-    itens, n = banco.itens, cfg.conceitos_por_chamada
-    grupos = [itens[i : i + n] for i in range(0, len(itens), n)]
+    n = cfg.conceitos_por_chamada
 
-    async def um(grupo: list[dict]) -> list[dict]:
-        resp, _ = await consultar(transporte, cfg.modelo_instinto, estado,
-                                  perguntas_dos_neuronios([i["palavra"] for i in grupo]),
+    async def um(lote: list) -> list[float]:
+        resp, _ = await consultar(transporte, cfg.modelo_instinto, estado, perguntas_de(lote),
                                   fallback_llm=cfg.fallback_llm, modelo_fallback=cfg.modelo_fallback)
-        acesos = []
-        for k, item in enumerate(grupo):
-            p = float(resp.get(f"n{k}", {}).get("noul", 0.0))
-            if p >= cfg.conceitos_minimo:
-                acesos.append(_conceito(item, p, "neurônio"))
-        return acesos
+        return [float(resp.get(f"{prefixo}{k}", {}).get("noul", 0.0)) for k in range(len(lote))]
 
-    tarefas = [asyncio.ensure_future(um(g)) for g in grupos]
+    tarefas = [asyncio.ensure_future(um(itens[i : i + n])) for i in range(0, len(itens), n)]
     try:
-        return [c for g in await asyncio.gather(*tarefas) for c in g]
+        return [p for lote in await asyncio.gather(*tarefas) for p in lote]
     except BaseException:
         for t in tarefas:
             t.cancel()
         raise
+
+
+async def neuronios(transporte: Transporte, cfg: Config, mensagem: str, itens: list[dict]) -> list[dict]:
+    """Cada conceito é um neurônio: o Jev diz a chance de ele acender com a fala. Acendem os que passam do mínimo."""
+    chances = await _chances(transporte, cfg, mensagem, itens,
+                             lambda lote: perguntas_dos_neuronios([i["palavra"] for i in lote]), "n")
+    return [_conceito(item, p, "neurônio") for item, p in zip(itens, chances) if p >= cfg.conceitos_minimo]
+
+
+def exemplos_do_grupo(palavras: list[str], n: int) -> list[str]:
+    """Até ``n`` palavras espaçadas por igual ao longo do grupo (as primeiras sozinhas cobririam só um pedaço dele)."""
+    return list(palavras) if len(palavras) <= n else [palavras[i * len(palavras) // n] for i in range(n)]
+
+
+def perguntas_dos_grupos(grupos: list[tuple[str, list[str]]], exemplos: int) -> dict:
+    return {f"g{i}": {"type": "noul", "instructions": (
+        f'Essa fala faz a pessoa que ouve pensar em algum assunto do tema "{nome}" '
+        f'(por exemplo: {", ".join(exemplos_do_grupo(palavras, exemplos))})?')}
+        for i, (nome, palavras) in enumerate(grupos)}
+
+
+async def camadas(transporte: Transporte, cfg: Config, mensagem: str, itens: list[dict]) -> tuple[list[dict], dict]:
+    """Primeira camada: o Jev diz quais temas (grupos da lista) a fala acende. Devolve os itens do banco dos grupos
+    acesos, na ordem do banco, e o resumo para o rastro."""
+    grupos = banco_mod.ler_grupos(cfg.conceitos_id)
+    chances = await _chances(transporte, cfg, mensagem, grupos,
+                             lambda lote: perguntas_dos_grupos(lote, cfg.camadas_exemplos), "g")
+    acesos = [(nome, palavras, p) for (nome, palavras), p in zip(grupos, chances) if p >= cfg.camadas_minimo]
+    acesos = sorted(acesos, key=lambda g: (-g[2], g[0]))[: cfg.camadas_grupos_max]
+    dentro = {p for _, palavras, _ in acesos for p in palavras}
+    escolhidos = [i for i in itens if i["palavra"] in dentro]
+    return escolhidos, {"grupos": len(grupos), "acesos": [{"grupo": n, "chance": round(p, 4)} for n, _, p in acesos],
+                        "neuronios": len(escolhidos)}
 
 
 def mais_acesos(cands: list[dict], n: int) -> list[dict]:
@@ -234,17 +269,97 @@ def mais_acesos(cands: list[dict], n: int) -> list[dict]:
     return [{**c, "ativacao": round(c["ativacao"], 4), "pontuacao": round(c["ativacao"], 4)} for c in ordem]
 
 
-async def abrir_abas(transporte: Transporte, cfg: Config, mensagem: str,
-                     aprendido: dict | None = None) -> tuple[list[dict], dict]:
+async def parecidos(transporte: Transporte, cfg: Config) -> tuple[dict[str, list[float]], float | None]:
+    """(vetor de cada conceito do banco, corte de semelhança). O corte é relativo, porque a escala do cosseno muda com o
+    modelo de embedding: média + ``abas_parecidos_limiar`` desvios das semelhanças numa amostra fixa (semente 0) de pares
+    de conceitos do banco. Sem dispersão não há corte (None) e nada é abafado."""
+    espaco, _ = await espaco_de_conceitos(transporte, cfg)
+    chave = ("parecidos", cfg.conceitos_id, cfg.modelo_embedding, cfg.abas_parecidos_limiar, cfg.abas_parecidos_amostra)
+    if chave not in transporte.memo:
+        sorteio, n, corte = random.Random(0), len(espaco.itens), None
+        if n >= 2:
+            pares = (sorteio.sample(range(n), 2) for _ in range(cfg.abas_parecidos_amostra))
+            sims = [produto(espaco.vetores[i], espaco.vetores[j]) for i, j in pares]
+            media = sum(sims) / len(sims)
+            desvio = math.sqrt(sum((s - media) ** 2 for s in sims) / len(sims))
+            if desvio >= 1e-9:
+                corte = media + cfg.abas_parecidos_limiar * desvio
+        transporte.memo[chave] = ({i["palavra"]: v for i, v in zip(espaco.itens, espaco.vetores)}, corte)
+    return transporte.memo[chave]
+
+
+def sem_parecidos(cands: list[dict], n: int, vetores: dict[str, list[float]], corte: float | None) -> tuple[list[dict], list[dict]]:
+    """Inibição entre neurônios: do mais provável ao menos, entra quem não é parecido (cosseno >= ``corte``) com nenhum
+    já escolhido. Devolve (até ``n`` abas, os abafados no caminho). Podem sobrar menos de ``n`` abas: o abafado não
+    volta para completar."""
+    escolhidos: list[dict] = []
+    abafados: list[dict] = []
+    for c in sorted(cands, key=lambda c: (-c["ativacao"], c["id"])):
+        if len(escolhidos) == n:
+            break
+        perto = None
+        if corte is not None and c["id"] in vetores:
+            perto = max(((produto(vetores[c["id"]], vetores[e["id"]]), e["id"]) for e in escolhidos if e["id"] in vetores),
+                        default=None)
+        if perto is not None and perto[0] >= corte:
+            abafados.append({"conceito": c["id"], "por": perto[1], "semelhanca": round(perto[0], 4),
+                             "ativacao": round(c["ativacao"], 4)})
+        else:
+            escolhidos.append(c)
+    return mais_acesos(escolhidos, n), abafados
+
+
+async def _abas_por_neuronio(transporte: Transporte, cfg: Config, mensagem: str, aprendido: dict,
+                             ao_acender: Callable[[list[dict]], None] | None) -> tuple[list[dict], dict]:
+    banco = banco_mod.carregar_banco(cfg.conceitos_id, sintetico_permitido=transporte.sintetico)
+    itens, extra = banco.itens, {}
+    if cfg.conceitos_camadas:
+        itens, extra["camadas"] = await camadas(transporte, cfg, mensagem, itens)
+    cands = await neuronios(transporte, cfg, mensagem, itens)
+    if ao_acender is not None:
+        ao_acender(cands)
+    resumo = {"consultas": [], "acesos": len(cands), "banco_sha256": banco.sha256, **extra}
+    escolher, relatar = mais_acesos, None
+    if cfg.abas_inibir_parecidos:
+        vetores, corte = await parecidos(transporte, cfg)
+
+        def escolher(cs: list[dict], n: int) -> list[dict]:
+            return sem_parecidos(cs, n, vetores, corte)[0]
+
+        def relatar(cs: list[dict]) -> dict:
+            abafados = sem_parecidos(cs, cfg.abas_n, vetores, corte)[1]
+            return {"corte": None if corte is None else round(corte, 4), "n_abafados": len(abafados),
+                    "abafados": abafados[:10]}
+
+    if not cfg.sinapses_ligadas:
+        if relatar is not None:
+            resumo["parecidos"] = relatar(cands)
+        return escolher(cands, cfg.abas_n), resumo
+    from . import sinapses
+
+    # a disputa é a dos neurônios (só a ativação), também dentro das sinapses; o item zerado pela inibição não abre aba
+    competicao = sinapses.Competicao(pontos=lambda c: c["ativacao"],
+                                     escolher=lambda cs, n: escolher([c for c in cs if c["ativacao"] > 0], n),
+                                     relatar=relatar)
+    item_de = buscador(Espaco(banco.itens, []), None)  # só os itens: o que a conversa guardou volta sem embedding
+    abas, novo, rastro = sinapses.aplicar(cfg, cands, aprendido, item_de, competicao)
+    if relatar is not None:
+        resumo["parecidos"] = rastro.pop("parecidos")
+    return abas, {**resumo, "aprendizado": (novo, rastro)}
+
+
+async def abrir_abas(transporte: Transporte, cfg: Config, mensagem: str, aprendido: dict | None = None,
+                     ao_acender: Callable[[list[dict]], None] | None = None) -> tuple[list[dict], dict]:
     """Devolve (abas em foco, resumo para o rastro). Sem nenhuma peça das sinapses que aprendem ligada, as abas são as
     das ligações fixas. Com alguma, o resumo traz também ``aprendizado``: o par (o que a conversa passa a ter
-    aprendido, rastro das sinapses). ``aprendido`` é o que veio dos turnos anteriores e não é alterado."""
+    aprendido, rastro das sinapses). ``aprendido`` é o que veio dos turnos anteriores e não é alterado.
+    ``ao_acender`` recebe tudo o que a mensagem acendeu (é como a medição conta os conceitos)."""
     if cfg.conceitos_busca == "jev":
-        banco = banco_mod.carregar_banco(cfg.conceitos_id, sintetico_permitido=transporte.sintetico)
-        cands = await neuronios(transporte, cfg, mensagem, banco)
-        return mais_acesos(cands, cfg.abas_n), {"consultas": [], "acesos": len(cands), "banco_sha256": banco.sha256}
+        return await _abas_por_neuronio(transporte, cfg, mensagem, aprendido or {}, ao_acender)
     cons = await consultas(transporte, cfg, mensagem)
     cands = await candidatas(transporte, cfg, cons)
+    if ao_acender is not None:
+        ao_acender(cands)
     espaco, sha = await espaco_de_conceitos(transporte, cfg)
     resumo = {"consultas": [r for r, _ in cons], "acesos": len(cands), "banco_sha256": sha}
     if not cfg.sinapses_ligadas:
@@ -333,7 +448,7 @@ async def aquecer(transporte: Transporte, cfg: Config, mensagens: list[str]) -> 
     usa_memorias = cfg.memorias == "ligadas" and (cfg.memorias_busca == "vetorial" or cfg.banco_conceitos)
     textos: list[str] = []
     por_vetor = cfg.banco_conceitos and cfg.conceitos_busca == "embedding"
-    if por_vetor:
+    if por_vetor or (cfg.banco_conceitos and cfg.abas_inibir_parecidos):  # a inibição de parecidos compara conceitos
         banco = banco_mod.carregar_banco(cfg.conceitos_id, sintetico_permitido=transporte.sintetico)
         textos += [i["palavra"] for i in banco.itens]
     if usa_memorias:
@@ -344,3 +459,5 @@ async def aquecer(transporte: Transporte, cfg: Config, mensagens: list[str]) -> 
         textos += mensagens
     if textos:
         await transporte.embedar(cfg.modelo_embedding, textos)
+    if cfg.banco_conceitos and cfg.abas_inibir_parecidos:
+        await parecidos(transporte, cfg)  # o corte é calculado uma vez, antes dos turnos

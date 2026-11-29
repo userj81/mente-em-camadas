@@ -11,6 +11,7 @@ excitação em 0..1: palavra neutra e calma vale perto de 0.
 Uso:
   python -m mente.conceitos estimar
   python -m mente.conceitos rotular --backend gateway --teto 0.05      # retoma de onde parou
+  python -m mente.conceitos rotular --id v2 --reaproveitar v1 --backend gateway --teto 0.05   # não paga a v1 de novo
   python -m mente.conceitos rotular --mock                             # grava em saidas/, nunca no banco do projeto
   python -m mente.conceitos sondar --backend gateway --persona dalva-manaus "frase"   # o que a frase acende
 """
@@ -109,6 +110,28 @@ def ler_lista(id_: str = "v1") -> list[str]:
     return list(dict.fromkeys(l for l in linhas if l and not l.startswith("#")))
 
 
+def ler_grupos(id_: str = "v1") -> list[tuple[str, list[str]]]:
+    """``(grupo, palavras)`` na ordem da lista, com as mesmas palavras de ``ler_lista``. Nome de grupo = comentário
+    seguido de palavra, sem linha em branco entre os dois (o cabeçalho do arquivo fica separado por uma linha em branco).
+    Palavra repetida fica no primeiro grupo."""
+    ler_lista(id_)  # mesma mensagem de erro para lista inexistente
+    grupos: dict[str, list[str]] = {}
+    vistas: set[str] = set()
+    atual, comentario = "sem grupo", None
+    for linha in (l.strip() for l in caminho_lista(id_).read_text(encoding="utf-8").splitlines()):
+        if not linha:
+            comentario = None
+        elif linha.startswith("#"):
+            comentario = linha.lstrip("#").strip()
+        else:
+            if comentario:
+                atual, comentario = comentario, None
+            if linha not in vistas:
+                vistas.add(linha)
+                grupos.setdefault(atual, []).append(linha)
+    return list(grupos.items())
+
+
 def _ler_itens(arq: Path) -> list[dict]:
     try:
         d = json.loads(arq.read_text(encoding="utf-8"))
@@ -145,8 +168,8 @@ def carregar_banco(id_: str = "v1", sintetico_permitido: bool = False) -> Banco:
     arq = caminho_banco(id_)
     if not arq.is_file():
         if not sintetico_permitido:
-            raise ErroMente(f"banco de conceitos não rotulado: rode `python -m mente.conceitos rotular --backend gateway "
-                            f"--teto 0.05` (falta {arq.name})")
+            raise ErroMente(f"banco de conceitos não rotulado: rode `python -m mente.conceitos rotular --id {id_} "
+                            f"--backend gateway --teto 0.05` (falta {arq.name})")
         from .mock import respostas_do_conceito
 
         itens = [{"palavra": p, "carga": carga_de_respostas(respostas_do_conceito(p)), "modelo": MODELO_SINTETICO, "data": ""}
@@ -173,10 +196,30 @@ def carregar_banco(id_: str = "v1", sintetico_permitido: bool = False) -> Banco:
 
 
 # ---------------- rotulagem ----------------
+def itens_reaproveitaveis(origem: str, modelo: str) -> dict[str, dict]:
+    """Rótulos que o banco ``origem`` já pagou e que valem para outro banco. A carga depende só da palavra, do modelo e
+    das perguntas (o estado enviado ao Jev é só a palavra); por isso só passam os itens do MESMO modelo, de um arquivo
+    feito com as mesmas perguntas e, se o hash dele está registrado, inalterado. Cada item sai marcado com ``origem``."""
+    arq = caminho_banco(origem)
+    if not arq.is_file():
+        raise ErroMente(f"não há o que reaproveitar: falta {arq.name}")
+    itens = _ler_itens(arq)
+    if json.loads(arq.read_text(encoding="utf-8")).get("perguntas") != list(perguntas()):
+        raise ErroMente(f"{arq.name} foi rotulado com outras perguntas: não dá para reaproveitar")
+    reg_p = pasta_conceitos() / "REGISTRO.json"
+    reg = json.loads(reg_p.read_text(encoding="utf-8")) if reg_p.is_file() else {}
+    if origem in reg and reg[origem] != hashlib.sha256(arq.read_bytes()).hexdigest():
+        raise BancoAlterado(f"o banco de conceitos {origem} já foi usado e o arquivo mudou; nada é reaproveitado dele")
+    return {i["palavra"]: {**i, "origem": i.get("origem", f"conceitos-{origem}")} for i in itens if i["modelo"] == modelo}
+
+
 async def rotular(transporte: Transporte, modelo: str, id_: str = "v1", saida: Path | None = None, concorrencia: int = 6,
-                  data: str | None = None) -> dict:
+                  data: str | None = None, reaproveitar: str | None = None) -> dict:
     """Pede ao Jev a carga de cada palavra da lista que ainda não está em ``saida``. Grava a cada
-    ``GRAVAR_A_CADA`` palavras e no fim, mesmo quando o teto ou uma sequência de falhas interrompe."""
+    ``GRAVAR_A_CADA`` palavras e no fim, mesmo quando o teto ou uma sequência de falhas interrompe.
+
+    ``reaproveitar`` (id de outro banco): as palavras que ele já rotulou com o mesmo modelo são copiadas, sem chamada
+    (``itens_reaproveitaveis``)."""
     palavras = ler_lista(id_)
     saida = saida or caminho_banco(id_)
     nome_modelo = MODELO_SINTETICO if transporte.sintetico else modelo
@@ -184,8 +227,15 @@ async def rotular(transporte: Transporte, modelo: str, id_: str = "v1", saida: P
     outros = sorted({i["modelo"] for i in itens.values()} - {nome_modelo})
     if outros:
         raise ErroMente(f"{saida.name} já tem rótulos de outro modelo ({', '.join(outros)}); use outra --saida ou outro --id")
+    ja = sum(1 for p in palavras if p in itens)
+    copiadas = 0
+    if reaproveitar:
+        antigos = itens_reaproveitaveis(reaproveitar, nome_modelo)
+        for p in palavras:
+            if p not in itens and p in antigos:
+                itens[p] = antigos[p]
+                copiadas += 1
     pendentes = [p for p in palavras if p not in itens]
-    ja = len(palavras) - len(pendentes)
     data = data or dt.date.today().isoformat()
     custo0 = transporte.custo_total
     trava = asyncio.Semaphore(max(1, concorrencia))
@@ -219,8 +269,9 @@ async def rotular(transporte: Transporte, modelo: str, id_: str = "v1", saida: P
         if itens:
             _gravar_banco(saida, id_, palavras, itens)
     faltam = sum(1 for p in palavras if p not in itens)
-    return {"arquivo": str(saida), "modelo": nome_modelo, "total": len(palavras), "ja_rotuladas": ja, "novas": estado["novos"],
-            "falhas": estado["falhas"], "pendentes": faltam, "custo_usd": round(transporte.custo_total - custo0, 6),
+    copia = {"reaproveitadas": copiadas, "reaproveitadas_de": f"conceitos-{reaproveitar}"} if reaproveitar else {}
+    return {"arquivo": str(saida), "modelo": nome_modelo, "total": len(palavras), "ja_rotuladas": ja, **copia,
+            "novas": estado["novos"], "falhas": estado["falhas"], "pendentes": faltam, "custo_usd": round(transporte.custo_total - custo0, 6),
             "estado": "completo" if not faltam else f"incompleto: {estado['parar'] or estado['ultimo_erro']}"}
 
 
@@ -247,10 +298,13 @@ def main(argv=None) -> int:
     r.add_argument("--teto", type=float, default=None, help="teto de custo em US$ (obrigatório fora do mock)")
     r.add_argument("--concorrencia", type=int, default=6)
     r.add_argument("--id", default="v1")
+    r.add_argument("--reaproveitar", default=None, metavar="ID",
+                   help="copia, sem chamada, os rótulos do mesmo modelo que o banco ID já tem (ex.: --id v2 --reaproveitar v1)")
     r.add_argument("--modelo", default=None)
     r.add_argument("--saida", default=None, help="arquivo de saída (padrão: o banco do projeto; no mock, em saidas/)")
     e = sub.add_parser("estimar", help="custo estimado da rotulagem, sem rede")
     e.add_argument("--id", default="v1")
+    e.add_argument("--reaproveitar", default=None, metavar="ID", help="desconta o que o banco ID já tem rotulado")
     s = sub.add_parser("sondar", help="mostra o que uma frase acende (só embeddings; nenhuma chamada ao Jev)")
     s.add_argument("frase")
     s.add_argument("--persona", default="dalva-manaus")
@@ -261,7 +315,8 @@ def main(argv=None) -> int:
         if a.comando == "estimar":
             from . import estimativa
 
-            print(json.dumps(estimativa.estimar_rotulagem(a.id), ensure_ascii=False, indent=1))
+            res = estimativa.estimar_rotulagem(a.id, reaproveitar=a.reaproveitar)
+            print(json.dumps(res, ensure_ascii=False, indent=1))
             return 0
         if a.comando == "sondar":
             print(json.dumps(asyncio.run(_sondar(a)), ensure_ascii=False, indent=1))
@@ -277,7 +332,7 @@ def main(argv=None) -> int:
         from .config import Config
 
         res = asyncio.run(rotular(criar_transporte(backend, a.teto), a.modelo or Config().modelo_instinto, a.id, saida,
-                                  a.concorrencia))
+                                  a.concorrencia, reaproveitar=a.reaproveitar))
     except ErroMente as erro:
         print(f"erro: {erro}", file=sys.stderr)
         return 1
