@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mente em Camadas · o motor em Elixir/OTP</title>
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #04060b; }
+  canvas { position: absolute; inset: 0; }
+  #camada { position: absolute; inset: 0; pointer-events: none; font-family: "Avenir Next", "Helvetica Neue", sans-serif; color: #e9eef7; }
+  .rot { position: absolute; transform: translate(-50%, 0); text-align: center; white-space: nowrap; text-shadow: 0 0 10px #000; }
+  .rot b { display: block; font-size: 30px; font-weight: 600; letter-spacing: .2px; }
+  .rot i { display: block; font-style: normal; font-size: 19px; color: #8f9bb3; margin-top: 2px; }
+  .conc { position: absolute; transform: translate(-50%, -50%); font-size: 22px; font-weight: 600; white-space: nowrap;
+          text-shadow: 0 0 12px #000, 0 0 4px #000; }
+  #legenda { position: absolute; left: 0; right: 0; bottom: 86px; text-align: center; font-size: 46px; font-weight: 600;
+             letter-spacing: .2px; text-shadow: 0 2px 18px #000; }
+  #msg { position: absolute; left: 0; right: 0; top: 92px; text-align: center; font-size: 40px; font-weight: 500;
+         color: #ffd9c2; text-shadow: 0 2px 18px #000; }
+  #msg span.cursor { display: inline-block; width: 3px; height: 40px; background: #ffd9c2; vertical-align: -6px; margin-left: 4px; }
+  #contador { position: absolute; right: 90px; top: 210px; text-align: right; font-family: Menlo, monospace; font-size: 26px;
+              line-height: 1.6; color: #c7d2e6; }
+  #contador em { font-style: normal; color: #ffffff; font-weight: 700; }
+  #tag { position: absolute; left: 90px; top: 560px; line-height: 1.6; font-family: Menlo, monospace; font-size: 22px; color: #7f8aa3; }
+  #humor { position: absolute; left: 50%; top: 640px; width: 760px; transform: translateX(-50%); font-family: Menlo, monospace; }
+  .linha { display: grid; grid-template-columns: 170px 1fr 90px; align-items: center; gap: 18px; margin: 14px 0; font-size: 26px; }
+  .barra { height: 22px; background: #141a26; border-radius: 11px; overflow: hidden; }
+  .barra div { height: 100%; border-radius: 11px; }
+  #veredito { text-align: center; font-family: "Avenir Next", sans-serif; font-size: 40px; font-weight: 700; margin-top: 18px; }
+  #titulo { position: absolute; left: 0; right: 0; top: 70px; text-align: center; }
+  #titulo b { display: block; font-size: 64px; font-weight: 700; }
+  #titulo i { display: block; font-style: normal; font-size: 30px; color: #8f9bb3; margin-top: 8px; }
+  #fim { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; }
+  #fim b { display: block; font-size: 56px; font-weight: 700; }
+  #fim i { display: block; font-style: normal; font-size: 30px; color: #8f9bb3; margin-top: 12px; }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.js" } }</script>
+</head>
+<body>
+<div id="camada">
+  <div id="titulo"><b>Por dentro da mente</b><i>o motor em Elixir/OTP: processos que vivem, esfriam e se reerguem</i></div>
+  <div id="msg"></div>
+  <div id="tag"></div>
+  <div id="contador"></div>
+  <div id="humor">
+    <div class="linha"><span>urgência</span><div class="barra"><div id="bu" style="background:#ff5a4f"></div></div><span id="vu"></span></div>
+    <div class="linha"><span>controle</span><div class="barra"><div id="bc" style="background:#58a6ff"></div></div><span id="vc"></span></div>
+    <div id="veredito"></div>
+  </div>
+  <div id="legenda"></div>
+  <div id="fim"><b></b><i>Mente em Camadas · motor sináptico em Elixir/OTP</i></div>
+</div>
+<script type="module" src="./cena.js"></script>
+</body>
+</html>
