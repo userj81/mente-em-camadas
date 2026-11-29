@@ -90,7 +90,7 @@ async def planejar_llm(transporte: Transporte, cfg: Config, mensagem: str, histo
     msgs = montar_mensagens(mensagem, historico, visao, orientacoes)
     texto = await transporte.chat(cfg.modelo_do_planejador, msgs, max_tokens=cfg.plano["max_tokens"], temperatura=0.2)
     props, legivel = _propostas(texto)
-    return props, {"origem": "llm", "legivel": legivel}
+    return props, {"origem": "llm", "modelo": cfg.modelo_do_planejador, "legivel": legivel}
 
 
 # ---------------------------------------------------------------------------------------------------- Jev

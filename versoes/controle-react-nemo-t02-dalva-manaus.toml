@@ -1,0 +1,26 @@
+id = "controle-react-nemo-t02-dalva-manaus"
+descricao = "Experimento B (isolar temperatura na H23): controle ReAct justo em mistral-nemo 12B decidindo à mesma temperatura do planejador LLM (plano.temperatura = 0.2 em vez de 0.8). Base controle-react-nemo-dalva-manaus."
+base = "controle-react-nemo-dalva-manaus"
+muda = ["plano.temperatura"]
+controle = "controle-react-nemo-dalva-manaus"
+
+[hipotese]
+hipotese = '''Experimento B (isolar temperatura na H23): baixar a temperatura de decisão do controle ReAct 12B de 0.8 para 0.2 testa se parte das 7 ações proibidas ou das falhas de controle-react-nemo vinha da temperatura mais alta.'''
+fonte = '''Revisão crítica de 29/11/2026: igualar temperatura de decisão (0.2) entre controle ReAct e planejador LLM.'''
+metrica = '''Simulação em c14..c20 (3 repetições = 21 conversas, Dalva): resolvidas, ações proibidas, 'um momento', turnos/conversa e custo.'''
+confirma = '''A temperatura pesava: proibidos caem de 7 para <= 2 OU resolvidas sobem >= 15 pp (>= 44%). Nesse caso, a comparação justa da H23 passa a ser contra esta versão.'''
+refuta = '''A temperatura não pesava: mudança menor que isso; a margem de +47 pp fica.'''
+contra = "base"
+
+[persona]
+id = "dalva-manaus"
+
+[config]
+modo_geracao = "controle_persona"
+personagem_em = "ambos"
+memorias = "ligadas"
+modelo_controle = "mistralai/mistral-nemo"
+
+[config.plano]
+forma = "unico_ciclo"
+temperatura = 0.2

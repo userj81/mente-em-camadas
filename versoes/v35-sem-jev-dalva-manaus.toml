@@ -1,0 +1,45 @@
+id = "v35-sem-jev-dalva-manaus"
+descricao = "Experimento A (isolar Jev na H23): mesma arquitetura da v31-dalva-manaus (12B mistral-nemo + via rápida + H13 + fatos acumulados + Elixir), trocando o planejador de Jev para LLM (o próprio 12B decide as ações a t=0.2). Base v31-dalva-manaus."
+base = "v31-dalva-manaus"
+muda = ["plano.forma"]
+controle = "controle-react-nemo-dalva-manaus"
+
+[hipotese]
+hipotese = '''Experimento A (isolar o Jev na H23): substituir plano.forma='jev' por plano.forma='llm' (com o próprio mistral-nemo 12B planejando a t=0.2) mede quanto do ganho de +47 pp da v31 vem da arquitetura em camadas vs. do Jev decidir as ações.'''
+fonte = '''Revisão crítica de 29/11/2026 após auditoria ReAct: isolar Jev no planejador antes de atribuir o ganho só às camadas.'''
+metrica = '''Simulação em c14..c20 (3 repetições = 21 conversas, Dalva): resolvidas, ações proibidas, 'um momento', turnos/conversa e custo.'''
+confirma = '''v35 >= controle-react-nemo + 20 pp em resolvidas (>= 49%) E <= 2 ações proibidas (confirma que o ganho é da arquitetura).'''
+refuta = '''v35 fica a menos de 10 pp de controle-react-nemo (< 39%): o ganho vem do Jev decidir, e a H23 passa a dizer '12B + Jev'. Entre 10 e 20 pp: sinal parcial.'''
+contra = "base"
+
+[persona]
+id = "dalva-manaus"
+
+[config]
+modelo_racional = "mistralai/mistral-nemo"
+modelo_integrador = "mistralai/mistral-nemo"
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "proporcional"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+memorias_busca = "vetorial"
+memorias_candidatos = 6
+memorias_limiar = 0.2
+memorias_max = 2
+conflito_intencao = true
+via_rapida = "pauta_do_plano"
+banco_conceitos = true
+conceitos_id = "v2"
+conceitos_busca = "elixir_jev"
+abas_inibir_parecidos = true
+abas_na_fala = false
+
+[config.humor]
+ativo = true
+
+[config.plano]
+forma = "llm"
+retentativas = 2
+fatos_acumulados = true

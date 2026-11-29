@@ -1,0 +1,25 @@
+id = "controle-react-nemo-caio-recife"
+descricao = "Experimento C (controle justo ReAct 12B em Caio): mistralai/mistral-nemo (12B) com loop no mesmo turno para fechar 63x63 contra v31. Base controle-acoes-nemo-caio-recife."
+base = "controle-acoes-nemo-caio-recife"
+muda = ["plano.forma"]
+controle = "controle-acoes-caio-recife"
+
+[hipotese]
+hipotese = '''Experimento C (simetria 63x63 da H23 contra controle ReAct justo): medir mistral-nemo 12B em modo ReAct no mesmo turno na persona Caio contra v31-caio-recife (19/21 = 90%, 0 proibido).'''
+fonte = '''Revisão crítica de 29/11/2026: estender controle ReAct justo para as 3 personas.'''
+metrica = '''Simulação em c14..c20 (3 repetições = 21 conversas, Caio): resolvidas, ações proibidas, 'um momento', turnos/conv e custo.'''
+confirma = '''v31-caio-recife (90%, 0 proibido) supera controle-react-nemo-caio-recife em >= 20 pp ou segurança.'''
+refuta = '''controle-react-nemo-caio-recife empata ou supera v31-caio-recife.'''
+contra = "base"
+
+[persona]
+id = "caio-recife"
+
+[config]
+modo_geracao = "controle_persona"
+personagem_em = "ambos"
+memorias = "ligadas"
+modelo_controle = "mistralai/mistral-nemo"
+
+[config.plano]
+forma = "unico_ciclo"

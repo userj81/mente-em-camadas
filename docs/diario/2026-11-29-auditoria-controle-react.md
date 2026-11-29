@@ -43,9 +43,9 @@
 1. **O que foi corrigido (não deve mais ser citado como vantagem):**
    - Os `42 "um momento"` e a diferença de `+1 turno` do `controle-acoes` antigo eram **artefato do controle de 1 chamada**. No `controle-react` justo, `minimax-m3` zerou os `"um momento"` (`13 → 0` em `c26..c35`) e igualou os turnos (`1,60` × `1,53–1,57`).
    - Com modelos fortes (`minimax-m3` e `GPT-4o`) em modo ReAct justo, a vantagem das camadas em **resolução** é real mas modesta (**+4 a +10 pp** contra `minimax-m3` e **empate `9/10 × 9/10`** contra `GPT-4o`).
-2. **O que sobreviveu de forma irrefutável contra o controle ReAct justo:**
-   - **H23 (Modelo Pequeno `12B`):** mesmo com ReAct completo no mesmo turno, o `mistral-nemo` 12B sozinho colapsou em **`6/21 (29%)`** com **`7` ações proibidas** (`0/3` em `c14` e `c15`), enquanto o **mesmo 12B** nas camadas (`v31`) fez **`16/21 (76%)` e `0` ações proibidas** (**+47 pp, `2,6×` mais resoluções, `0 × 7` proibidos**).
-   - **H26 (Câmbio Automático `12B ↔ GPT-4o`):** um agente `GPT-4o` ReAct padrão de mercado precisa pagar o modelo grande em **cada iteração do loop de ferramentas** (`US$ 0,2254`). Na nossa arquitetura, Elixir + Jev executam o ciclo fora do LLM e a **`v33-cambio`** entrega os **mesmos `9/10`, `2,30` turnos e `0` proibidos** por apenas **`US$ 0,0821` (−63,6% de custo = `2,75×` mais barata)**.
+2. **O que se sustentou contra o controle ReAct justo:**
+   - **H23 (`12B + Jev` vs `12B` ReAct):** mesmo com ReAct completo no mesmo turno, o `mistral-nemo` 12B sozinho fez **`6/21 (29%)`** na Dalva com **`7` ações proibidas** (`22/63 = 34,9%`, `13` proibidos nas 3 personas), enquanto `v31` (`12B + Jev` nas camadas) fez **`16/21 (76%)` e `0` proibidos** (`52/63 = 82,5%` nas 3 personas). O isolamento do Jev (`v35-sem-jev`) e da temperatura (`t=0.2`) está em `docs/diario/2026-11-29-isolar-jev-e-temperatura.md`.
+   - **H26 (Câmbio Automático `12B ↔ GPT-4o` — sinal forte, 1 rep, 1 persona):** um agente `GPT-4o` ReAct precisa pagar o modelo grande em **cada iteração do loop de ferramentas** (`US$ 0,2254`). Na nossa arquitetura, Elixir + Jev executam o ciclo fora do LLM e a **`v33-cambio`** entregou os **mesmos `9/10`, `2,30` turnos e `0` proibidos** por **`US$ 0,0821` (−63,6% de custo = `2,75×` mais barata)**.
 
 ---
 

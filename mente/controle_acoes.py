@@ -107,6 +107,7 @@ async def responder_ciclo(transporte: Transporte, cfg: Config, mensagem: str, hi
     anteriores = list(ex.feitas)
     persona = prompt_da_persona(cfg, "controle")
     passos_max = max(1, int(cfg.plano.get("passos_max", 4)))
+    temp = float(cfg.plano.get("temperatura", 0.8))
     passos_log: list[dict] = []
     romp, fala, legivel = None, "", True
     msgs: list[dict] = []
@@ -116,7 +117,7 @@ async def responder_ciclo(transporte: Transporte, cfg: Config, mensagem: str, hi
         visivel = {"mundo": ex.mundo, "turno": ex.turno, "pendentes": ex.pendentes, "feitas": ex.feitas}
         res_txt = executor.resultados_em_texto(ex.itens)
         msgs = montar_mensagens_ciclo(mensagem, historico, persona, memorias, visivel, res_txt, forcar_fala=forcar)
-        texto = await transporte.chat(cfg.modelo_do_controle, msgs, max_tokens=cfg.max_tokens_controle, temperatura=0.8)
+        texto = await transporte.chat(cfg.modelo_do_controle, msgs, max_tokens=cfg.max_tokens_controle, temperatura=temp)
         propostas, r_p, f_p, leg_p = _interpretar(texto)
         legivel = legivel and leg_p
         if forcar or not propostas:

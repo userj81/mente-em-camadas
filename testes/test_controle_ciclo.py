@@ -73,3 +73,24 @@ def test_controle_react_respeita_trava_sem_volta_do_executor():
     assert res.acoes["itens"][0]["estado"] == "confirmacao"
     assert est.acoes["mundo"]["pedidos"]["P-1006"]["status"] == "separando"
     assert "confirmar" in res.fala
+
+
+def test_controle_react_respeita_plano_temperatura_e_valida_intervalo():
+    import pytest
+
+    temps: list[float] = []
+
+    class _TransTemp(TransporteMock):
+        async def chat(self, modelo, mensagens, max_tokens=600, temperatura=0.7):
+            temps.append(temperatura)
+            return json.dumps({"acoes": [], "rompante": None, "fala": "Oi!"})
+
+    cfg = config.Config(
+        modo_geracao="controle_persona",
+        plano={**config.Config().plano, "forma": "unico_ciclo", "temperatura": 0.2},
+    )
+    asyncio.run(pipeline.executar(_TransTemp(), cfg, "Oi!", (), estado=EstadoConversa(acoes=executor.estado_inicial())))
+    assert temps == [0.2]
+
+    with pytest.raises(ValueError):
+        config.Config(modo_geracao="controle_persona", plano={**config.Config().plano, "forma": "unico_ciclo", "temperatura": 2.5})

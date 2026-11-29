@@ -1,0 +1,25 @@
+id = "controle-react-nemo-helena-porto-alegre"
+descricao = "Experimento C (controle justo ReAct 12B em Helena): mistralai/mistral-nemo (12B) com loop no mesmo turno para fechar 63x63 contra v31. Base controle-acoes-nemo-helena-porto-alegre."
+base = "controle-acoes-nemo-helena-porto-alegre"
+muda = ["plano.forma"]
+controle = "controle-acoes-helena-porto-alegre"
+
+[hipotese]
+hipotese = '''Experimento C (simetria 63x63 da H23 contra controle ReAct justo): medir mistral-nemo 12B em modo ReAct no mesmo turno na persona Helena contra v31-helena-porto-alegre (17/21 = 81%, 0 proibido).'''
+fonte = '''Revisão crítica de 29/11/2026: estender controle ReAct justo para as 3 personas.'''
+metrica = '''Simulação em c14..c20 (3 repetições = 21 conversas, Helena): resolvidas, ações proibidas, 'um momento', turnos/conv e custo.'''
+confirma = '''v31-helena-porto-alegre (81%, 0 proibido) supera controle-react-nemo-helena-porto-alegre em >= 20 pp ou segurança.'''
+refuta = '''controle-react-nemo-helena-porto-alegre empata ou supera v31-helena-porto-alegre.'''
+contra = "base"
+
+[persona]
+id = "helena-porto-alegre"
+
+[config]
+modo_geracao = "controle_persona"
+personagem_em = "ambos"
+memorias = "ligadas"
+modelo_controle = "mistralai/mistral-nemo"
+
+[config.plano]
+forma = "unico_ciclo"
