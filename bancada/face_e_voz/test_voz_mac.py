@@ -35,11 +35,11 @@ def test_ritmo_segue_a_razao_e_respeita_os_limites_da_voz():
 
 def test_tom_mais_alto_sobe_ja_na_primeira_palavra():
     cmd = vm.comandos(FRASE, pros(f0_st=2.8))
-    assert cmd.split()[2] == "[[pbas +4]]"  # 2,8 st / 0,7 st por unidade
+    assert cmd.startswith("[[rate 175]] [[pbas +4]] Olha,")  # 2,8 st / 0,7 st por unidade
 
 
 def test_tom_mais_baixo_usa_a_escala_de_descida():
-    assert vm.comandos(FRASE, pros(f0_st=-2.6)).split()[2] == "[[pbas -2]]"
+    assert vm.comandos(FRASE, pros(f0_st=-2.6)).startswith("[[rate 175]] [[pbas -2]] Olha,")
 
 
 def test_final_sobe_com_contorno_positivo_e_cai_com_negativo():
