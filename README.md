@@ -1,8 +1,9 @@
 # Mente em Camadas
 
-> 🚧 **Em desenvolvimento, e em público.** A mente em camadas já roda com modelos reais e passou por quatro baterias de
-> teste. **A tese ainda não está comprovada:** os resultados dependem de quem julga, e a régua está sendo calibrada com
-> voto humano. Acertos, erros e mudanças de rumo ficam no [diário](docs/diario/).
+> 🚧 **Em desenvolvimento, e em público.** A arquitetura já comprovou ganhos sólidos em **resolução operacional segura,
+> latência e uso de modelos pequenos** (`v25..v31`, Elixir/OTP, domínio de varejo e Ops/DevOps). **A tese original de
+> "soar como gente" segue sem régua ativa** desde que os votos humanos pararam (`20 × 7` nos votos originais). Veja o
+> [estado atual completo](docs/estado-atual.md) e o [diário](docs/diario/).
 >
 > Atualizado em 29/11/2026.
 
