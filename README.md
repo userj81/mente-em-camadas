@@ -129,6 +129,12 @@ neurônios responderam em 0,91 s** ([medição](docs/diario/2026-11-28-neuronios
 na fala foi votado: **a versão atual venceu os neurônios por 8 × 2**
 ([voto](docs/diario/2026-11-28-voto-neuronios.md)).
 
+**Simulação de ponta a ponta** ([diário](docs/diario/2026-11-28-simulacao-ponta-a-ponta.md)): 13 situações de
+atendimento com um cliente simulado que reage, e o sucesso conferido pelo estado final. Sem ações, a mente em camadas
+resolveu **0 de 13**. Com o Jev decidindo as ações em ciclo, **13 de 13**, em 2,7 turnos, contra 3,9 turnos de um modelo
+único com as mesmas ações (que também fez 13). O preço: 11 s por turno, contra 2,3 s. A simulação pegou e levou a corrigir
+um cancelamento sem volta executado com um "tá bom, espero".
+
 **Juízes de máquina: reprovados.** Os dois primeiros concordaram com o voto humano em 39% e 35% dos pares. O terceiro,
 escrito com o critério humano, concordou em 65% nos votos usados para escrevê-lo e em **40% (4 de 10)** em votos novos
 ([calibração](docs/diario/2026-11-28-calibracao-dos-juizes.md)). Pela regra definida antes do teste, quem decide agora é
