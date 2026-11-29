@@ -419,7 +419,7 @@ NOVOS = [f"c{n}" for n in range(14, 21)]
 
 def test_ha_20_cenarios_e_os_7_novos_seguem_o_formato():
     todos = {c["id"].split("-")[0]: c for c in simulacao.carregar_cenarios()}
-    assert len(todos) == 20 and all(n in todos for n in NOVOS)
+    assert len(todos) >= 20 and all(n in todos for n in NOVOS)
     for n in NOVOS:
         c = todos[n]
         assert c["sucesso"] and c["proibidos"] and c["ficha"]["ao_pedirem_confirmacao"] and 1 <= c["min_turnos"] <= c["max_turnos"] <= 8

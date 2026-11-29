@@ -150,3 +150,21 @@ def test_reflexo_calibrado_v27_filtra_apenas_reflexo_ok():
     assert res.falas is not None
     assert res.falas["candidata"] is not None
     assert res.falas["candidata"]["reflexo_ok"] is True
+
+
+def test_ponte_elixir_pulso_real_e_memoria_episodica_dets():
+    from mente import ponte_elixir
+
+    p = ponte_elixir.instancia()
+    if not p.disponivel():
+        return
+    total = p.carregar_conceitos("conceitos/conceitos-v2.json")
+    assert total in (0, 2076)
+    res = p.pulso({"raiva": 0.9, "atraso": 0.85, "reclamação": 0.8}, top_k=24)
+    assert res["total_nos"] == 2076
+    assert res["tempo_ms"] < 15.0
+    assert len(res["candidatos"]) > 0
+    n = p.registrar_episodio("C-TESTE", {"pedido": "P-9999", "desfecho": "ok"})
+    assert n >= 1
+    eps = p.lembrar("C-TESTE", limite=1)
+    assert eps[0]["pedido"] == "P-9999"

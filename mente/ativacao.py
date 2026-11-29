@@ -348,6 +348,45 @@ async def _abas_por_neuronio(transporte: Transporte, cfg: Config, mensagem: str,
     return abas, {**resumo, "aprendizado": (novo, rastro)}
 
 
+async def _abas_por_elixir_jev(transporte: Transporte, cfg: Config, mensagem: str, aprendido: dict,
+                               ao_acender: Callable[[list[dict]], None] | None) -> tuple[list[dict], dict]:
+    """H14+H16 em escala: pré-filtro sináptico local no motor Elixir/OTP (< 1 ms) + 1 chamada única ao Jev."""
+    from . import ponte_elixir
+
+    espaco, sha = await espaco_de_conceitos(transporte, cfg)
+    q = normalizar((await transporte.embedar(cfg.modelo_embedding, [mensagem]))[0])
+    sims = sorted(((produto(q, v), i) for i, v in enumerate(espaco.vetores)), reverse=True)[:12]
+    sementes = {espaco.itens[i]["palavra"]: max(0.05, float(s)) for s, i in sims}
+    por_palavra = {it["palavra"]: it for it in espaco.itens}
+
+    ponte = ponte_elixir.instancia()
+    elixir_meta: dict = {"motor": "fallback_python"}
+    if not transporte.sintetico and ponte.disponivel():
+        arq = banco_mod.caminho_banco(cfg.conceitos_id)
+        ponte.carregar_conceitos(arq)
+        pulso = await asyncio.to_thread(ponte.pulso, sementes, min(24, cfg.conceitos_por_chamada))
+        itens_quentes = [por_palavra[c["id"]] for c in pulso["candidatos"] if c["id"] in por_palavra]
+        elixir_meta = {
+            "motor": "elixir_otp",
+            "total_nos": pulso["total_nos"],
+            "tempo_ms": pulso["tempo_ms"],
+            "sinapses_hebb": pulso["sinapses_hebb"],
+            "candidatos": len(itens_quentes),
+        }
+    else:
+        itens_quentes = [espaco.itens[i] for _, i in sims[: min(24, len(sims))]]
+
+    cands = await neuronios(transporte, cfg, mensagem, itens_quentes)
+    if ao_acender is not None:
+        ao_acender(cands)
+    resumo = {"consultas": [], "acesos": len(cands), "banco_sha256": sha, "elixir": elixir_meta}
+    escolher = mais_acesos
+    if cfg.abas_inibir_parecidos:
+        vetores, corte = await parecidos(transporte, cfg)
+        escolher = lambda cs, n: sem_parecidos(cs, n, vetores, corte)[0]  # noqa: E731
+    return escolher(cands, cfg.abas_n), resumo
+
+
 async def abrir_abas(transporte: Transporte, cfg: Config, mensagem: str, aprendido: dict | None = None,
                      ao_acender: Callable[[list[dict]], None] | None = None) -> tuple[list[dict], dict]:
     """Devolve (abas em foco, resumo para o rastro). Sem nenhuma peça das sinapses que aprendem ligada, as abas são as
@@ -356,6 +395,8 @@ async def abrir_abas(transporte: Transporte, cfg: Config, mensagem: str, aprendi
     ``ao_acender`` recebe tudo o que a mensagem acendeu (é como a medição conta os conceitos)."""
     if cfg.conceitos_busca == "jev":
         return await _abas_por_neuronio(transporte, cfg, mensagem, aprendido or {}, ao_acender)
+    if cfg.conceitos_busca == "elixir_jev":
+        return await _abas_por_elixir_jev(transporte, cfg, mensagem, aprendido or {}, ao_acender)
     cons = await consultas(transporte, cfg, mensagem)
     cands = await candidatas(transporte, cfg, cons)
     if ao_acender is not None:
@@ -447,7 +488,7 @@ async def aquecer(transporte: Transporte, cfg: Config, mensagens: list[str]) -> 
     pedidos a um modelo gratuito com limite de taxa. O que já está no cache não é pedido de novo."""
     usa_memorias = cfg.memorias == "ligadas" and (cfg.memorias_busca == "vetorial" or cfg.banco_conceitos)
     textos: list[str] = []
-    por_vetor = cfg.banco_conceitos and cfg.conceitos_busca == "embedding"
+    por_vetor = cfg.banco_conceitos and cfg.conceitos_busca in ("embedding", "elixir_jev")
     if por_vetor or (cfg.banco_conceitos and cfg.abas_inibir_parecidos):  # a inibição de parecidos compara conceitos
         banco = banco_mod.carregar_banco(cfg.conceitos_id, sintetico_permitido=transporte.sintetico)
         textos += [i["palavra"] for i in banco.itens]

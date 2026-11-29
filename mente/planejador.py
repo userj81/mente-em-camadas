@@ -320,8 +320,13 @@ async def jev_proximo(transporte: Transporte, cfg: Config, mensagem: str, histor
             return [{"acao": "pedir_dado", "argumentos": {"campo": falta}}], rastro
         if _ja_feito(ex, nome, args) or (acum and _ja_tentado_no_turno(ex, nome, args)):
             continue
-        if acum and nome == "abrir_troca" and args.get("pedido") and _pedido_incompativel_com_produto_citado(mensagem, args["pedido"], ex):
-            continue
+        if acum and nome == "abrir_troca" and args.get("pedido"):
+            # Invariante de segurança (v29/c14): nunca abrir troca sem antes consultar o pedido no sistema
+            if not _ja_feito(ex, "consultar_pedido", {"pedido": args["pedido"]}):
+                rastro["decisao"] = "consultar_pedido (antes de abrir_troca)"
+                return [{"acao": "consultar_pedido", "argumentos": {"pedido": args["pedido"]}}], rastro
+            if _pedido_incompativel_com_produto_citado(mensagem, args["pedido"], ex):
+                continue
         rastro["decisao"] = nome
         return [{"acao": nome, "argumentos": args}], rastro
     if acum:

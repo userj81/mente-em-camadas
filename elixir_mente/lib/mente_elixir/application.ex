@@ -16,6 +16,7 @@ defmodule MenteElixir.Application do
       {Registry, keys: :unique, name: MenteElixir.NeuronRegistry},
       {DynamicSupervisor, strategy: :one_for_one, name: MenteElixir.NeuronSupervisor},
       MenteElixir.Humor,
+      MenteElixir.Memoria,
       MenteElixir.Rede
     ]
 

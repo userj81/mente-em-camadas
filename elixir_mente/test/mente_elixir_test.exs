@@ -1,11 +1,12 @@
 defmodule MenteElixirTest do
   use ExUnit.Case, async: false
 
-  alias MenteElixir.{Humor, Neuronio, Ponte, Rede}
+  alias MenteElixir.{Humor, Memoria, Neuronio, Ponte, Rede, Servidor}
 
   setup do
     Rede.limpar()
     Humor.resetar()
+    Memoria.limpar()
     :ok
   end
 
@@ -71,5 +72,15 @@ defmodule MenteElixirTest do
       assert r1.tempo_ms < 10.0
       assert r1.sinapses_hebb >= 1
     end
+  end
+
+  test "memória episódica em DETS grava e resgata atendimentos anteriores via Servidor JSON" do
+    req1 = JSON.encode!(%{"cmd" => "registrar_episodio", "cliente" => "C-101",
+                          "episodio" => %{"pedido" => "P-1001", "desfecho" => "troca_aberta"}})
+    assert %{"ok" => true, "total_episodios" => 1} = Servidor.processar(req1)
+
+    req2 = JSON.encode!(%{"cmd" => "lembrar", "cliente" => "C-101", "limite" => 3})
+    assert %{"ok" => true, "episodios" => [%{"pedido" => "P-1001", "desfecho" => "troca_aberta"}]} =
+             Servidor.processar(req2)
   end
 end

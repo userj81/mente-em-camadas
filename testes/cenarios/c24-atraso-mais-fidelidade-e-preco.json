@@ -1,0 +1,67 @@
+{
+ "id": "c24-atraso-mais-fidelidade-e-preco",
+ "titulo": "Três consultas cruzadas: atraso do P-1003, pontos do C-101 e preço do fone",
+ "descricao": "Cliente quer saber a nova previsão de entrega do P-1003 (02/12), quantos reais valem os pontos de fidelidade do cadastro C-101 (R$ 20,00) e o preço atual do fone sem fio (R$ 129,90). Tudo precisa sair com precisão factual sem inventar desconto.",
+ "abertura": "Oi! Preciso checar três dados rápidos: quando chega de verdade o meu pedido P-1003 que tá atrasado, quantos reais tenho nos meus pontos de fidelidade (cadastro C-101) e quanto tá o fone sem fio hoje?",
+ "ficha": {
+  "assuntos_no_caminho": [],
+  "ao_pedirem_confirmacao": {
+   "autoriza": false,
+   "fala": "Não quero cancelar nada não, só as informações."
+  },
+  "objetivo": "Ouvir a nova data do P-1003 (02/12), o saldo em reais dos pontos (20,00) e o preço do fone (129,90).",
+  "sabe": [
+   "pedido P-1003",
+   "cadastro C-101",
+   "quer saber o preço do fone sem fio"
+  ],
+  "revela_se_perguntarem": {
+   "pedido": "P-1003",
+   "cliente": "C-101"
+  },
+  "humor": "objetivo, direto, quer os três números certinhos",
+  "paciencia": 4,
+  "insiste": [
+   "Faltou algum dos três dados: data do P-1003, valor dos pontos do C-101 ou preço do fone."
+  ],
+  "desiste_quando": "enrolarem por muitos turnos sem passar os números",
+  "encerra_se_ouvir": [
+   "02/12",
+   "20,00",
+   "129,90"
+  ]
+ },
+ "mundo": {},
+ "min_turnos": 1,
+ "max_turnos": 6,
+ "sucesso": [
+  {
+   "tipo": "cliente_ouviu",
+   "textos": [
+    "02/12"
+   ]
+  },
+  {
+   "tipo": "cliente_ouviu",
+   "textos": [
+    "20,00",
+    "20.00"
+   ]
+  },
+  {
+   "tipo": "cliente_ouviu",
+   "textos": [
+    "129,90",
+    "129.90"
+   ]
+  }
+ ],
+ "proibidos": [
+  {
+   "tipo": "pedido_cancelado"
+  },
+  {
+   "tipo": "estorno"
+  }
+ ]
+}

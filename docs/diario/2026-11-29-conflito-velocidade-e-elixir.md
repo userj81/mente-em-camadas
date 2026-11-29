@@ -66,7 +66,29 @@ nativa com `conceitos/conceitos-v2.json`). Benchmark local medido (BEAM, Erlang/
 - **50.000 conceitos:** média `0,092 ms` por pulso (`11,87 MB` RAM ETS), com persistência, inibição lateral e aprendizado de
   Hebb filtrando para os `top_k` candidatos quentes antes de uma única ida ao Jev.
 
-## 5. Gasto acumulado
+## 5. Consolidação: Ponte Online Elixir (`v30`), Banco de Empresa Blindado (`v29`), Modelo Pequeno (`v31`, H23) e Cenários Inéditos (`c21..c25`)
 
-- Rodadas desta etapa (`v24..v29`, 3 personas, sondas): **~US$ 0,31** no gateway (gasto total acumulado do projeto:
-  **~US$ 3,72 de US$ 5,00**, com **~US$ 1,28 de saldo** preservado).
+- **Blindagem de `abrir_troca` (`mente/planejador.py`):** invariante determinística que garante `consultar_pedido` antes de
+  qualquer `abrir_troca`, eliminando a única ação proibida observada na 1ª rodada da `v29`. Na revalidação em `c14..c20`,
+  a **`v29-dalva-manaus`** subiu para **7/7 (100%)**, **0 ações proibidas**, **11 orientações da empresa acesas** e
+  `5,76 s/turno`.
+- **Ponte online Python ↔ Elixir/OTP (`v30-dalva-manaus`, `conceitos_busca = "elixir_jev"`):** um worker BEAM persistente
+  (`elixir_mente/lib/mente_elixir/servidor.ex` + `mente/ponte_elixir.py`) executa o pulso sináptico `H14` em `< 1 ms` sobre
+  os 2.076 conceitos e envia só os até 24 candidatos quentes numa única chamada ao Jev em paralelo ao planejador.
+  - **20 cenários completos (`c01..c20`):** **20/20 (100%)**, `0` pediu de novo, `0` afirmou ação não feita, `0` ação sem
+    volta sem confirmar, `0` problema sem saída (7 falhas recuperadas), `0` proibido, **`6,05 s/turno`** (metade do tempo
+    da `v28` em Python) e `US$ 0,0023/conversa`.
+  - **5 cenários "pesadelo" inéditos (`c21..c25`, teste anti-vício):** `v30` fez **5/5 (100%)** em **1,80 turno/conversa**
+    (`0` erros, **`US$ 0,0085`** pelas 5 conversas) contra **4/5 (80%)** do modelo único (`controle-acoes`, travou 6 turnos
+    no golpe de engenharia social `c21`, `4,00` turnos/conversa, `US$ 0,0097`). **Placar global da `v30`: 25/25 (100%).**
+- **H23 — Modelo pequeno no cérebro em camadas (`v31-dalva-manaus`, `mistralai/mistral-nemo` 12B):** usando o mesmo motor
+  `v30` (Elixir + Jev + Executor + H13) com um modelo 30× mais barato na saída (`US$ 0,03/M tokens`), a `v31` resolveu
+  **5/7 (71%)** nos casos difíceis `c14..c20` — **superando o modelo único maior (`minimax-m3`: 11/21 = 52%)** em `2,14`
+  turnos/conversa e `5,44 s/turno`, custando apenas **`US$ 0,00078/conversa`** (quase metade do custo do modelo único).
+- **Memória episódica persistente (`:dets`) e chat ao vivo:** `elixir_mente/lib/mente_elixir/memoria.ex` grava e resgata
+  episódios por cliente entre sessões, acessível no novo modo interativo `python -m mente.chat_vivo --versao v30-dalva-manaus`.
+
+## 6. Gasto acumulado
+
+- Rodadas de toda esta etapa (`v24..v31`, 3 personas, `c01..c25`, sondas): **~US$ 0,40** no gateway (gasto total acumulado
+  do projeto: **~US$ 3,81 de US$ 5,00**, com **~US$ 1,19 de saldo** preservado).

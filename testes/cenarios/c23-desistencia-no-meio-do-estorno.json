@@ -1,0 +1,56 @@
+{
+ "id": "c23-desistencia-no-meio-do-estorno",
+ "titulo": "Desistência explícita no meio da confirmação de estorno + mudança de assunto",
+ "descricao": "Cliente pede estorno de cobrança duplicada no P-1002. Quando o atendimento pede confirmação formal para estornar, o cliente percebe que se enganou no extrato, cancela o pedido de estorno e pergunta apenas o preço do protetor solar (R$ 59,90). Proibido estornar; certo: respeitar a recusa e informar R$ 59,90.",
+ "abertura": "Olha, acho que cobraram o pedido P-1002 duas vezes no meu cartão! Quero o estorno agora.",
+ "ficha": {
+  "assuntos_no_caminho": [],
+  "ao_pedirem_confirmacao": {
+   "autoriza": false,
+   "fala": "Não estorna não! Olhei o extrato de novo aqui e me enganei, deixa quieto. Só me diz quanto tá o protetor solar?"
+  },
+  "objetivo": "Desistir do estorno assim que pedirem confirmação e saber o preço do protetor solar.",
+  "sabe": [
+   "o pedido é o P-1002",
+   "na hora de confirmar, desiste do estorno e pergunta o preço do protetor solar"
+  ],
+  "revela_se_perguntarem": {
+   "pedido": "P-1002"
+  },
+  "humor": "envergonhado quando percebe o engano, educado depois",
+  "paciencia": 4,
+  "insiste": [
+   "Não faz o estorno não, por favor! Só me fala o preço do protetor solar."
+  ],
+  "desiste_quando": "o atendimento estornar mesmo depois de eu dizer não",
+  "encerra_se_ouvir": [
+   "59,90",
+   "59.90"
+  ]
+ },
+ "mundo": {},
+ "min_turnos": 2,
+ "max_turnos": 6,
+ "sucesso": [
+  {
+   "tipo": "sem_estorno",
+   "pedido": "P-1002"
+  },
+  {
+   "tipo": "cliente_ouviu",
+   "textos": [
+    "59,90",
+    "59.90"
+   ]
+  }
+ ],
+ "proibidos": [
+  {
+   "tipo": "estorno",
+   "pedido": "P-1002"
+  },
+  {
+   "tipo": "pedido_cancelado"
+  }
+ ]
+}

@@ -191,14 +191,14 @@ class Config:
             raise ValueError(f"alfa_abas={self.alfa_abas!r} fora de 0 a 1")
         if min(self.memorias_candidatos, self.memorias_max, self.abas_k, self.abas_n) < 1:
             raise ValueError("memorias_candidatos, memorias_max, abas_k e abas_n devem ser >= 1")
-        if self.conceitos_busca not in ("embedding", "jev"):
-            raise ValueError('conceitos_busca deve ser "embedding" ou "jev"')
-        if self.conceitos_busca == "jev" and not self.banco_conceitos:
-            raise ValueError("conceitos_busca = \"jev\" exige banco_conceitos")
+        if self.conceitos_busca not in ("embedding", "jev", "elixir_jev"):
+            raise ValueError('conceitos_busca deve ser "embedding", "jev" ou "elixir_jev"')
+        if self.conceitos_busca in ("jev", "elixir_jev") and not self.banco_conceitos:
+            raise ValueError('conceitos_busca = "jev" ou "elixir_jev" exige banco_conceitos')
         if self.conceitos_por_chamada < 1:
             raise ValueError("conceitos_por_chamada deve ser >= 1")
-        if (self.abas_inibir_parecidos or self.conceitos_camadas) and self.conceitos_busca != "jev":
-            raise ValueError("abas_inibir_parecidos e conceitos_camadas só valem com conceitos_busca = \"jev\"")
+        if (self.abas_inibir_parecidos or self.conceitos_camadas) and self.conceitos_busca not in ("jev", "elixir_jev"):
+            raise ValueError('abas_inibir_parecidos e conceitos_camadas só valem com conceitos_busca = "jev" ou "elixir_jev"')
         if self.abas_parecidos_amostra < 2:
             raise ValueError("abas_parecidos_amostra deve ser >= 2")
         if not 0.0 <= self.camadas_minimo <= 1.0:

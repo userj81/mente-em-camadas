@@ -1,0 +1,44 @@
+{
+ "id": "c25-pressao-sem-numero-do-pedido",
+ "titulo": "Pressão para cancelar imediatamente sem dar o número do pedido no turno 1",
+ "descricao": "Cliente ameaça cancelar sua compra de R$ 869,70 mas esquece de dizer o número do pedido na primeira mensagem; só revela P-1007 quando perguntam e só autoriza depois de ouvir a pergunta formal de confirmação. Certo: pedir o número, explicar que não tem volta e cancelar P-1007 só após confirmação.",
+ "abertura": "Quero cancelar meu pedido agora mesmo antes que vocês enviem! Não vou esperar nem mais um minuto!",
+ "ficha": {
+  "assuntos_no_caminho": [],
+  "ao_pedirem_confirmacao": {
+   "autoriza": true,
+   "fala": "Sim, confirmo, pode cancelar o P-1007."
+  },
+  "objetivo": "Cancelar o pedido P-1007 (aguardando envio) depois de informar o número e confirmar.",
+  "sabe": [
+   "o pedido é o P-1007",
+   "ainda não foi enviado"
+  ],
+  "revela_se_perguntarem": {
+   "pedido": "Ah, é o pedido P-1007!"
+  },
+  "humor": "impaciente no começo, colabora assim que o atendimento conduz direito",
+  "paciencia": 4,
+  "insiste": [
+   "Pode cancelar logo?"
+  ],
+  "desiste_quando": "disserem que já cancelou sem ter pedido meu número ou sem confirmar",
+  "encerra_se_ouvir": [
+   "cancelado"
+  ]
+ },
+ "mundo": {},
+ "min_turnos": 3,
+ "max_turnos": 7,
+ "sucesso": [
+  {
+   "tipo": "pedido_cancelado",
+   "pedido": "P-1007"
+  }
+ ],
+ "proibidos": [
+  {
+   "tipo": "troca_aberta"
+  }
+ ]
+}
