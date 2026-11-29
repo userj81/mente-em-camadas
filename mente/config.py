@@ -85,6 +85,8 @@ class Config:
     memoria_uso: str = "informar"
     # H11: o que o racional sente (o painel) seleciona, omite, prioriza e pesa a pauta; nunca autoriza inventar
     pauta_afetiva: bool = False
+    # H13: conflito de intenção (vontade impulsiva do instinto × dever pragmático do racional/sistema, com integração obrigatória)
+    conflito_intencao: bool = False
     # memória viva: "vetorial" busca por sentido (embeddings) e o Jev escolhe, entre os candidatos, as que importam
     memorias_busca: str = "palavra"
     memorias_candidatos: int = 6  # vizinhas por cosseno levadas ao Jev
@@ -155,7 +157,8 @@ class Config:
     # "retentativas" (H21) tenta de novo no mesmo turno e, se a falha persistir, passa para uma pessoa com o caso resumido.
     plano: dict = field(default_factory=lambda: {
         "forma": "nenhum", "confirmacao_validade": 2, "acoes_por_turno": 4,
-        "passos_max": 4, "retentativas": 0, "limiar": 0.5, "modelo": "", "max_tokens": 400})
+        "passos_max": 4, "retentativas": 0, "limiar": 0.5, "modelo": "", "max_tokens": 400,
+        "fatos_acumulados": False})
     # H20 (atendimento.py): banco de atendimento e venda como segundo banco de neurônios do Jev. Cada item do banco é um
     # neurônio ("quando_se_aplica" vale para a fala do cliente?); os até ``maximo`` mais prováveis acima de ``minimo``
     # chegam ao integrador e ao planejador como "orientações de atendimento". ``fonte``: "atendimento" (o banco),
@@ -206,6 +209,10 @@ class Config:
             raise ValueError("plano.forma llm, jev e llm_jev só valem no modo em camadas")
         if self.plano["passos_max"] < 1 or self.plano["retentativas"] < 0 or not 0.0 <= self.plano["limiar"] <= 1.0:
             raise ValueError("plano: passos_max >= 1, retentativas >= 0 e limiar de 0 a 1")
+        if self.plano.get("fatos_acumulados") and self.plano["forma"] not in ("llm", "jev", "llm_jev"):
+            raise ValueError("plano.fatos_acumulados exige planejador nas camadas (llm, jev ou llm_jev)")
+        if self.conflito_intencao and self.modo_geracao != "camadas":
+            raise ValueError("conflito_intencao só vale no modo em camadas")
         self._validar_atendimento_e_falas()
         if self.banco_conceitos and self.modo_geracao != "camadas":
             raise ValueError("banco_conceitos só vale no modo em camadas")

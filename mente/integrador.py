@@ -128,7 +128,8 @@ def montar_mensagens(mensagem: str, rascunho: Rascunho, painel: Painel, nota: No
                      personagem: str | None = None, memorias: list[dict] | None = None, limite_palavras: int | None = None,
                      voz_interior: str | None = None, saida: str = "rascunho", cacoetes: str = "regras",
                      abas: list[dict] | None = None, memoria_uso: str = "informar", resultados: str | None = None,
-                     orientacoes: list[dict] | None = None, exemplo_de_tom: str | None = None) -> list[dict]:
+                     orientacoes: list[dict] | None = None, exemplo_de_tom: str | None = None,
+                     conflito_intencao: str | None = None) -> list[dict]:
     """Só entra aqui o que o princípio 4 permite: texto do rascunho (sem raciocínio), painel, nota e modo.
 
     Opcionais (por versão): ficha da persona, memórias acesas, abas em foco e limite de comprimento."""
@@ -193,6 +194,8 @@ def montar_mensagens(mensagem: str, rascunho: Rascunho, painel: Painel, nota: No
                     + "\n\n" + REGRA_DAS_ORIENTACOES)
     if exemplo_de_tom:  # H19 (forma exemplo): a fala-modelo mais forte
         usuario += f"\n\n{REGRA_DO_EXEMPLO}\n\"{exemplo_de_tom}\""
+    if conflito_intencao:  # H13: conflito entre vontade do instinto e dever da razão/sistema
+        usuario += f"\n\n{conflito_intencao}"
     if limite_palavras:
         usuario += f"\n\nLIMITE DE COMPRIMENTO: no máximo {limite_palavras} palavras no total (rompante e fala somados). Conversa é curta."
     sistema = (SISTEMA_PAUTA if pauta else SISTEMA) + ("\nPERSONAGEM: " + personagem if personagem else "")
@@ -212,12 +215,14 @@ def _interpretar(texto: str, modo: str) -> tuple[str | None, str]:
 
 async def falar(transporte: Transporte, cfg: Config, mensagem: str, rascunho: Rascunho, painel: Painel, nota: Nota, modo: str,
                 memorias: list[dict] | None = None, voz_interior: str | None = None, abas: list[dict] | None = None,
-                resultados: str | None = None, orientacoes: list[dict] | None = None, exemplo_de_tom: str | None = None) -> Fala:
+                resultados: str | None = None, orientacoes: list[dict] | None = None, exemplo_de_tom: str | None = None,
+                conflito_intencao: str | None = None) -> Fala:
     pers = prompt_da_persona(cfg, "integrador")
     lim = limite_de_palavras(painel, cfg.comprimento) if cfg.limite_comprimento == "proporcional" else None
     em_palavras = abas if cfg.abas_na_fala else None  # H17: sem elas, as abas só chegam pelo painel já misturado
     msgs = montar_mensagens(mensagem, rascunho, painel, nota, modo, cfg.cortes, pers, memorias, lim, voz_interior,
-                            cfg.saida_racional, cfg.cacoetes, em_palavras, cfg.memoria_uso, resultados, orientacoes, exemplo_de_tom)
+                            cfg.saida_racional, cfg.cacoetes, em_palavras, cfg.memoria_uso, resultados, orientacoes,
+                            exemplo_de_tom, conflito_intencao)
     maxtok = cfg.max_tokens_integrador if lim is None else min(cfg.max_tokens_integrador, max(80, int(lim * 3.5)))
     texto = await transporte.chat(cfg.modelo_integrador, msgs, max_tokens=maxtok, temperatura=0.8)
     romp, fala = _interpretar(texto, modo)

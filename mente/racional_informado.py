@@ -30,9 +30,12 @@ def montar_mensagens(mensagem: str, painel_em_texto: str, historico=(), personag
     return [{"role": "system", "content": sistema_com_personagem(sistema, personagem)}, {"role": "user", "content": usuario}]
 
 
-async def pensar_informado(transporte: Transporte, cfg: Config, mensagem: str, painel_em_texto: str, historico=()) -> Rascunho:
+async def pensar_informado(transporte: Transporte, cfg: Config, mensagem: str, painel_em_texto: str, historico=(),
+                           fatos_sistema: str | None = None) -> Rascunho:
     msgs = montar_mensagens(mensagem, painel_em_texto, historico, _personagem(cfg), sistema_do_racional(cfg))
     if cfg.pauta_afetiva:
         msgs[0]["content"] += INSTRUCAO_AFETIVA
+    if fatos_sistema:
+        msgs[1]["content"] += "\n\n" + fatos_sistema
     texto = await transporte.chat(cfg.modelo_racional, msgs, max_tokens=cfg.max_tokens_racional, temperatura=0.4)
     return _interpretar(texto, cfg.saida_racional)

@@ -225,11 +225,11 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
         tempos["abas"] = time.perf_counter() - t0
         return abas, paineis, resumo, aprendizado
 
-    async def _racional(painel_em_texto: str | None = None):
+    async def _racional(painel_em_texto: str | None = None, fatos_sistema: str | None = None):
         if painel_em_texto is None:
-            r = await racional.pensar(transporte, cfg, mensagem, historico)
+            r = await racional.pensar(transporte, cfg, mensagem, historico, fatos_sistema)
         else:
-            r = await racional_informado.pensar_informado(transporte, cfg, mensagem, painel_em_texto, historico)
+            r = await racional_informado.pensar_informado(transporte, cfg, mensagem, painel_em_texto, historico, fatos_sistema)
         tempos["racional"] = time.perf_counter() - t0
         return r
 
@@ -281,14 +281,17 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
             ao_reflexo(marca)
         if cfg.voz_interior == "do_painel":  # em paralelo com o racional: não soma latência
             t_voz = asyncio.ensure_future(_voz(painel))
+        plano = await t_plano if (t_plano is not None and cfg.plano.get("fatos_acumulados")) else None
+        fatos_rac = plano.fatos_racional if plano is not None else None
         if cfg.racional_ve_painel:
-            rascunho = await _racional(painel.para_texto())
+            rascunho = await _racional(painel.para_texto(), fatos_rac)
         else:
-            rascunho = await t_rac
+            rascunho = await ( _racional(None, fatos_rac) if fatos_rac else t_rac )
         voz = await t_voz if t_voz is not None else None
         abas, paineis, resumo, aprendizado = await t_abas if t_abas is not None else (None, [], None, None)
         acesas, rastro = await _acesas()
-        plano = await t_plano if t_plano is not None else None
+        if plano is None:
+            plano = await t_plano if t_plano is not None else None
         atend = await t_atend if t_atend is not None else None
         cands_falas = await t_falas if t_falas is not None else None
     except BaseException:
@@ -379,9 +382,11 @@ async def _falar(transporte: Transporte, cfg: Config, analise: Analise, estado: 
         exemplo = None
         if f["forma"] == "exemplo" and escolhida and escolhida["forca"] >= f["limiar_exemplo"]:
             usada, exemplo = "exemplo", escolhida["texto"]  # H19 (a): exemplo de tom para o integrador
+        h13 = (conflito.conflito_intencao_em_texto(painel, analise.memorias or None, plano.resultados if plano else None)
+               if cfg.conflito_intencao else None)
         fala = await integrador.falar(transporte, cfg, analise.mensagem, rascunho, painel, nota, modo, analise.memorias or None,
                                       analise.voz_interior, analise.abas or None, plano.resultados if plano else None,
-                                      analise.orientacoes, exemplo)
+                                      analise.orientacoes, exemplo, h13)
     tempos["integrador"] = time.perf_counter() - t
     suspeitos = integrador.checar_fatos(
         " ".join(x for x in (fala.rompante, fala.fala) if x),

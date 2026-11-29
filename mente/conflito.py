@@ -114,3 +114,37 @@ async def detectar(transporte: Transporte, cfg: Config, mensagem: str, rascunho:
     if painel.intuicao and p_rascunho.intuicao:
         diverge = painel.intuicao != p_rascunho.intuicao
     return Nota(dist, dirc, origem, p_rascunho, precoce, ativo, alto, diverge)
+
+
+def conflito_intencao_em_texto(painel: Painel, memorias: list[dict] | None, resultados: str | None) -> str:
+    """H13: disposições em direções diferentes (impulso do instinto × dever da razão/sistema) e integração obrigatória."""
+    res = resultados or ""
+    if max(painel.raiva, painel.ameaca, painel.provocar) >= 0.35 or painel.reflexo == "ataque":
+        vontade = "reagir com firmeza à pressão ou grosseria, defender-se e cortar o embate na hora"
+    elif painel.afeto >= 0.40 or painel.reflexo == "acolher" or any(float(m.get("valencia", 0)) < -0.2 for m in (memorias or [])):
+        vontade = "ceder por empatia, aliviar o aperto da pessoa e abrir exceção se dependesse só de você"
+    elif painel.vergonha >= 0.30 or painel.reflexo in ("suspiro", "silencio"):
+        vontade = "desculpar-se pelo transtorno, recuar do atrito e proteger a relação"
+    elif painel.responder_ja >= 0.50 or painel.excitacao >= 3.2:
+        vontade = "despachar tudo num impulso rápido e direto, sem formalidade"
+    else:
+        vontade = "levar a conversa pelo afeto e pela experiência pessoal, sem parecer sistema"
+
+    if "AGUARDANDO CONFIRMAÇÃO" in res:
+        dever = "frear a execução imediata, mostrar os valores exatos em R$ XX,XX e fazer a pergunta explícita de confirmação ao cliente (terminando com '?')"
+    elif "NEGADO" in res or "transferir_para_humano" in res:
+        dever = "sustentar o limite da regra da loja sem prometer exceção nem desconto, e passar o caso para uma pessoa responsável"
+    elif "PRECISA DO CLIENTE" in res:
+        dever = "conter a pressa e pedir diretamente o dado que falta para o sistema agir"
+    else:
+        dever = "entregar todos os fatos, valores exatos em R$ XX,XX (com centavos em algarismos) e datas DD/MM verificados no sistema, sem omitir nenhum item"
+
+    return (
+        "CONFLITO DE INTENÇÃO (H13 — duas vontades puxando você em direções opostas):\n"
+        f"- IMPULSO DO INSTINTO: {vontade}.\n"
+        f"- DEVER DA RAZÃO E DO SISTEMA: {dever}.\n"
+        "INTEGRAÇÃO OBRIGATÓRIA: não apague esse atrito interno. Deixe o impulso transparecer no jeito humano de reagir "
+        "(na empatia, na relutância em negar ou na firmeza diante de grito), mas faça o dever da razão prevalecer nos fatos: "
+        "cumpra 100% do dever acima, escreva todo valor monetário com centavos em algarismos (ex.: R$ 20,00, R$ 129,90) e "
+        "toda data como DD/MM, e se houver confirmação pendente pergunte claramente se pode fazer."
+    )

@@ -115,9 +115,13 @@ def _personagem(cfg: Config) -> str | None:
     return prompt_da_persona(cfg, "racional")
 
 
-async def pensar(transporte: Transporte, cfg: Config, mensagem: str, historico=()) -> Rascunho:
+async def pensar(transporte: Transporte, cfg: Config, mensagem: str, historico=(),
+                 fatos_sistema: str | None = None) -> Rascunho:
+    msgs = montar_mensagens(mensagem, historico, _personagem(cfg), sistema_do_racional(cfg))
+    if fatos_sistema:
+        msgs[1]["content"] += "\n\n" + fatos_sistema
     texto = await transporte.chat(
-        cfg.modelo_racional, montar_mensagens(mensagem, historico, _personagem(cfg), sistema_do_racional(cfg)),
+        cfg.modelo_racional, msgs,
         max_tokens=cfg.max_tokens_racional, temperatura=0.4
     )
     return _interpretar(texto, cfg.saida_racional)

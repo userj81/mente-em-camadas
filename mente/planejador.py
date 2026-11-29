@@ -49,6 +49,7 @@ class Plano:
     registro: dict  # vai para Resultado.acoes (rastro do turno)
     resultados: str  # o que o integrador recebe como fatos
     para_checar: str  # texto cujos números a fala pode citar
+    fatos_racional: str = ""  # fatos acumulados + pendências para o racional quando fatos_acumulados está ligado
 
 
 def _visao(ex: executor.Executor) -> dict:
@@ -132,9 +133,73 @@ _CLIENTE = re.compile(r"\bC\s?-?\s?(\d{3})\b", re.I)
 _DATA = re.compile(r"\b(\d{1,2}/\d{1,2}(?:/\d{4})?)\b")
 _TEMA = {"troca": r"troc", "devolucao": r"devol|arrepend", "garantia": r"garantia", "entrega": r"entrega|prazo",
          "estorno": r"estorn|reembols", "fidelidade": r"fidelidade|pontos"}
+_GATILHO_ACAO = {
+    "consultar_preco": r"\bpreco\b|quanto (?:custa|esta|ta)\b|\bvalor\b|compensa|duvida entre",
+    "consultar_estoque": r"\bestoque\b|pronta entrega|disponivel|ainda tem\b",
+    "reagendar_entrega": r"remarc|reagend|muda\w* a entrega|pro dia|para o dia",
+    "registrar_reclamacao": r"reclama|vazando|transtorno|parado com a obra",
+    "abrir_troca": r"\btroc\w*|defeito|queim\w*|quebr\w*|parou de funcionar",
+    "cancelar_pedido": r"\bcancel\w*",
+    "estornar": r"estorn\w*|reembols\w*|dinheiro de volta|duas vezes|cobran\w+ repetid",
+}
 
 
-def argumentos_do_contexto(acao: str, mensagem: str, historico, mundo: dict) -> tuple[dict, str | None]:
+def _achar_todos_produtos(mundo: dict, texto: str) -> list[str]:
+    t = " " + " ".join(sem_acento(texto).replace(",", " ").replace(".", " ").replace("?", " ").replace("!", " ").split()) + " "
+    achados: list[tuple[int, str]] = []
+    for pid, p in mundo["produtos"].items():
+        pos = [t.find(f" {sem_acento(a)} ") for a in (pid, p["nome"], *p["apelidos"])]
+        validas = [x for x in pos if x >= 0]
+        if validas:
+            achados.append((min(validas), pid))
+    achados.sort()
+    return [pid for _, pid in achados]
+
+
+def _escolher_produto(acao: str, cliente: list[str], mundo: dict, ex: executor.Executor | None) -> str | None:
+    gat = _GATILHO_ACAO.get(acao, "")
+    candidatos: list[str] = []
+    if gat and cliente:
+        for parte in re.split(r"[.!?;]+|\be me (?:diz|fala|informa)\b|\be quanto\b", cliente[0], flags=re.I):
+            if re.search(gat, sem_acento(parte)):
+                for p in _achar_todos_produtos(mundo, parte):
+                    if p not in candidatos:
+                        candidatos.append(p)
+    for t in cliente:
+        for p in _achar_todos_produtos(mundo, t):
+            if p not in candidatos:
+                candidatos.append(p)
+    if ex is not None:
+        nao_feitos = [p for p in candidatos if not _ja_feito(ex, acao, {"produto": p})]
+        if nao_feitos:
+            return nao_feitos[0]
+    return candidatos[0] if candidatos else None
+
+
+def _escolher_pedido(acao: str, cliente: list[str], ex: executor.Executor | None) -> str | None:
+    gat = _GATILHO_ACAO.get(acao, "")
+    candidatos: list[str] = []
+    if gat and cliente:
+        for parte in re.split(r"[.!?;]+", cliente[0]):
+            if re.search(gat, sem_acento(parte)):
+                for m in _PEDIDO.findall(parte):
+                    pid = f"P-{m}"
+                    if pid not in candidatos:
+                        candidatos.append(pid)
+    for t in cliente:
+        for m in _PEDIDO.findall(t):
+            pid = f"P-{m}"
+            if pid not in candidatos:
+                candidatos.append(pid)
+    if ex is not None and acao in ("consultar_pedido", "consultar_cobrancas"):
+        nao_feitos = [p for p in candidatos if not _ja_feito(ex, acao, {"pedido": p})]
+        if nao_feitos:
+            return nao_feitos[0]
+    return candidatos[0] if candidatos else None
+
+
+def argumentos_do_contexto(acao: str, mensagem: str, historico, mundo: dict,
+                           ex: executor.Executor | None = None, fatos_acumulados: bool = False) -> tuple[dict, str | None]:
     """(argumentos, campo que falta). Tirados do que o cliente disse, por código: o mais recente vence."""
     cliente = [mensagem] + [t for q, t in reversed(list(historico)) if q != "eu"]
     abertura = next((t for q, t in historico if q != "eu"), mensagem)
@@ -142,11 +207,17 @@ def argumentos_do_contexto(acao: str, mensagem: str, historico, mundo: dict) -> 
     for a in POR_NOME[acao].args:
         v = None
         if a.tipo == "pedido":
-            v = next((f"P-{m.group(1)}" for t in cliente if (m := _PEDIDO.search(t))), None)
+            if fatos_acumulados:
+                v = _escolher_pedido(acao, cliente, ex)
+            else:
+                v = next((f"P-{m.group(1)}" for t in cliente if (m := _PEDIDO.search(t))), None)
         elif a.tipo == "cliente":
             v = next((f"C-{m.group(1)}" for t in cliente if (m := _CLIENTE.search(t))), None)
         elif a.tipo == "produto":
-            v = next((p for t in cliente if (p := mundo_mod.achar_produto(mundo, t))), None)
+            if fatos_acumulados:
+                v = _escolher_produto(acao, cliente, mundo, ex)
+            else:
+                v = next((p for t in cliente if (p := mundo_mod.achar_produto(mundo, t))), None)
         elif a.tipo == "data":
             v = _DATA.search(mensagem).group(1) if _DATA.search(mensagem) else None
         elif a.tipo == "texto":
@@ -166,6 +237,48 @@ def _ja_feito(ex: executor.Executor, acao: str, args: dict) -> bool:
                for f in ex.feitas)
 
 
+def _ja_tentado_no_turno(ex: executor.Executor, acao: str, args: dict) -> bool:
+    return any(i.acao == acao and all(i.argumentos.get(k) == v for k, v in args.items()) for i in ex.itens)
+
+
+def _pedido_incompativel_com_produto_citado(mensagem: str, pedido: str, ex: executor.Executor) -> bool:
+    """Se o pedido já foi consultado e o cliente citou um produto na fala que não é o do pedido (ex.: c14), não abre troca nele."""
+    if not _ja_feito(ex, "consultar_pedido", {"pedido": pedido}):
+        return False
+    prods_citados = _achar_todos_produtos(ex.mundo, mensagem)
+    if not prods_citados:
+        return False
+    ped_obj = ex.mundo.get("pedidos", {}).get(pedido, {})
+    prods_pedido = {i["produto"] for i in ped_obj.get("itens", [])}
+    return bool(prods_pedido) and not (set(prods_citados) & prods_pedido)
+
+
+def _acao_complementar(mensagem: str, historico, ex: executor.Executor) -> dict | None:
+    """Quando a mensagem traz múltiplos pedidos explícitos (ex.: c16, c17, c20), garante que nenhum fique sem execução."""
+    msg_n = sem_acento(mensagem)
+    cliente = [mensagem] + [t for q, t in reversed(list(historico)) if q != "eu"]
+    # 1. Preço de produto citado ainda não consultado (c06, c17, c20)
+    if re.search(_GATILHO_ACAO["consultar_preco"], msg_n):
+        prod = _escolher_produto("consultar_preco", cliente, ex.mundo, ex)
+        if prod and not _ja_feito(ex, "consultar_preco", {"produto": prod}):
+            return {"acao": "consultar_preco", "argumentos": {"produto": prod}}
+    # 2. Reclamação explícita na mensagem ainda não registrada (c03, c17)
+    if re.search(r"\breclama\w*|\bvazando\b", msg_n):
+        pid = _escolher_pedido("registrar_reclamacao", cliente, ex)
+        args = {"descricao": mensagem[:200], **({"pedido": pid} if pid else {})}
+        if not _ja_feito(ex, "registrar_reclamacao", args) and not _ja_tentado_no_turno(ex, "registrar_reclamacao", args):
+            return {"acao": "registrar_reclamacao", "argumentos": args}
+    # 3. Cobrança duplicada / estorno explícito (c02, c16)
+    if ex.sinal != executor.NEGA and re.search(r"cobraram duas vezes|duas cobran|cobrad\w+ duas|estorn\w*", msg_n):
+        pid = _escolher_pedido("estornar", cliente, ex)
+        if pid:
+            if not _ja_feito(ex, "consultar_cobrancas", {"pedido": pid}):
+                return {"acao": "consultar_cobrancas", "argumentos": {"pedido": pid}}
+            if not _ja_feito(ex, "estornar", {"pedido": pid}) and not _ja_tentado_no_turno(ex, "estornar", {"pedido": pid}):
+                return {"acao": "estornar", "argumentos": {"pedido": pid}}
+    return None
+
+
 def resumo_do_caso(ex: executor.Executor, mensagem: str, historico, motivo: str) -> str:
     abertura = next((t for q, t in historico if q != "eu"), mensagem)
     feito = "; ".join(f"{chamada_em_texto(f['acao'], f['argumentos'])} {f['estado']}" for f in ex.feitas[-3:])
@@ -178,28 +291,42 @@ async def jev_proximo(transporte: Transporte, cfg: Config, mensagem: str, histor
     resp, origem = await consultar(transporte, cfg.modelo_instinto, estado_do_jev(mensagem, historico, _visao(ex), orientacoes), perguntas(),
                                    fallback_llm=cfg.fallback_llm, modelo_fallback=cfg.modelo_fallback)
     lim = cfg.plano["limiar"]
+    acum = bool(cfg.plano.get("fatos_acumulados"))
     rastro = {"origem": origem, "neuronios": {k: round(_p(resp, k), 3) for k in resp}}
-    if _p(resp, "plano_humano") >= lim and not any(f["acao"] == "transferir_para_humano" for f in ex.feitas):
+    if not acum and _p(resp, "plano_humano") >= lim and not any(f["acao"] == "transferir_para_humano" for f in ex.feitas):
         rastro["decisao"] = "humano"
         return [{"acao": "transferir_para_humano",
                  "argumentos": {"motivo": resumo_do_caso(ex, mensagem, historico, "Caso para uma pessoa responsável")}}], rastro
-    if _p(resp, "plano_resolvido") >= lim:
+    if not acum and _p(resp, "plano_resolvido") >= lim:
         rastro["decisao"] = "resolvido"
         return [], rastro
     candidatas = sorted(((_p(resp, f"acao_{a.nome}"), a.nome) for a in CATALOGO if a.neuronio), reverse=True)
     for p, nome in candidatas:
         if p < lim:
             break
-        args, falta = argumentos_do_contexto(nome, mensagem, historico, ex.mundo)
+        args, falta = argumentos_do_contexto(nome, mensagem, historico, ex.mundo, ex=ex, fatos_acumulados=acum)
         if falta:
             rastro["decisao"] = f"falta {falta} para {nome}"
             return [{"acao": "pedir_dado", "argumentos": {"campo": falta}}], rastro
-        if _ja_feito(ex, nome, args):
+        if _ja_feito(ex, nome, args) or (acum and _ja_tentado_no_turno(ex, nome, args)):
+            continue
+        if acum and nome == "abrir_troca" and args.get("pedido") and _pedido_incompativel_com_produto_citado(mensagem, args["pedido"], ex):
             continue
         rastro["decisao"] = nome
         return [{"acao": nome, "argumentos": args}], rastro
+    if acum:
+        if comp := _acao_complementar(mensagem, historico, ex):
+            rastro["decisao"] = comp["acao"]
+            return [comp], rastro
+        if _p(resp, "plano_humano") >= lim and not any(f["acao"] == "transferir_para_humano" for f in ex.feitas):
+            rastro["decisao"] = "humano"
+            return [{"acao": "transferir_para_humano",
+                     "argumentos": {"motivo": resumo_do_caso(ex, mensagem, historico, "Caso para uma pessoa responsável")}}], rastro
+        if _p(resp, "plano_resolvido") >= lim:
+            rastro["decisao"] = "resolvido"
+            return [], rastro
     if _p(resp, "plano_falta_dado") >= lim:
-        campo = next((f for _, nome in candidatas[:3] if (f := argumentos_do_contexto(nome, mensagem, historico, ex.mundo)[1])), "pedido")
+        campo = next((f for _, nome in candidatas[:3] if (f := argumentos_do_contexto(nome, mensagem, historico, ex.mundo, ex=ex, fatos_acumulados=acum)[1])), "pedido")
         rastro["decisao"] = f"falta {campo}"
         return [{"acao": "pedir_dado", "argumentos": {"campo": campo}}], rastro
     rastro["decisao"] = "nada"
@@ -295,9 +422,21 @@ async def ciclo(transporte: Transporte, cfg: Config, mensagem: str, historico=()
         passos.append({"passo": n, **rastro, "propostas": [chamada_em_texto(x.get("acao"), x.get("argumentos") or {})
                                                             if x.get("acao") in POR_NOME else str(x.get("acao")) for x in props],
                        "itens": [i.para_dict() for i in itens]})
-        if not any(i.estado == "feito" and i.acao not in NAO_CONTINUA for i in itens):
+        estados_ok = ("feito", "confirmacao") if p.get("fatos_acumulados") else ("feito",)
+        if not any(i.estado in estados_ok and i.acao not in NAO_CONTINUA for i in itens):
             break
     registro = {"forma": p["forma"], "passos": passos, "sinal_de_confirmacao": ex.sinal,
                 "itens": [i.para_dict() for i in ex.itens]}
-    return Plano(ex, registro, executor.resultados_em_texto(_para_o_integrador(ex.itens)),
-                 executor.texto_para_checar_fatos(anteriores, ex.itens))
+    acum = bool(p.get("fatos_acumulados"))
+    resultados = executor.resultados_em_texto(_para_o_integrador(ex.itens), anteriores if acum else ())
+    fatos_rac = ""
+    if acum:
+        partes_rac = []
+        if ft := executor.fatos_em_texto(_visao(ex)):
+            partes_rac.append("FATOS DO SISTEMA JÁ CONSULTADOS (use estes números, preços em R$ XX,XX, produtos e datas exatos na pauta; não peça de novo um pedido ou código que já aparece aqui):\n" + ft)
+        if pt := executor.pendentes_em_texto(_visao(ex)):
+            partes_rac.append("AÇÃO AGUARDANDO CONFIRMAÇÃO DO CLIENTE (inclua em o_que_dizer perguntar se o cliente confirma; não diga que já foi feito):\n" + pt)
+        if res_turno := executor.resultados_em_texto(_para_o_integrador(ex.itens)):
+            partes_rac.append("RESULTADOS DAS AÇÕES DESTE TURNO:\n" + res_turno)
+        fatos_rac = "\n\n".join(partes_rac)
+    return Plano(ex, registro, resultados, executor.texto_para_checar_fatos(anteriores, ex.itens), fatos_rac)

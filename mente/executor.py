@@ -150,8 +150,8 @@ def pendentes_em_texto(estado: dict | None) -> str:
     return "\n".join(f"- {chamada_em_texto(p['acao'], p['argumentos'])}" for p in (estado or {}).get("pendentes", []))
 
 
-def resultados_em_texto(itens: list) -> str:
-    """O que as ações DESTE turno deram, como o integrador as recebe (só o que o executor de fato fez ou recusou)."""
+def resultados_em_texto(itens: list, anteriores: list[dict] = ()) -> str:
+    """O que as ações DESTE turno deram, como o integrador as recebe (e, se ``anteriores`` vier, os fatos já obtidos antes)."""
     rot = {"feito": "FEITO", "negado": "NEGADO", "falhou": "FALHOU", "confirmacao": "AGUARDANDO CONFIRMAÇÃO DO CLIENTE (NÃO foi feito)",
            "invalida": "NÃO EXECUTADA (inválida)", "recusada": "NÃO EXECUTADA (fora do catálogo)"}
     linhas = []
@@ -160,6 +160,16 @@ def resultados_em_texto(itens: list) -> str:
             linhas.append(f"- PRECISA DO CLIENTE: {i.texto}")
             continue
         linhas.append(f"- {rot.get(i.estado, i.estado)}: {chamada_em_texto(i.acao, i.argumentos)} → {i.texto}")
+    if anteriores:
+        atuais = {(i.acao, tuple(sorted(i.argumentos.items()))) for i in itens}
+        passados = [
+            f"- JÁ OBTIDO EM TURNO ANTERIOR ({chamada_em_texto(f['acao'], f['argumentos'])}): {f['texto']}"
+            for f in anteriores
+            if f["estado"] == "feito" and f["acao"] != "pedir_dado"
+            and (f["acao"], tuple(sorted(f["argumentos"].items()))) not in atuais
+        ]
+        if passados:
+            linhas.extend(passados)
     return "\n".join(linhas)
 
 

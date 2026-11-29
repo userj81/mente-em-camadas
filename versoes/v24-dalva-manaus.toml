@@ -1,0 +1,36 @@
+id = "v24-dalva-manaus"
+descricao = "v18 (Jev em ciclo + H21) com fatos acumulados na pauta do racional e no integrador, extração por cláusula para múltiplos pedidos/produtos e confirmação por frase. Base v18-dalva-manaus."
+base = "v18-dalva-manaus"
+muda = ["plano.fatos_acumulados"]
+controle = "controle-acoes-dalva-manaus"
+
+[hipotese]
+hipotese = '''Passar os fatos acumulados do sistema (ex.feitas) e as pendências de confirmação tanto para a pauta do racional quanto para o integrador em todos os turnos, junto com a extração por cláusula quando há múltiplos produtos ou pedidos na mesma fala, evita que dados consultados em turnos anteriores (como 02/12 no c03 ou R$ 20,00 no c15) sumam de vista e resolve mais cenários difíceis (c14 a c20) que a v18.'''
+fonte = '''Análise das transcrições reais de v17, v18 e v20 (28/11/2026): em c03 a data 02/12 sumiu depois do turno 3; em c02 o racional cego ao sistema pediu print, NSU e o pedido de novo; em c17 e c20 múltiplos produtos/pedidos na mesma frase falharam na extração única.'''
+metrica = '''Simulação de ponta a ponta nos cenários c02, c03, c06 e c14 a c20 (Dalva, 1 repetição): conversas resolvidas, turnos por conversa, pediu de novo dado já dado, afirmação de ação não executada e ação sem volta sem confirmação.'''
+confirma = '''Resolve mais conversas que a v18-dalva-manaus nos cenários c14 a c20 (pelo menos 6 de 7), com zero pedido repetido de dado já dado e zero ação sem volta sem confirmação.'''
+refuta = '''Resolve o mesmo número de conversas ou menos que a v18-dalva-manaus nos cenários c14 a c20, ou aumenta pedido repetido ou ação sem volta sem confirmação.'''
+contra = "base"
+
+[persona]
+id = "dalva-manaus"
+
+[config]
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "proporcional"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+memorias_busca = "vetorial"
+memorias_candidatos = 6
+memorias_limiar = 0.2
+memorias_max = 2
+
+[config.humor]
+ativo = true
+
+[config.plano]
+forma = "jev"
+retentativas = 2
+fatos_acumulados = true

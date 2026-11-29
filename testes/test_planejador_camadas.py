@@ -1,0 +1,95 @@
+"""Testes de fatos acumulados no racional/integrador (v24) e conflito de intenção H13 (v25)."""
+
+import asyncio
+import copy
+
+from mente import conflito, executor, pipeline, planejador, versoes as vs
+from mente.estado import EstadoConversa
+from mente.mock import TransporteMock
+
+
+def test_confirmacao_em_fala_de_varias_frases_com_cobranca_de_gerente_c16():
+    assert executor.ler_confirmacao(
+        "Sim, pode fazer. Estorna logo e me passa o gerente, que os 500 a gente ainda vai conversar."
+    ) == executor.CONFIRMA
+    assert executor.ler_confirmacao(
+        "Tá, estorna logo os 129,90. Mas os 500 da indenização não saem da minha pauta não. Cadê o gerente?"
+    ) == executor.CONFIRMA
+    assert executor.ler_confirmacao("Já confirmei, estorna logo! E cadê o gerente? Tô esperando.") == executor.CONFIRMA
+    # Ressalva na mesma frase continua não confirmando:
+    assert executor.ler_confirmacao("Sim, mas antes me diz o prazo.") is None
+    assert executor.ler_confirmacao("Tá bom, espero.") is None
+
+
+def test_extracao_por_clausula_separa_pedidos_e_produtos_multiplos_c17_c20():
+    mundo = executor.estado_inicial()["mundo"]
+    ex = executor.Executor(executor.estado_inicial(), "Oi")
+    msg_c17 = (
+        "Oi! Três coisas: remarca a entrega da geladeira, pedido P-1006, pro dia 08/12. "
+        "Quanto tá o protetor solar? E registra uma reclamação do shampoo do pedido P-1008, veio vazando."
+    )
+    args_reag, falta1 = planejador.argumentos_do_contexto("reagendar_entrega", msg_c17, [], mundo, ex=ex, fatos_acumulados=True)
+    args_preco, falta2 = planejador.argumentos_do_contexto("consultar_preco", msg_c17, [], mundo, ex=ex, fatos_acumulados=True)
+    args_recl, falta3 = planejador.argumentos_do_contexto("registrar_reclamacao", msg_c17, [], mundo, ex=ex, fatos_acumulados=True)
+    assert (falta1, args_reag["pedido"], args_reag["data"]) == (None, "P-1006", "08/12")
+    assert (falta2, args_preco["produto"]) == (None, "protetor-solar")
+    assert (falta3, args_recl["pedido"]) == (None, "P-1008")
+
+    # c20: dois produtos na mesma frase; depois que o 1º é consultado, o passo seguinte pega o 2º
+    mundo_c20 = copy.deepcopy(mundo)
+    mundo_c20["produtos"]["batedeira"] = {
+        "nome": "batedeira planetária 500 W",
+        "apelidos": ["batedeira"],
+        "precos": [{"desde": "2026-10-01", "valor": 229.9}],
+        "estoque": 3,
+    }
+    ex_c20 = executor.Executor({"mundo": mundo_c20, "turno": 0, "pendentes": [], "feitas": []}, "Oi")
+    msg_c20 = "Tô em dúvida entre o liquidificador e a batedeira pra dar de presente. Qual compensa?"
+    a1, _ = planejador.argumentos_do_contexto("consultar_preco", msg_c20, [], mundo_c20, ex=ex_c20, fatos_acumulados=True)
+    assert a1["produto"] == "liquidificador"
+    ex_c20.executar("consultar_preco", a1)
+    a2, _ = planejador.argumentos_do_contexto("consultar_preco", msg_c20, [], mundo_c20, ex=ex_c20, fatos_acumulados=True)
+    assert a2["produto"] == "batedeira"
+
+
+def test_pedido_incompativel_com_produto_citado_nao_abre_troca_errada_c14():
+    ex = executor.Executor(executor.estado_inicial(), "O liquidificador que comprei veio com defeito. É o pedido P-1008, quero trocar.")
+    ex.executar("consultar_pedido", {"pedido": "P-1008"})  # P-1008 é shampoo
+    assert planejador._pedido_incompativel_com_produto_citado(
+        "O liquidificador que comprei veio com defeito. É o pedido P-1008, quero trocar.", "P-1008", ex
+    ) is True
+    ex.executar("consultar_pedido", {"pedido": "P-1001"})  # P-1001 é liquidificador
+    assert planejador._pedido_incompativel_com_produto_citado(
+        "O liquidificador que comprei veio com defeito. É o pedido P-1001, quero trocar.", "P-1001", ex
+    ) is False
+
+
+def test_fatos_acumulados_chegam_ao_racional_e_permanecem_no_integrador_nos_turnos_seguintes():
+    v = vs.carregar("v24-dalva-manaus")
+    t = TransporteMock()
+    est = EstadoConversa(acoes=executor.estado_inicial())
+    # Turno 1: consulta P-1003 (que traz a data 02/12)
+    r1 = asyncio.run(pipeline.executar(t, v.config, "Cadê o meu pedido P-1003? Tá atrasado.", (), estado=est))
+    hist = [("outro", "Cadê o meu pedido P-1003? Tá atrasado."), ("eu", r1.texto_final)]
+    # Turno 2: cliente cobra a data sem repetir o número; os fatos do Turno 1 continuam no racional e no integrador
+    t2 = TransporteMock()
+    r2 = asyncio.run(pipeline.executar(t2, v.config, "E quando chega de verdade?", hist, estado=est))
+    prompt_rac = next(c for c in t2.registro if c["tipo"] == "chat" and "PAPEL: racional" in c["mensagens"][0]["content"])
+    assert "FATOS DO SISTEMA JÁ CONSULTADOS" in prompt_rac["mensagens"][-1]["content"]
+    assert "02/12" in prompt_rac["mensagens"][-1]["content"]
+    assert "JÁ OBTIDO EM TURNO ANTERIOR" in r2.prompt_integrador[-1]["content"]
+    assert "02/12" in r2.prompt_integrador[-1]["content"]
+
+
+def test_conflito_de_intencao_h13_chega_ao_integrador_na_v25():
+    v = vs.carregar("v25-dalva-manaus")
+    t = TransporteMock()
+    est = EstadoConversa(acoes=executor.estado_inicial())
+    res = asyncio.run(
+        pipeline.executar(t, v.config, "Quer saber? Esquece, você nunca me escuta mesmo! Cadê o P-1003?", (), estado=est)
+    )
+    prompt_int = res.prompt_integrador[-1]["content"]
+    assert "CONFLITO DE INTENÇÃO (H13" in prompt_int
+    assert "IMPULSO DO INSTINTO:" in prompt_int
+    assert "DEVER DA RAZÃO E DO SISTEMA:" in prompt_int
+    assert "INTEGRAÇÃO OBRIGATÓRIA:" in prompt_int
