@@ -25,7 +25,7 @@ conta como prova.
 | H15 | O limite de tamanho da fala deveria depender da persona | voto de 28/11 | não testada | Observado depois do voto: Dalva 4 × 0 pelo limite, Helena 0 × 3 | Limite por persona × limite único |
 | H16 | Um banco maior (mais neurônios) melhora o que a mente associa e como fala | idealizador | não testada | 500 conceitos: pertinentes na leitura, com sinônimos ocupando as abas | 500 × 2.000 conceitos nas mesmas mensagens; depois voto |
 | H17 | O que acende deve mudar o estado de quem fala sem ser dito em palavras a ele | voto de 28/11 | em construção | Observado depois do voto do lote 5 | Abas só no painel × abas também na fala |
-| H18 | Um agente que planeja a solução, com ações executadas, resolve melhor que um modelo único com as mesmas ações | idealizador | em construção | Sem experimento | Gabarito de situações: ações certas, ações indevidas, tempo e custo |
+| H18 | Um agente que planeja a solução (modelo, neurônios do Jev ou os dois), com ações executadas, resolve melhor que um modelo único com as mesmas ações | idealizador | em construção | Sem experimento; as baterias atuais não medem situação inteira | Simulação de ponta a ponta: problema resolvido, ações indevidas, turnos, tempo e custo |
 
 ## Decisões de arquitetura já medidas
 

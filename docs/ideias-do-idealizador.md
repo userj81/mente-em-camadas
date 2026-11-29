@@ -162,3 +162,15 @@ gabarito, contra um modelo único com o mesmo catálogo.
 > Não esquecer de evoluir também a quantidade de conceitos.
 
 → H16: banco de cerca de 2.000 conceitos em construção; é rotulado e medido assim que ficar pronto.
+
+## Situações inteiras e o Jev resolvendo (28/11/2026)
+
+> Esses testes são muito simples. Eles não fazem uma simulação completa, de ponta a ponta, de alguma situação. Isso a
+> gente não mediu.
+
+→ Procede: nas baterias, as falas do interlocutor são escritas antes e não reagem ao que a mente responde. Em
+construção: um simulador em que o outro lado reage, com sucesso conferido pelo estado final do mundo simulado.
+
+> Dá para usar o próprio Jev para pensar também nas questões resolutivas.
+
+→ Entra na H18: a cada passo, neurônios do Jev decidem que ação disparar, que dado falta e se o problema foi resolvido.
