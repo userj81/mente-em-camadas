@@ -28,6 +28,8 @@ registro e não conta como prova. Hipóteses sobre soar como gente ficam sem tes
 | H18 | Um agente que planeja a solução (modelo, neurônios do Jev ou os dois), com ações executadas, resolve melhor que um modelo único com as mesmas ações | idealizador | em construção | Sem experimento; as baterias atuais não medem situação inteira | Simulação de ponta a ponta: problema resolvido, ações indevidas, turnos, tempo e custo |
 | H19 | Neurônios de fala (e uma só conta de ativação para conceito, memória, fala e ação) respondem mais rápido e mais barato sem resolver pior | idealizador | não testada | Sem experimento | Na simulação: turnos respondidos por fala acesa, resolução, repetição, tempo e custo |
 | H20 | Bancos de conceitos de atendimento, venda e da própria persona resolvem mais situações que o banco geral | idealizador | não testada | Banco geral v2 rotulado (2.076 conceitos, US$ 0,046) | Simulação: resolvido, objeção contornada sem mentir, ações indevidas |
+| H21 | Diante de falha de ferramenta, avisar, tentar de novo e, se persistir, passar para humano resolve mais e frustra menos que só relatar o problema | idealizador | em construção | Sem experimento | Simulação com falhas injetadas: problema apresentado sem saída, resolvido, desistência |
+| H22 | Banco de conceitos tirado do histórico de atendimento de uma empresa resolve mais situações dessa empresa que o banco geral | idealizador | não testada | Sem experimento | Ferramenta provada com histórico inventado; dado real só fora do repositório |
 
 ## Decisões de arquitetura já medidas
 

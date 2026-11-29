@@ -200,3 +200,23 @@ acerto nas situações resolvidas. Fala que passa de um limiar alto pode sair di
 → Virou a hipótese H20. Bancos por camada: o geral (v2), um de atendimento (técnicas, caminhos de resolução, objeções e
 como responder, cada item com quando se aplica) e um da persona (o que ela viveu e sabe). Medida na simulação de ponta a
 ponta, contra o banco geral: problema resolvido, objeção contornada sem mentir, ações indevidas.
+
+## Quando a ferramenta falha, não parar no problema (28/11/2026)
+
+> Quando a IA vai buscar um produto no estoque e dá problema, ela diz "deu um problema aqui" e não fala mais nada. Se tem
+> uma coisa que chateia um cliente é apresentar só o problema e parar. O certo é: "Opa, vou puxar aqui certinho para você,
+> me dá um momentinho", tentar de novo e, se não der, chamar um humano. Essa destreza de pensamento enriquece muito o
+> atendimento.
+
+→ Virou a hipótese H21. O mundo simulado injeta falhas (falha uma vez, falha sempre, demora) e o código conta "problema
+apresentado sem saída": avisou do problema sem tentar de novo, sem alternativa, sem voltar depois do "um momentinho" e
+sem passar para humano.
+
+## Conceitos tirados do histórico de atendimento de uma empresa (28/11/2026)
+
+> Uma ideia de conceitos treinados no histórico de atendimentos de determinada empresa, para a mente ter o contexto da
+> empresa.
+
+→ Virou a hipótese H22. O que se extrai do histórico: produtos e problemas frequentes, objeções e o que as resolveu,
+jeito de falar da casa. Os dados de uma empresa nunca entram neste repositório público: aqui fica só a ferramenta,
+provada com um histórico inventado.
