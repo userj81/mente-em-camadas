@@ -36,22 +36,47 @@ function ajustar() {
 addEventListener('resize', ajustar);
 ajustar();
 
-let cabeca = null, raiz = null, indice = {};
-const nomeNoArquivo = (n) => n.replace(/Left$/, '_L').replace(/Right$/, '_R');
-
-new GLTFLoader()
+let cabeca = null, raiz = null;
+const malhas = []; // [{ malha, indice: { nomeDoCanal: posição } }]
+const canal = (n) => n.replace('blendShape1.', '').replace(/_L$/, 'Left').replace(/_R$/, 'Right');
+const carregador = new GLTFLoader()
   .setKTX2Loader(new KTX2Loader().setTranscoderPath('./vendor/three/examples/jsm/libs/basis/').detectSupport(renderer))
-  .setMeshoptDecoder(MeshoptDecoder)
-  .load('./vendor/facecap.glb', (gltf) => {
-    raiz = gltf.scene;
-    cena.add(raiz);
-    raiz.traverse((o) => {
-      if (o.isMesh && o.morphTargetDictionary && Object.keys(o.morphTargetDictionary).length > 40) cabeca = o;
-    });
-    for (const [k, i] of Object.entries(cabeca.morphTargetDictionary)) indice[k.replace('blendShape1.', '')] = i;
-    $('fase').textContent = 'pronto';
-    iniciar();
-  }, undefined, (e) => { $('erro').textContent = 'Não consegui carregar o rosto. Rode baixar.sh na pasta da página.'; console.error(e); });
+  .setMeshoptDecoder(MeshoptDecoder);
+
+function receber(gltf, ajustarTamanho) {
+  raiz = new THREE.Group();
+  raiz.add(gltf.scene);
+  cena.add(raiz);
+  gltf.scene.traverse((o) => {
+    if (!o.isMesh) return;
+    if (o.morphTargetDictionary) {
+      const indice = {};
+      for (const [k, i] of Object.entries(o.morphTargetDictionary)) indice[canal(k)] = i;
+      malhas.push({ malha: o, indice });
+      if (!cabeca || Object.keys(indice).length > Object.keys(cabeca.morphTargetDictionary).length) cabeca = o;
+    }
+    // pele, olhos e dentes são opacos; cabelo, cílios e sobrancelhas são recortados pela transparência da textura
+    // pele e dentes opacos; no olho o recorte tira a córnea e mostra a íris; cabelo recortado; cílio e sobrancelha suaves
+    const suave = /cilios|sobrancelhas/.test(o.name), recorte = /cabelo|olhos/.test(o.name);
+    Object.assign(o.material, { transparent: suave, depthWrite: !suave, alphaTest: recorte ? 0.5 : (suave ? 0.02 : 0),
+      side: o.name === 'cabelo' || suave ? THREE.DoubleSide : THREE.FrontSide });
+    if (suave) o.renderOrder = 2;
+    if (o.name === 'cabelo') { o.material.color.set(0x4a3426); o.material.roughness = 0.75; } // a textura vem clara, para tingir
+    if (o.name === 'sobrancelhas') o.material.alphaTest = 0.01;
+  });
+  if (ajustarTamanho) { // cabeça gerada no Blender: centraliza e põe na altura que a câmera espera
+    const caixa = new THREE.Box3().setFromObject(cabeca), tam = caixa.getSize(new THREE.Vector3()), meio = caixa.getCenter(new THREE.Vector3());
+    const k = 4.0 / tam.y; // o corte dos ombros fica fora do quadro
+    gltf.scene.scale.setScalar(k);
+    gltf.scene.position.set(-meio.x * k, 1.7 - caixa.max.y * k, -meio.z * k);
+  }
+  $('fase').textContent = 'pronto';
+  iniciar();
+}
+const semRosto = (e) => { $('erro').textContent = 'Não consegui carregar o rosto. Veja o README da pasta da página.'; console.error(e); };
+const boneco = () => carregador.load('./vendor/facecap.glb', (g) => receber(g, false), undefined, semRosto);
+if (param.get('modelo') === 'boneco') boneco();
+else carregador.load('./vendor/cabeca.glb', (g) => receber(g, true), undefined, boneco);
 
 // ---------- turno ----------
 let turno = null, t0 = 0, audio = null, tocando = false;
@@ -69,10 +94,9 @@ function aplicar(t) {
   for (const n in alvo) alvo[n] = 0;
   for (const [n, v] of Object.entries(q.blendshapes)) alvo[n] = v;
   if (cabeca) {
-    cabeca.morphTargetInfluences.fill(0);
-    for (const [n, v] of Object.entries(alvo)) {
-      const i = indice[nomeNoArquivo(n)];
-      if (i !== undefined) cabeca.morphTargetInfluences[i] = v;
+    for (const { malha, indice } of malhas) {
+      malha.morphTargetInfluences.fill(0);
+      for (const [n, v] of Object.entries(alvo)) if (indice[n] !== undefined) malha.morphTargetInfluences[indice[n]] = v;
     }
     raiz.rotation.set(rad(q.cabeca.baixo_graus || 0), rad(q.cabeca.lado_graus || 0), rad(q.cabeca.inclina_graus || 0));
   }

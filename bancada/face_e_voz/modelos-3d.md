@@ -62,3 +62,18 @@ racional chega).
 - [TalkingHead, README](https://unpkg.com/@met4citizen/talkinghead@1.7.0/README.md)
 - [Comparação de soluções de sincronia labial](https://osmurshed.github.io/lip-sync-test/lipsync_solutions_comparison.html)
 - [FLAME](https://flame.is.tue.mpg.de/)
+
+## Cabeça em uso desde 29/11/2026: gerada no Blender com o MakeHuman
+
+O boneco de exemplo foi julgado robotizado pelo idealizador. A página passou a carregar uma cabeça com pele, olhos,
+dentes, língua, cílios, sobrancelhas e cabelo, montada por [`modelo/montar_cabeca.py`](modelo/montar_cabeca.py).
+
+- **Ferramentas:** Blender com o complemento MPFB (GPL-3.0) e três pacotes do MakeHuman: `makehuman_system_assets`,
+  `skins01` e `faceunits01`. O site do MakeHuman declara os três como CC0.
+- **Canais:** os mesmos 52 do padrão ARKit, com os mesmos nomes que `ponte_3d.py` já gera. O MPFB repassa cada canal
+  às peças que precisam acompanhar (o cílio fecha com a pálpebra, o dente de baixo desce com a mandíbula).
+- **Arquivo:** `pagina/vendor/cabeca.glb`, cerca de 13 MB, fora do repositório. Para gerar:
+  `blender --background --python modelo/montar_cabeca.py -- pagina/vendor/cabeca.glb [pele] [cabelo] [olhos]`.
+- **Sem o arquivo**, a página cai no boneco de exemplo. `?modelo=boneco` força o boneco, para comparar.
+- **Limites vistos:** não há rugas de expressão nem pele que desliza; a linha do cabelo é recortada; a malha tem
+  cerca de 4,5 mil vértices na cabeça. Continua abaixo de um MetaHuman, que fica para quando houver máquina.
