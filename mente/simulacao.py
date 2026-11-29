@@ -316,7 +316,7 @@ async def conversar(transporte, v: vs.Versao, cen: dict, rep: int, modelo_client
             res = await pipeline.executar(transporte, cfg, msg, historico, estado=estado)
         turno = {"cliente": msg, "autoriza": autoriza, "fala": res.texto_final, "reflexo": res.reflexo,
                  "rompante": res.rompante, "modo": res.modo, "acoes": res.acoes, "fatos_suspeitos": res.fatos_suspeitos,
-                 "tempo_s": time.perf_counter() - t0, "custo_usd": m.custo,
+                 "cambio": res.cambio, "tempo_s": time.perf_counter() - t0, "custo_usd": m.custo,
                  "feitas_ate_aqui": copy.deepcopy(estado.acoes.get("feitas", []))}
         if res.falas is not None:  # H19: qual fala-modelo foi a mais forte e se foi usada (exemplo de tom ou reflexo)
             turno["falas"] = res.falas

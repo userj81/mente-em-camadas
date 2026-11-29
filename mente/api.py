@@ -90,6 +90,8 @@ def conversar(corpo: dict, fabrica, publicador=None) -> dict:
             out["acoes"] = [{"acao": i["acao"], "argumentos": i["argumentos"], "estado": i["estado"]} for i in res.acoes["itens"]]
         if res.analise and res.analise.abas_resumo and res.analise.abas_resumo.get("elixir"):
             out["elixir"] = res.analise.abas_resumo["elixir"]
+        if res.cambio is not None:
+            out["cambio"] = res.cambio
         return out
     finally:
         con.close()

@@ -1,8 +1,8 @@
 # Estado Atual do Projeto — Mente em Camadas
 
-> **Data de corte:** 29/11/2026 (atualizado pós-merge `bancada/face-e-voz` → `main`, camada motora contínua, músculos e vídeo real com som) · **Branch pública:** `main` (`userj81/mente-em-camadas`)  
-> **Suíte de testes:** `1.251` testes Python (`1.183` mente + `68` bancada face/voz) + `6` testes Elixir/OTP (`elixir_mente`) + `2` testes `elixir_nx` passando (`0` falhas) · `gitleaks` limpo.  
-> **Orçamento:** LLM ~**US$ 4,38** / **US$ 5,00** (~US$ 0,62 livres) · Voz ~**US$ 0,30** / **US$ 2,00** (~US$ 1,70 livres).
+> **Data de corte:** 29/11/2026 (atualizado pós-`H26` Câmbio Automático `12B ↔ GPT-4o`) · **Branch pública:** `main` (`userj81/mente-em-camadas`)  
+> **Suíte de testes:** `1.268` testes Python (`1.200` mente + `68` bancada face/voz) + `6` testes Elixir/OTP (`elixir_mente`) + `2` testes `elixir_nx` passando (`0` falhas) · `gitleaks` limpo.  
+> **Orçamento:** LLM ~**US$ 4,79** / **US$ 5,00** (~US$ 0,21 livres) · Voz ~**US$ 0,30** / **US$ 2,00** (~US$ 1,70 livres).
 
 ---
 
@@ -69,6 +69,8 @@ Separamos rigorosamente **o que o código já provou**, **o que tem sinal forte 
 | `v30-dalva` | `v26-dalva` | `conceitos_busca = "elixir_jev"` (ponte Elixir/OTP online) | `25/25 (100%)` em `c01..c25` · `6,05 s/turno` · `0` proibidos |
 | `v31-dalva` | `v30-dalva` | `modelo_integrador/racional = "mistralai/mistral-nemo"` (`H23`) | `16/21 (76%)` vs `3/21 (14%)` do mesmo 12B sozinho (`+62 pp`) |
 | `v32-dalva` | `v30-dalva` | `plano.sem_complemento = true` (ablação arquitetural pura, zero regexes extras) | **`15/15 (100%)`** em `c21..c25` · `4,77 s/turno` · `1,60` turnos/conv. · validada ao vivo na API |
+| `v33-cambio` | `v31-dalva` | `cambio.ativo = true` (`H26`: 1ª marcha `12B` ↔ 2ª marcha `GPT-4o`) | **`9/10 (90%)`**, `0` proibidos, 50% em 1ª marcha, **−40,5% custo** vs `v34` e **+20 pp / −41% custo** vs `GPT-4o` sozinho |
+| `v34-grande` | `v30-dalva` | `openai/gpt-4o` em 100% dos turnos nas camadas | **`9/10 (90%)`**, `0` proibidos, `0` "um momento" (`US$ 0,1380` vs `7/10`, `1` proibido, `US$ 0,1391` do `GPT-4o` sozinho) |
 
 ---
 

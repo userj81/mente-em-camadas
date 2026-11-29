@@ -1,0 +1,55 @@
+id = "v33-cambio-dalva-manaus"
+descricao = "H26 (Câmbio Automático em duas marchas): 1ª marcha em mistralai/mistral-nemo (12B) nos turnos limpos da via rápida; sobe automaticamente para 2ª marcha em openai/gpt-4o em tensão emocional alta, rompante, conflito, atrito operacional ou caso aberto sem via rápida. Base v31-dalva-manaus."
+base = "v31-dalva-manaus"
+muda = ["cambio.ativo", "cambio.modelo_grande", "plano.retentativas"]
+controle = "controle-grande-dalva-manaus"
+
+[hipotese]
+hipotese = '''H26: o roteamento cognitivo em duas marchas (12B barato na 1ª marcha + GPT-4o na 2ª marcha acionado só por sinais internos da mente) atinge a mesma resolução e segurança (0 ações proibidas) de rodar GPT-4o em 100% dos turnos nas camadas (v34), superando o GPT-4o sozinho (controle-grande) e custando significativamente menos que a v34.'''
+fonte = '''Discussão arquitetural com o idealizador (29/11/2026): combinar modelo grande com a estrutura em camadas só nos turnos em que nuance ou raciocínio aberto fazem diferença.'''
+metrica = '''Simulação controlada nos 7 casos difíceis (c14..c20, 2 repetições = 14 conversas/versão): resolvidas, ações proibidas, % de turnos em 1ª vs 2ª marcha, tempo/turno e custo total.'''
+confirma = '''v33 empata ou supera controle-grande em resolução com 0 ações proibidas, economizando >= 25% de custo de versão frente à v34 (GPT-4o em 100%).'''
+refuta = '''v33 degrada resolução abaixo da v31 (76%), comete ação proibida ou não economiza frente à v34.'''
+contra = "base"
+
+[persona]
+id = "dalva-manaus"
+
+[config]
+modelo_racional = "mistralai/mistral-nemo"
+modelo_integrador = "mistralai/mistral-nemo"
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "proporcional"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+memorias_busca = "vetorial"
+memorias_candidatos = 6
+memorias_limiar = 0.2
+memorias_max = 2
+conflito_intencao = true
+via_rapida = "pauta_do_plano"
+banco_conceitos = true
+conceitos_id = "v2"
+conceitos_busca = "elixir_jev"
+abas_inibir_parecidos = true
+abas_na_fala = false
+
+[config.humor]
+ativo = true
+
+[config.plano]
+forma = "jev"
+passos_max = 4
+retentativas = 1
+fatos_acumulados = true
+
+[config.cambio]
+ativo = true
+modelo_grande = "openai/gpt-4o"
+limiar_conflito = 0.35
+limiar_tensao = 0.60
+subir_sem_via_rapida = true
+subir_em_rompante = true
+subir_em_negacao = true

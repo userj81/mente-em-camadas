@@ -182,6 +182,11 @@ class Config:
         "forma": "nenhuma", "banco": "falas-v1", "candidatos": 24, "limiar_exemplo": 0.35, "limiar_reflexo": 0.85,
         "cansaco_turnos": 3, "filtrar_reflexo": False,
         "pesos": {"relevancia": 0.40, "proximidade": 0.25, "sintonia": 0.15, "historico": 0.20, "cansaco": 0.30}})
+    # H26 (cambio.py): câmbio automático em duas marchas. 1ª marcha = modelo leve (modelo_racional/integrador);
+    # 2ª marcha = modelo_grande nos turnos de alta tensão emocional, rompante, conflito, atrito operacional ou caso aberto.
+    cambio: dict = field(default_factory=lambda: {
+        "ativo": False, "modelo_grande": "", "limiar_conflito": 0.35, "limiar_tensao": 0.60,
+        "subir_sem_via_rapida": True, "subir_em_rompante": True, "subir_em_negacao": True})
 
     def __post_init__(self) -> None:
         if self.reavaliar and self.reavaliacao == "desligada":
@@ -221,6 +226,11 @@ class Config:
             raise ValueError("conflito_intencao só vale no modo em camadas")
         if self.via_rapida != "nenhuma" and (self.modo_geracao != "camadas" or self.plano["forma"] not in ("llm", "jev", "llm_jev")):
             raise ValueError("via_rapida exige modo em camadas com planejador (llm, jev ou llm_jev)")
+        if self.cambio.get("ativo"):
+            if self.modo_geracao != "camadas":
+                raise ValueError("cambio.ativo só vale no modo em camadas")
+            if not str(self.cambio.get("modelo_grande", "")).strip():
+                raise ValueError("cambio.ativo exige cambio.modelo_grande")
         self._validar_atendimento_e_falas()
         if self.banco_conceitos and self.modo_geracao != "camadas":
             raise ValueError("banco_conceitos só vale no modo em camadas")

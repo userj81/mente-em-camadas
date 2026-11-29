@@ -1,0 +1,25 @@
+id = "controle-grande-dalva-manaus"
+descricao = "Controle de modelo grande de fronteira sozinho (openai/gpt-4o, plano unico) para comparação simétrica com v33 (câmbio) e v34 (GPT-4o nas camadas). Base controle-acoes-dalva-manaus."
+base = "controle-acoes-dalva-manaus"
+muda = ["modelo_controle"]
+controle = "controle-acoes-dalva-manaus"
+
+[hipotese]
+hipotese = '''Linha de base H26: medir o mesmo openai/gpt-4o sozinho nos casos difíceis c14..c20 contra v33 (câmbio 12B+GPT-4o) e v34 (GPT-4o nas camadas).'''
+fonte = '''Comparativo controlado H26 (29/11/2026).'''
+metrica = '''Simulação em c14..c20 (2 repetições = 14 conversas): resolvidas, ações proibidas, 'um momento' sem voltar, turnos/conv e custo.'''
+confirma = '''Serve como referência do modelo grande puro.'''
+refuta = '''N/A (linha de base).'''
+contra = "base"
+
+[persona]
+id = "dalva-manaus"
+
+[config]
+modo_geracao = "controle_persona"
+personagem_em = "ambos"
+memorias = "ligadas"
+modelo_controle = "openai/gpt-4o"
+
+[config.plano]
+forma = "unico"

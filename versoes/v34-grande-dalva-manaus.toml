@@ -1,0 +1,46 @@
+id = "v34-grande-dalva-manaus"
+descricao = "Referência de teto H26: mesma arquitetura completa da v30 (Elixir + Jev + Executor + H13 + Via Rápida) usando openai/gpt-4o em 100% dos turnos. Base v30-dalva-manaus."
+base = "v30-dalva-manaus"
+muda = ["modelo_racional", "modelo_integrador", "plano.retentativas"]
+controle = "controle-grande-dalva-manaus"
+
+[hipotese]
+hipotese = '''Referência superior de H26: colocar openai/gpt-4o dentro das camadas (Elixir + Jev + Executor + H13) supera o mesmo openai/gpt-4o sozinho em segurança (0 ações proibidas, 0 'um momento' sem voltar) e resolução nos casos difíceis c14..c20.'''
+fonte = '''Comparativo controlado H26 (29/11/2026).'''
+metrica = '''Simulação em c14..c20 (2 repetições = 14 conversas): resolvidas, ações proibidas, 'um momento' sem voltar, turnos/conv e custo.'''
+confirma = '''v34 supera controle-grande em resolução ou segurança (0 proibidos e 0 'um momento').'''
+refuta = '''controle-grande empata em tudo com custo menor.'''
+contra = "base"
+
+[persona]
+id = "dalva-manaus"
+
+[config]
+modelo_racional = "openai/gpt-4o"
+modelo_integrador = "openai/gpt-4o"
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "proporcional"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+memorias_busca = "vetorial"
+memorias_candidatos = 6
+memorias_limiar = 0.2
+memorias_max = 2
+conflito_intencao = true
+via_rapida = "pauta_do_plano"
+banco_conceitos = true
+conceitos_id = "v2"
+conceitos_busca = "elixir_jev"
+abas_inibir_parecidos = true
+abas_na_fala = false
+
+[config.humor]
+ativo = true
+
+[config.plano]
+forma = "jev"
+passos_max = 4
+retentativas = 1
+fatos_acumulados = true

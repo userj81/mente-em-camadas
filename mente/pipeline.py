@@ -20,7 +20,7 @@ import re
 import time
 from dataclasses import dataclass, field
 
-from . import ativacao, atendimento, conflito, controle as controle_mod, controle_acoes, estado as estado_mod, eventos as ev_mod, falas as falas_mod, higiene, instinto, integrador, memoria, personagem, planejador, racional, racional_informado, sensibilidade as sens_mod, voz_interior as voz_mod
+from . import ativacao, atendimento, cambio as cambio_mod, conflito, controle as controle_mod, controle_acoes, estado as estado_mod, eventos as ev_mod, falas as falas_mod, higiene, instinto, integrador, memoria, personagem, planejador, racional, racional_informado, sensibilidade as sens_mod, voz_interior as voz_mod
 
 _MARCA_INICIAL = re.compile(r"^\s*(\[[^\]\n]{1,20}\])")
 
@@ -102,6 +102,7 @@ class Resultado:
     acoes: dict | None = None  # H18: ações propostas no turno e o que o executor fez (None = versão sem ações)
     atendimento: dict | None = None  # H20: rastro do banco de atendimento (None = versão sem ele)
     falas: dict | None = None  # H19: {"forma", "candidata", "usada": "exemplo" | "reflexo" | None} (None = versão sem falas)
+    cambio: dict | None = None  # H26: {"ativo", "marcha": 1|2, "modelo", "motivos"} (None = câmbio desligado)
 
     @property
     def texto_final(self) -> str:
@@ -135,6 +136,8 @@ class Resultado:
             d["atendimento"] = self.atendimento
         if self.falas is not None:
             d["falas"] = self.falas
+        if self.cambio is not None:
+            d["cambio"] = self.cambio
         if a is None:
             d["camadas"] = False
             return d
@@ -256,11 +259,12 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
         tempos["abas"] = time.perf_counter() - t0
         return abas, paineis, resumo, aprendizado
 
-    async def _racional(painel_em_texto: str | None = None, fatos_sistema: str | None = None):
+    async def _racional(painel_em_texto: str | None = None, fatos_sistema: str | None = None, cfg_rac: Config | None = None):
+        c_ef = cfg_rac or cfg
         if painel_em_texto is None:
-            r = await racional.pensar(transporte, cfg, mensagem, historico, fatos_sistema)
+            r = await racional.pensar(transporte, c_ef, mensagem, historico, fatos_sistema)
         else:
-            r = await racional_informado.pensar_informado(transporte, cfg, mensagem, painel_em_texto, historico, fatos_sistema)
+            r = await racional_informado.pensar_informado(transporte, c_ef, mensagem, painel_em_texto, historico, fatos_sistema)
         tempos["racional"] = time.perf_counter() - t0
         return r
 
@@ -317,7 +321,8 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
             t_voz = asyncio.ensure_future(_voz(painel))
         plano = await t_plano if (t_plano is not None and (cfg.plano.get("fatos_acumulados") or cfg.via_rapida == "pauta_do_plano")) else None
         fatos_rac = plano.fatos_racional if plano is not None else None
-        if cfg.via_rapida == "pauta_do_plano" and fatos_rac:
+        usou_via_rapida = bool(cfg.via_rapida == "pauta_do_plano" and fatos_rac)
+        if usou_via_rapida:
             # Duas velocidades (v26): quando o planejador já produziu fatos verificados do sistema, a pauta sai em 0 ms
             vistas: set[str] = set()
             linhas_pauta: list[str] = []
@@ -340,9 +345,12 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
         elif cfg.via_rapida == "paralelo" and t_rac is not None:
             rascunho = await t_rac
         elif cfg.racional_ve_painel:
-            rascunho = await _racional(painel.para_texto(), fatos_rac)
+            dec_rac = cambio_mod.decidir_racional(cfg, painel, plano, usou_via_rapida=False)
+            rascunho = await _racional(painel.para_texto(), fatos_rac, cambio_mod.com_modelo_racional(cfg, dec_rac["modelo"]))
         else:
-            rascunho = await (_racional(None, fatos_rac) if fatos_rac else t_rac)
+            dec_rac = cambio_mod.decidir_racional(cfg, painel, plano, usou_via_rapida=False)
+            cfg_r = cambio_mod.com_modelo_racional(cfg, dec_rac["modelo"])
+            rascunho = await (_racional(None, fatos_rac, cfg_r) if (fatos_rac or dec_rac["marcha"] == 2 or t_rac is None) else t_rac)
         voz = await t_voz if t_voz is not None else None
         abas, paineis, resumo, aprendizado = await t_abas if t_abas is not None else (None, [], None, None)
         acesas, rastro = await _acesas()
@@ -360,6 +368,7 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
     a = Analise(mensagem, list(historico), painel, origem, rascunho, None, marca, tempos, painel_cru, humor_antes, acesas, voz,
                 painel, rastro, abas, paineis, resumo)
     a.plano = plano
+    a._usou_via_rapida = usou_via_rapida  # type: ignore[attr-defined]
     if atend is not None:
         a.orientacoes, a.atendimento_rastro = atend["orientacoes"], atend["rastro"]
         if atend["memorias"]:  # neurônios da persona: juntam-se às memórias acesas (sem repetir)
@@ -446,6 +455,10 @@ async def _falar(transporte: Transporte, cfg: Config, analise: Analise, estado: 
     usada = None
     escolhida = analise.fala_modelo
     f = cfg.falas
+    dec_cambio = cambio_mod.decidir_integrador(
+        cfg, painel, nota, modo, plano, bool(getattr(analise, "_usou_via_rapida", False))
+    )
+    cfg_int = cambio_mod.com_modelo_integrador(cfg, dec_cambio["modelo"])
     if (f["forma"] == "reflexo" and escolhida and escolhida["forca"] >= f["limiar_reflexo"] and escolhida["reflexo_ok"]
             and modo != ROMPANTE and not reavaliado and falas_mod.sem_acao(plano)):
         usada = "reflexo"  # H19 (b): a fala sai direto, sem integrador
@@ -456,7 +469,7 @@ async def _falar(transporte: Transporte, cfg: Config, analise: Analise, estado: 
             usada, exemplo = "exemplo", escolhida["texto"]  # H19 (a): exemplo de tom para o integrador
         h13 = (conflito.conflito_intencao_em_texto(painel, analise.memorias or None, plano.resultados if plano else None)
                if cfg.conflito_intencao else None)
-        fala = await integrador.falar(transporte, cfg, analise.mensagem, rascunho, painel, nota, modo, analise.memorias or None,
+        fala = await integrador.falar(transporte, cfg_int, analise.mensagem, rascunho, painel, nota, modo, analise.memorias or None,
                                       analise.voz_interior, analise.abas or None, plano.resultados if plano else None,
                                       analise.orientacoes, exemplo, h13,
                                       estado.ultima_marca if estado is not None else "")
@@ -500,6 +513,8 @@ async def _falar(transporte: Transporte, cfg: Config, analise: Analise, estado: 
     if f["forma"] != "nenhuma":
         res.falas = {"forma": f["forma"], "candidata": ({k: escolhida[k] for k in ("id", "forca", "componentes", "reflexo_ok")}
                                                          if escolhida else None), "usada": usada}
+    if dec_cambio["ativo"]:
+        res.cambio = dec_cambio
     return res
 
 
