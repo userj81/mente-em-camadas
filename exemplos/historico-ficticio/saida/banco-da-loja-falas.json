@@ -1,0 +1,1370 @@
+{
+ "id": "banco-da-loja-falas",
+ "fontes": [
+  "historico-da-empresa"
+ ],
+ "gerado_por": "python -m mente.historico extrair",
+ "aviso": "Falas do atendimento da empresa, já mascaradas, só de itens que passaram do mínimo de conversas. Nenhuma está marcada como reflexo_ok: a empresa decide, depois de ler, quais podem sair sozinhas.",
+ "itens": [
+  {
+   "id": "f0001",
+   "texto": "Qualquer coisa é só chamar.",
+   "situacao": "Putz, perdi por um dia Valeu, vou ver",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0002"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 8,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0002",
+   "texto": "Sem pressa. Qualquer coisa é só chamar.",
+   "situacao": "Não confio em comprar online, já caí em golpe. Como sei que a loja é de verdade? Hm. Vou pensar.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0005"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 4,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0003",
+   "texto": "Bom dia! Aqui é a <nome>, da Loja Brisa. Sinto muito. Vou consultar a transportadora sobre o rastreio.",
+   "situacao": "Cadê meu pedido? Já era pra ter chegado, rastreio sem atualização.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0035"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 4,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0004",
+   "texto": "Boa tarde! Aqui é a <nome>, da Loja Brisa. Sem problema, vamos trocar. Me passa o número do pedido?",
+   "situacao": "Comprei uma camiseta dry-fit tamanho M e ficou grande. Quero trocar pelo P.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0027"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 3,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0005",
+   "texto": "Bom dia! Aqui é a <nome>, da Loja Brisa. Sinto muito. Pode me mandar uma foto do zíper e o número do pedido?",
+   "situacao": "O zíper da mochila de trilha quebrou com duas semanas de uso. Defeito de fábrica!",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0044"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 3,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0006",
+   "texto": "Bom dia! Aqui é a <nome>, da Loja Brisa. Sinto muito pelo erro. Pode mandar uma foto da etiqueta da camiseta?",
+   "situacao": "veio errado o tamanho da camiseta dry-fit, pedi G e veio M",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0042"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 3,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0007",
+   "texto": "Boa noite! Aqui é a <nome>, da Loja Brisa. Sinto muito mesmo. Vou consultar a transportadora agora e te retorno nesta conversa.",
+   "situacao": "Boa noite, meu pedido atrasou muito, já são 3 semanas.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0039"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 3,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0008",
+   "texto": "Boa tarde! Aqui é a <nome>, da Loja Brisa. Sinto muito. Vou acionar a transportadora com prioridade. Me passa seu telefone pra eles ligarem antes?",
+   "situacao": "O pedido atrasou e a entrega foi marcada duas vezes sem vir ninguém.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0037"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 3,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0009",
+   "texto": "De nada! Qualquer coisa é só chamar.",
+   "situacao": "A garrafa térmica é lavável na máquina? Ah, boa, obrigado.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0021"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0010",
+   "texto": "Sem problema! Fico por aqui. Ajudou?",
+   "situacao": "Ok, vou olhar e decido depois.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0013"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0011",
+   "texto": "Sem problema! Qualquer coisa é só chamar.",
+   "situacao": "ok, obrigada, vou ver aqui",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0008"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0012",
+   "texto": "Ótimo! Ajudou? Qualquer coisa é só chamar.",
+   "situacao": "Perfeito, vou levar então.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0024"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0013",
+   "texto": "Boa escolha! Ajudou? Qualquer coisa é só chamar.",
+   "situacao": "Entendi, vou de cinza.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0025"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0014",
+   "texto": "Enviei no seu e-mail. Ajudou? Qualquer coisa é só chamar.",
+   "situacao": "O meu CEP é <cep>, <endereco>. Quero sim",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0010"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0015",
+   "texto": "Mandei no seu e-mail. Ajudou? Qualquer coisa é só chamar.",
+   "situacao": "Beleza, me manda o cupom",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0022"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0016",
+   "texto": "Na tabela 26,5 cai no 41, isso. Ajudou? Qualquer coisa é só chamar.",
+   "situacao": "Medi aqui, deu 26,5. Então levo o 41 mesmo?",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0007"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0017",
+   "texto": "A de tamanho M serve do 38 ao 42. Ajudou? Qualquer coisa é só chamar.",
+   "situacao": "Vocês tem meia de compressão? Pra corrida de 21 km. 40",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0029"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0018",
+   "texto": "A de um litro é a mais pedida pra trilha. Ajudou? Qualquer coisa é só chamar.",
+   "situacao": "Acho que a de um litro",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0020"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0019",
+   "texto": "Pra uma noite a de 40 litros comporta bem. Ajudou? Qualquer coisa é só chamar.",
+   "situacao": "dois dias, uma noite",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0015"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0020",
+   "texto": "Bom dia! Aqui é a <nome>, da Loja Brisa. Sem problema. Me passa o número do pedido?",
+   "situacao": "Comprei o tênis, ficou grande. Quero trocar o tamanho. Meu <cpf>",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0049"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0021",
+   "texto": "Boa tarde! <nome> aqui, da Loja Brisa. Sinto muito. Pode me mandar uma foto da costura?",
+   "situacao": "A costura da camiseta dry-fit descosturou na primeira lavada, que defeito",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0045"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0022",
+   "texto": "Oi! Aqui é a <nome>, da Loja Brisa. Sem problema, vamos trocar. Qual o número do pedido?",
+   "situacao": "A mochila de trilha que comprei ficou pequena pra mim, queria trocar por uma maior",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0048"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0023",
+   "texto": "Confirmei a duplicidade. Pedi o estorno e o banco mostra na fatura em alguns dias. Ajudou?",
+   "situacao": "Cobraram em dobro o meu pedido, no cartão aparece duas vezes. <cartao> é o cartão. <pedido>",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0053"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0024",
+   "texto": "Bom dia! <nome> aqui, da Loja Brisa. Sinto muito, <nome>. Vou consultar com a transportadora agora.",
+   "situacao": "Bom dia, meu pedido não chegou ainda e já passou do prazo. Meu nome é <nome>, <cpf>.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0032"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0025",
+   "texto": "Oi! Aqui é a <nome>, da Loja Brisa. Sinto muito. Vou acionar a transportadora sobre o rastreio parado.",
+   "situacao": "O rastreio do meu pedido tá parado há 6 dias. Código <rastreio>",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0033"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0026",
+   "texto": "Oi! Aqui é a <nome>, da Loja Brisa. Sinto muito pelo erro. Pode me mandar uma foto da etiqueta da caixa?",
+   "situacao": "Recebi a mochila de trilha, mas a cor veio errada. Pedi azul e veio verde.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0040"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0027",
+   "texto": "Fica à vontade, sem pressa. Se quiser, eu reservo o seu número por um tempo enquanto você decide. Ajudou?",
+   "situacao": "Entendi. Vou pensar e volto, tá?",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0009"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0028",
+   "texto": "Boa noite! <nome> aqui, da Loja Brisa. Sinto muito pela cobrança em duplicidade. Me passa o número do pedido?",
+   "situacao": "Apareceu duas cobranças iguais na minha fatura, duplicada. Foi no pedido de ontem.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0054"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0029",
+   "texto": "Boa tarde! <nome> aqui, da Loja Brisa. Sinto muito pelo erro. Me manda uma foto do produto e da etiqueta, por favor?",
+   "situacao": "Mandaram outro produto, pedi a garrafa térmica de um litro e veio a de meio litro.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0041"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0030",
+   "texto": "Oi! Aqui é a <nome>, da Loja Brisa. Sinto muito. Pode me mandar um vídeo curto da tampa vazando e o número do pedido?",
+   "situacao": "Minha garrafa térmica veio com defeito, a tampa vaza.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0046"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0031",
+   "texto": "Oi! Aqui é a <nome>, da Loja Brisa. Sinto muito pelo atraso. Vou consultar o andamento com a transportadora agora. Um momento.",
+   "situacao": "Meu pedido está atrasado, era pra ter chegado semana passada. <pedido>.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0031"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0032",
+   "texto": "Boa noite! <nome> aqui, da Loja Brisa. Sem problema. Me diz o comprimento do pé em centímetros e eu te falo qual número pedir pela tabela de medidas.",
+   "situacao": "boa noite, quero comprar o tênis de corrida mas não sei qual tamanho pedir, nunca comprei esse modelo",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0014"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0033",
+   "texto": "Bom dia! Aqui é a <nome>, da Loja Brisa. Vou conferir. O cupom vale só pra primeira compra e não soma com promoção. Seu e-mail já tem compra anterior.",
+   "situacao": "O cupom BRISA10 não funcionou no meu carrinho.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0001"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0034",
+   "texto": "Oi! Aqui é a <nome>, da Loja Brisa. Sem problema. Abri a troca pro G. A primeira troca é sem custo de frete e a etiqueta de coleta chega no seu e-mail.",
+   "situacao": "Quero trocar o tamanho da camiseta, ficou pequena. <pedido>",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0051"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0035",
+   "texto": "Boa tarde! Aqui é a <nome>, da Loja Brisa. Sinto muito. Por segurança não precisa mandar o número do cartão, eu confiro pelo pedido. Qual o número do pedido?",
+   "situacao": "Cobraram em dobro o meu pedido, no cartão aparece duas vezes. <cartao> é o cartão.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0053"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0036",
+   "texto": "Bom dia! Aqui é a <nome>, da Loja Brisa. Recomendo lavar à mão com água morna e detergente, porque a máquina pode danificar a vedação da tampa. A tampa sai inteira pra lavar.",
+   "situacao": "A garrafa térmica é lavável na máquina?",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0021"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0037",
+   "texto": "Boa tarde! Aqui é a <nome>, da Loja Brisa. Vou conferir. Esse cupom vale só pra primeira compra e não soma com produto que já está em promoção. A garrafa que você escolheu está em promoção.",
+   "situacao": "Boa tarde, apliquei o cupom BRISA10 e não deu desconto na garrafa térmica.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0023"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0038",
+   "texto": "Fica tranquilo. Pra esse uso o tênis de corrida de amortecimento médio atende bem. Olha a tabela de medidas na página do produto, mede o pé em centímetros e compara com a tabela, não só com o número do outro tênis.",
+   "situacao": "Acho que normal. Corro uns 5 km três vezes por semana.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0007"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0039",
+   "texto": "Bom dia! Aqui é a <nome>, da Loja Brisa. O tecido é leve e respirável. A branca não fica transparente com o corpo seco, mas pode marcar um pouco molhada de suor. Se for pra correr muito, a cinza ou a preta são mais seguras.",
+   "situacao": "A camiseta dry-fit é transparente? Branca.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0025"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0040",
+   "texto": "Bom dia! Aqui é a <nome>, da Loja Brisa. O tecido é resistente à água, aguenta chuva leve, mas não é totalmente impermeável. Pra chuva forte a gente indica a capa de chuva, que vem junto no modelo de 40 litros. Quantos dias você vai ficar fora?",
+   "situacao": "Bom dia, a mochila de trilha é impermeável? Vou fazer uma travessia de dois dias.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0015"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 2,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0041",
+   "texto": "Enviei no seu e-mail. Ajudou?",
+   "situacao": "As duas coisas Pode",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0016"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0042",
+   "texto": "Simulado e no carrinho. Ajudou?",
+   "situacao": "Uma garrafa térmica Pode",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0019"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0043",
+   "texto": "Simulado, o cupom aplicou. Ajudou?",
+   "situacao": "Entendi. Se eu somar a meia? Pode",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0006"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0044",
+   "texto": "Pronto, qualquer coisa é só chamar.",
+   "situacao": "E quando chega? Tá bom, obrigado.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0031"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0045",
+   "texto": "Anotado. Qualquer coisa é só chamar.",
+   "situacao": "Pode sim, meu e-mail é <email>",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0001"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0046",
+   "texto": "Reservei. Qualquer coisa é só chamar.",
+   "situacao": "pode ser, obrigada. Meu telefone é <telefone>",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0014"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0047",
+   "texto": "Aplicado, confere no carrinho. Ajudou?",
+   "situacao": "Hmm. E tem cupom? Quero",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0017"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0048",
+   "texto": "Combinado. Qualquer coisa é só chamar.",
+   "situacao": "Foto enviada, <pedido> Beleza, aguardo",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0043"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0049",
+   "texto": "Boa! Simulei e deixei no carrinho. Ajudou?",
+   "situacao": "Então vou levar mais uma",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0028"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0050",
+   "texto": "Obrigado! Anotei. Qualquer coisa é só chamar.",
+   "situacao": "Então me sinto mais seguro. Meu cpf é <cpf> pra emitir a nota.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0012"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0051",
+   "texto": "Guardei no carrinho. Qualquer coisa é só chamar.",
+   "situacao": "Pode guardar. Me chamo <nome>.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0018"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0052",
+   "texto": "Pronto, simulei e deixei no seu carrinho. Ajudou?",
+   "situacao": "Hm, e parcela em quantas vezes? Pode ser",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0011"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0053",
+   "texto": "Feito, mantive o preço promocional. Qualquer coisa é só chamar.",
+   "situacao": "Então fico com a promoção mesmo.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0023"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0054",
+   "texto": "Pedido de nova tentativa feito com prioridade para a tarde. Ajudou?",
+   "situacao": "Pode sim, estou em casa à tarde.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0035"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0055",
+   "texto": "Reenvio feito, prioridade na expedição. Qualquer coisa é só chamar.",
+   "situacao": "Nossa, ok. Meu email é <email>",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0033"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0056",
+   "texto": "A etiqueta de coleta chega no seu e-mail. Qualquer coisa é só chamar.",
+   "situacao": "Mandei. <pedido>. Ótimo, obrigado.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0040"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0057",
+   "texto": "Pela tabela de medidas, mede o peito em centímetros e compara. Ajudou?",
+   "situacao": "M normalmente, mas depende da marca",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0026"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0058",
+   "texto": "Coleta marcada, a etiqueta vai pro seu e-mail. Qualquer coisa é só chamar.",
+   "situacao": "Segue. <pedido> Que bom. Obrigado",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0044"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0059",
+   "texto": "Reenvio feito com prioridade. Você recebe o novo rastreio por e-mail. Ajudou?",
+   "situacao": "Prefiro o reenvio, ainda quero o produto.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0039"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0060",
+   "texto": "Bom dia! <nome> aqui, da Loja Brisa. Sem problema. Me passa o número do pedido?",
+   "situacao": "Recebi o tênis de corrida mas ficou apertado, não serviu. Quero trocar pelo 42.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0047"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0061",
+   "texto": "Oi! <nome> aqui, da Loja Brisa. Sinto muito pelo erro. Me manda foto da caixa e do tênis?",
+   "situacao": "O tênis de corrida que chegou veio errado, não é o modelo que pedi.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0043"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0062",
+   "texto": "Oi! <nome> aqui, da Loja Brisa. Sinto muito. Vou consultar a transportadora sobre o rastreio.",
+   "situacao": "o rastreio parou em \"em trânsito\" faz 5 dias e o pedido atrasou",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0038"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0063",
+   "texto": "Oi! <nome> aqui, da Loja Brisa. Sinto muito pela espera. Vou consultar a transportadora agora.",
+   "situacao": "Meu pedido não chegou. Fiz há 12 dias.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0036"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0064",
+   "texto": "Oi! <nome> aqui, da Loja Brisa. Sinto muito, entendo a chateação. Me passa o número do pedido?",
+   "situacao": "meu pedido atrasou de novo!! é a segunda vez. quero cancelar",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0034"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0065",
+   "texto": "Boa tarde! Aqui é a <nome>, da Loja Brisa. Claro. Mandei a nota fiscal com o CNPJ no seu e-mail agora.",
+   "situacao": "Preciso da nota fiscal do <pedido> em nome da empresa, <cnpj>.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0003"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0066",
+   "texto": "Entendo. Não tenho como reativar, mas o frete grátis acima de um certo valor continua valendo. Ajudou?",
+   "situacao": "Putz, perdi por um dia",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0002"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0067",
+   "texto": "Oi! <nome> aqui, da Loja Brisa. Sinto muito pela cobrança em duplicidade. Me passa o número do pedido?",
+   "situacao": "Fui cobrado duas vezes no cartão pelo mesmo pedido. Cartão <cartao>, valor <valor> duas vezes.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0052"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0068",
+   "texto": "Abri a troca de tamanho. A primeira troca é sem custo de frete, a etiqueta de coleta vai pro seu e-mail.",
+   "situacao": "Comprei o tênis, ficou grande. Quero trocar o tamanho. Meu <cpf> <numero>",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0049"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0069",
+   "texto": "Oi! Aqui é a <nome>, da Loja Brisa. Temos sim, a meia de compressão gradual. Qual o seu número de calçado?",
+   "situacao": "Vocês tem meia de compressão? Pra corrida de 21 km.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0029"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0070",
+   "texto": "Oi! Aqui é a <nome>, da Loja Brisa. Pra te indicar certinho, você pisa mais para dentro, para fora ou normal?",
+   "situacao": "Oi, bom dia! Queria saber do tênis de corrida, tô na dúvida de numeração. Uso 41 no meu tênis atual.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0007"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0071",
+   "texto": "Então o de corrida é o ideal. Posso te passar o tamanho pela tabela de medidas, é só medir o pé em centímetros.",
+   "situacao": "Mais em rua e praça.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0009"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0072",
+   "texto": "Abri a troca de tamanho pro 42. A primeira troca é sem custo de frete e a etiqueta de coleta chega no seu e-mail.",
+   "situacao": "Recebi o tênis de corrida mas ficou apertado, não serviu. Quero trocar pelo 42. <numero>",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0047"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0073",
+   "texto": "Passei o seu telefone e o pedido de prioridade. Amanhã de manhã eles ligam antes de sair. Qualquer coisa é só chamar.",
+   "situacao": "O pedido atrasou e a entrega foi marcada duas vezes sem vir ninguém. <telefone>",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0037"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0074",
+   "texto": "Boa tarde! <nome> aqui, da Loja Brisa. Se o tênis está sem sinais de uso na sola, dá pra trocar. Pode me mandar uma foto da sola?",
+   "situacao": "O tênis ficou folgado, quero trocar por um número menor. Já usei uma vez só pra testar em casa.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0050"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0075",
+   "texto": "Boa tarde! <nome> aqui, da Loja Brisa. Vou conferir a regra. O cupom é só pra compras acima de um certo valor e o seu carrinho ficou abaixo.",
+   "situacao": "o cupom não deu desconto no tênis de corrida, apareceu \"cupom inválido\".",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0006"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0076",
+   "texto": "Boa noite! <nome> aqui, da Loja Brisa. Sem pressa, fica à vontade. Se quiser, eu guardo a mochila no carrinho com o seu nome pra você não perder.",
+   "situacao": "Gostei da mochila de trilha, mas vou pensar, tá? Preciso falar com meu marido.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0018"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0077",
+   "texto": "Boa tarde! <nome> aqui, da Loja Brisa. Serve sim, a gente tem o modelo com estabilidade pra pisada pronada. Você sabe o número que usa em outros tênis de corrida?",
+   "situacao": "boa tarde, o tênis de corrida serve pra quem tem pisada pronada?",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0008"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0078",
+   "texto": "Oi! Aqui é a <nome>, da Loja Brisa. O de corrida é mais leve e macio pra asfalto, o de trilha tem solado mais aderente pra terra e pedra. Onde você costuma correr?",
+   "situacao": "Olá, tenho interesse no tênis de corrida. Queria entender qual a diferença pro de trilha.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0009"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0079",
+   "texto": "Oi! Aqui é a <nome>, da Loja Brisa. Entendo. Ela tem costura reforçada, garantia contra defeito e dura muitas trilhas, então o custo por uso cai bastante. Dá pra parcelar também.",
+   "situacao": "A mochila de trilha tá cara demais, achei salgado.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0017"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0080",
+   "texto": "Oi! Aqui é a <nome>, da Loja Brisa. O frete depende do CEP e do peso. Se você juntar mais um item no pedido, o frete é agrupado e rende mais. Tem algum outro item que você queria levar?",
+   "situacao": "Quanto custa o frete da mochila de trilha pra Belém? Tá muito caro aqui.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0019"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0081",
+   "texto": "Boa noite! Aqui é a <nome>, da Loja Brisa. Entendo a sua preocupação. A loja tem CNPJ, emite nota fiscal em toda compra e você pode pagar no cartão com proteção. Também tem garantia por escrito.",
+   "situacao": "Não confio em comprar online, já caí em golpe. Como sei que a loja é de verdade?",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0005"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0082",
+   "texto": "Vou consultar com a transportadora. Consta que está no centro de distribuição da sua cidade e sai para entrega amanhã. Se preferir cancelar, eu faço o cancelamento e o estorno, conforme a política.",
+   "situacao": "meu pedido atrasou de novo!! é a segunda vez. quero cancelar <pedido>",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0034"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0083",
+   "texto": "Oi! Aqui é a <nome>, da Loja Brisa. A gente não cobre preço de outro site, mas aqui você tem nota fiscal, garantia, troca facilitada e atendimento depois da compra. Esse outro site tem troca sem custo?",
+   "situacao": "Vi o tênis de corrida mais barato em outro site. Vocês cobrem?",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0013"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0084",
+   "texto": "Boa tarde! <nome> aqui, da Loja Brisa. Entendo bem. Aqui a primeira troca de tamanho é sem custo de frete, e a tabela de medidas ajuda a acertar de primeira. Quer me dizer o comprimento do seu pé em centímetros?",
+   "situacao": "Boa tarde. Tenho receio de errar o tamanho do tênis de corrida comprando online. Já errei antes e perdi dinheiro.",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0012"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  },
+  {
+   "id": "f0085",
+   "texto": "Oi! Aqui é a <nome>, da Loja Brisa. Entendo. Dá pra parcelar no cartão e o tênis tem garantia contra defeito de fábrica, a espuma dura bastante mais que a de tênis mais baratos. Muita gente que corre toda semana acaba gastando menos no fim.",
+   "situacao": "o tênis de corrida tá muito caro, tá <valor>. Tem como melhorar?",
+   "persona": "",
+   "humor": null,
+   "acoes": [],
+   "origem": {
+    "fonte": "historico-da-empresa",
+    "conversa": "c0011"
+   },
+   "usos": 0,
+   "acertos": 0,
+   "ocorrencias": 1,
+   "reflexo_ok": false
+  }
+ ]
+}

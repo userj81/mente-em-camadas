@@ -1,0 +1,297 @@
+{"conversa": "c0001", "autor": "cliente", "texto": "O cupom BRISA10 não funcionou no meu carrinho.", "mes": "2026-10"}
+{"conversa": "c0001", "autor": "atendente", "texto": "Bom dia! Aqui é a <nome>, da Loja Brisa. Vou conferir. O cupom vale só pra primeira compra e não soma com promoção. Seu e-mail já tem compra anterior.", "mes": "2026-10"}
+{"conversa": "c0001", "autor": "cliente", "texto": "Ah. Tem outro cupom?", "mes": "2026-10"}
+{"conversa": "c0001", "autor": "atendente", "texto": "Hoje não tem outro ativo pra você. Posso te avisar quando abrir campanha nova.", "mes": "2026-10"}
+{"conversa": "c0001", "autor": "cliente", "texto": "Pode sim, meu e-mail é <email>", "mes": "2026-10"}
+{"conversa": "c0001", "autor": "atendente", "texto": "Anotado. Qualquer coisa é só chamar.", "mes": "2026-10"}
+{"conversa": "c0002", "autor": "cliente", "texto": "Cupom não aplica na mochila, aparece erro de validade.", "mes": "2026-11"}
+{"conversa": "c0002", "autor": "atendente", "texto": "Oi! <nome> aqui, da Loja Brisa. Vou conferir a regra do cupom. Esse cupom venceu ontem.", "mes": "2026-11"}
+{"conversa": "c0002", "autor": "cliente", "texto": "Putz, perdi por um dia", "mes": "2026-11"}
+{"conversa": "c0002", "autor": "atendente", "texto": "Entendo. Não tenho como reativar, mas o frete grátis acima de um certo valor continua valendo. Ajudou?", "mes": "2026-11"}
+{"conversa": "c0002", "autor": "cliente", "texto": "Valeu, vou ver", "mes": "2026-11"}
+{"conversa": "c0002", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "mes": "2026-11"}
+{"conversa": "c0003", "autor": "cliente", "texto": "Preciso da nota fiscal do <pedido> em nome da empresa, <cnpj>.", "mes": "2026-11"}
+{"conversa": "c0003", "autor": "atendente", "texto": "Boa tarde! Aqui é a <nome>, da Loja Brisa. Claro. Mandei a nota fiscal com o CNPJ no seu e-mail agora.", "mes": "2026-11"}
+{"conversa": "c0003", "autor": "cliente", "texto": "Recebi, obrigado.", "mes": "2026-11"}
+{"conversa": "c0003", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "mes": "2026-11"}
+{"conversa": "c0004", "autor": "cliente", "texto": "Não recebi a nota fiscal da minha compra. Meu e-mail é <email>", "mes": "2026-11"}
+{"conversa": "c0004", "autor": "atendente", "texto": "Oi! <nome> aqui, da Loja Brisa. Reenviei a nota fiscal agora pro e-mail do cadastro. Confere também a caixa de spam.", "mes": "2026-11"}
+{"conversa": "c0004", "autor": "cliente", "texto": "Chegou, valeu!", "mes": "2026-11"}
+{"conversa": "c0004", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "mes": "2026-11"}
+{"conversa": "c0005", "autor": "cliente", "texto": "Não confio em comprar online, já caí em golpe. Como sei que a loja é de verdade?", "mes": "2026-11"}
+{"conversa": "c0005", "autor": "atendente", "texto": "Boa noite! Aqui é a <nome>, da Loja Brisa. Entendo a sua preocupação. A loja tem CNPJ, emite nota fiscal em toda compra e você pode pagar no cartão com proteção. Também tem garantia por escrito.", "mes": "2026-11"}
+{"conversa": "c0005", "autor": "cliente", "texto": "Hm. Vou pensar.", "mes": "2026-11"}
+{"conversa": "c0005", "autor": "atendente", "texto": "Sem pressa. Qualquer coisa é só chamar.", "mes": "2026-11"}
+{"conversa": "c0006", "autor": "cliente", "texto": "o cupom não deu desconto no tênis de corrida, apareceu \"cupom inválido\".", "mes": "2026-11"}
+{"conversa": "c0006", "autor": "atendente", "texto": "Boa tarde! <nome> aqui, da Loja Brisa. Vou conferir a regra. O cupom é só pra compras acima de um certo valor e o seu carrinho ficou abaixo.", "mes": "2026-11"}
+{"conversa": "c0006", "autor": "cliente", "texto": "Entendi. Se eu somar a meia?", "mes": "2026-11"}
+{"conversa": "c0006", "autor": "atendente", "texto": "Aí passa do valor e o cupom funciona. Quer que eu simule?", "mes": "2026-11"}
+{"conversa": "c0006", "autor": "cliente", "texto": "Pode", "mes": "2026-11"}
+{"conversa": "c0006", "autor": "atendente", "texto": "Simulado, o cupom aplicou. Ajudou?", "mes": "2026-11"}
+{"conversa": "c0007", "autor": "cliente", "texto": "Oi, bom dia! Queria saber do tênis de corrida, tô na dúvida de numeração. Uso 41 no meu tênis atual.", "mes": "2026-03"}
+{"conversa": "c0007", "autor": "atendente", "texto": "Oi! Aqui é a <nome>, da Loja Brisa. Pra te indicar certinho, você pisa mais para dentro, para fora ou normal?", "mes": "2026-03"}
+{"conversa": "c0007", "autor": "cliente", "texto": "Acho que normal. Corro uns 5 km três vezes por semana.", "mes": "2026-03"}
+{"conversa": "c0007", "autor": "atendente", "texto": "Fica tranquilo. Pra esse uso o tênis de corrida de amortecimento médio atende bem. Olha a tabela de medidas na página do produto, mede o pé em centímetros e compara com a tabela, não só com o número do outro tênis.", "mes": "2026-03"}
+{"conversa": "c0007", "autor": "cliente", "texto": "Medi aqui, deu 26,5. Então levo o 41 mesmo?", "mes": "2026-03"}
+{"conversa": "c0007", "autor": "atendente", "texto": "Na tabela 26,5 cai no 41, isso. Ajudou? Qualquer coisa é só chamar.", "mes": "2026-03"}
+{"conversa": "c0007", "autor": "cliente", "texto": "Fechado, vou levar. Meu nome é <nome>, manda pro meu e-mail <email>.", "mes": "2026-03"}
+{"conversa": "c0007", "autor": "atendente", "texto": "Pronto, anotei. Obrigada, <nome>!", "mes": "2026-03"}
+{"conversa": "c0008", "autor": "cliente", "texto": "boa tarde, o tênis de corrida serve pra quem tem pisada pronada?", "mes": "2026-03"}
+{"conversa": "c0008", "autor": "atendente", "texto": "Boa tarde! <nome> aqui, da Loja Brisa. Serve sim, a gente tem o modelo com estabilidade pra pisada pronada. Você sabe o número que usa em outros tênis de corrida?", "mes": "2026-03"}
+{"conversa": "c0008", "autor": "cliente", "texto": "uso 38", "mes": "2026-03"}
+{"conversa": "c0008", "autor": "atendente", "texto": "Então mede o pé em centímetros e confere na tabela de medidas da página, que é o que vale pro nosso tênis. Se ficar entre dois números, vai no maior.", "mes": "2026-03"}
+{"conversa": "c0008", "autor": "cliente", "texto": "ok, obrigada, vou ver aqui", "mes": "2026-03"}
+{"conversa": "c0008", "autor": "atendente", "texto": "Sem problema! Qualquer coisa é só chamar.", "mes": "2026-03"}
+{"conversa": "c0009", "autor": "cliente", "texto": "Olá, tenho interesse no tênis de corrida. Queria entender qual a diferença pro de trilha.", "mes": "2026-03"}
+{"conversa": "c0009", "autor": "atendente", "texto": "Oi! Aqui é a <nome>, da Loja Brisa. O de corrida é mais leve e macio pra asfalto, o de trilha tem solado mais aderente pra terra e pedra. Onde você costuma correr?", "mes": "2026-03"}
+{"conversa": "c0009", "autor": "cliente", "texto": "Mais em rua e praça.", "mes": "2026-03"}
+{"conversa": "c0009", "autor": "atendente", "texto": "Então o de corrida é o ideal. Posso te passar o tamanho pela tabela de medidas, é só medir o pé em centímetros.", "mes": "2026-03"}
+{"conversa": "c0009", "autor": "cliente", "texto": "Entendi. Vou pensar e volto, tá?", "mes": "2026-03"}
+{"conversa": "c0009", "autor": "atendente", "texto": "Fica à vontade, sem pressa. Se quiser, eu reservo o seu número por um tempo enquanto você decide. Ajudou?", "mes": "2026-03"}
+{"conversa": "c0009", "autor": "cliente", "texto": "Ajudou sim, obrigado.", "mes": "2026-03"}
+{"conversa": "c0010", "autor": "cliente", "texto": "Vocês entregam o tênis de corrida em Manaus? Quanto fica o frete? Achei caro no carrinho.", "mes": "2026-03"}
+{"conversa": "c0010", "autor": "atendente", "texto": "Oi! <nome> aqui, da Loja Brisa. Entregamos sim. O frete aparece no carrinho depois do CEP. Se você juntar outro item no mesmo pedido, o frete é agrupado e sai mais em conta, e às vezes tem cupom de frete grátis na primeira compra.", "mes": "2026-03"}
+{"conversa": "c0010", "autor": "cliente", "texto": "O meu CEP é <cep>, <endereco>.", "mes": "2026-03"}
+{"conversa": "c0010", "autor": "atendente", "texto": "Anotei. Com o cupom de primeira compra o frete cai bastante. Quer que eu te mande o cupom?", "mes": "2026-03"}
+{"conversa": "c0010", "autor": "cliente", "texto": "Quero sim", "mes": "2026-03"}
+{"conversa": "c0010", "autor": "atendente", "texto": "Enviei no seu e-mail. Ajudou? Qualquer coisa é só chamar.", "mes": "2026-03"}
+{"conversa": "c0011", "autor": "cliente", "texto": "o tênis de corrida tá muito caro, tá <valor>. Tem como melhorar?", "mes": "2026-03"}
+{"conversa": "c0011", "autor": "atendente", "texto": "Oi! Aqui é a <nome>, da Loja Brisa. Entendo. Dá pra parcelar no cartão e o tênis tem garantia contra defeito de fábrica, a espuma dura bastante mais que a de tênis mais baratos. Muita gente que corre toda semana acaba gastando menos no fim.", "mes": "2026-03"}
+{"conversa": "c0011", "autor": "cliente", "texto": "Hm, e parcela em quantas vezes?", "mes": "2026-03"}
+{"conversa": "c0011", "autor": "atendente", "texto": "O parcelamento aparece no carrinho, sem juros no cartão até um certo valor. Quer que eu simule pra você?", "mes": "2026-03"}
+{"conversa": "c0011", "autor": "cliente", "texto": "Pode ser", "mes": "2026-03"}
+{"conversa": "c0011", "autor": "atendente", "texto": "Pronto, simulei e deixei no seu carrinho. Ajudou?", "mes": "2026-03"}
+{"conversa": "c0012", "autor": "cliente", "texto": "Boa tarde. Tenho receio de errar o tamanho do tênis de corrida comprando online. Já errei antes e perdi dinheiro.", "mes": "2026-03"}
+{"conversa": "c0012", "autor": "atendente", "texto": "Boa tarde! <nome> aqui, da Loja Brisa. Entendo bem. Aqui a primeira troca de tamanho é sem custo de frete, e a tabela de medidas ajuda a acertar de primeira. Quer me dizer o comprimento do seu pé em centímetros?", "mes": "2026-03"}
+{"conversa": "c0012", "autor": "cliente", "texto": "27", "mes": "2026-03"}
+{"conversa": "c0012", "autor": "atendente", "texto": "Com 27 centímetros o seu número é o 42. Se não servir, abrimos a troca e a gente coleta com você.", "mes": "2026-03"}
+{"conversa": "c0012", "autor": "cliente", "texto": "Então me sinto mais seguro. Meu cpf é <cpf> pra emitir a nota.", "mes": "2026-03"}
+{"conversa": "c0012", "autor": "atendente", "texto": "Obrigado! Anotei. Qualquer coisa é só chamar.", "mes": "2026-03"}
+{"conversa": "c0013", "autor": "cliente", "texto": "Vi o tênis de corrida mais barato em outro site. Vocês cobrem?", "mes": "2026-03"}
+{"conversa": "c0013", "autor": "atendente", "texto": "Oi! Aqui é a <nome>, da Loja Brisa. A gente não cobre preço de outro site, mas aqui você tem nota fiscal, garantia, troca facilitada e atendimento depois da compra. Esse outro site tem troca sem custo?", "mes": "2026-03"}
+{"conversa": "c0013", "autor": "cliente", "texto": "Não sei, não vi.", "mes": "2026-03"}
+{"conversa": "c0013", "autor": "atendente", "texto": "Vale conferir, porque o custo da troca pesa no total. Se quiser, eu te passo como funciona a nossa garantia.", "mes": "2026-03"}
+{"conversa": "c0013", "autor": "cliente", "texto": "Ok, vou olhar e decido depois.", "mes": "2026-03"}
+{"conversa": "c0013", "autor": "atendente", "texto": "Sem problema! Fico por aqui. Ajudou?", "mes": "2026-03"}
+{"conversa": "c0014", "autor": "cliente", "texto": "boa noite, quero comprar o tênis de corrida mas não sei qual tamanho pedir, nunca comprei esse modelo", "mes": "2026-03"}
+{"conversa": "c0014", "autor": "atendente", "texto": "Boa noite! <nome> aqui, da Loja Brisa. Sem problema. Me diz o comprimento do pé em centímetros e eu te falo qual número pedir pela tabela de medidas.", "mes": "2026-03"}
+{"conversa": "c0014", "autor": "cliente", "texto": "25", "mes": "2026-03"}
+{"conversa": "c0014", "autor": "atendente", "texto": "Com 25 centímetros é o 39. Quer que eu reserve?", "mes": "2026-03"}
+{"conversa": "c0014", "autor": "cliente", "texto": "pode ser, obrigada. Meu telefone é <telefone>", "mes": "2026-03"}
+{"conversa": "c0014", "autor": "atendente", "texto": "Reservei. Qualquer coisa é só chamar.", "mes": "2026-03"}
+{"conversa": "c0015", "autor": "cliente", "texto": "Bom dia, a mochila de trilha é impermeável? Vou fazer uma travessia de dois dias.", "mes": "2026-04"}
+{"conversa": "c0015", "autor": "atendente", "texto": "Bom dia! Aqui é a <nome>, da Loja Brisa. O tecido é resistente à água, aguenta chuva leve, mas não é totalmente impermeável. Pra chuva forte a gente indica a capa de chuva, que vem junto no modelo de 40 litros. Quantos dias você vai ficar fora?", "mes": "2026-04"}
+{"conversa": "c0015", "autor": "cliente", "texto": "dois dias, uma noite", "mes": "2026-04"}
+{"conversa": "c0015", "autor": "atendente", "texto": "Pra uma noite a de 40 litros comporta bem. Ajudou? Qualquer coisa é só chamar.", "mes": "2026-04"}
+{"conversa": "c0015", "autor": "cliente", "texto": "Ajudou, levo a de 40.", "mes": "2026-04"}
+{"conversa": "c0016", "autor": "cliente", "texto": "Qual a capacidade da mochila de trilha? Cabe notebook?", "mes": "2026-04"}
+{"conversa": "c0016", "autor": "atendente", "texto": "Oi! <nome> aqui, da Loja Brisa. Temos de vários litros. Com notebook de até 15 polegadas cabe nas de 30 litros ou mais, tem divisória acolchoada. Você vai usar mais pra trilha ou no dia a dia?", "mes": "2026-04"}
+{"conversa": "c0016", "autor": "cliente", "texto": "As duas coisas", "mes": "2026-04"}
+{"conversa": "c0016", "autor": "atendente", "texto": "Então a de 30 litros é a mais versátil. Posso te mandar as medidas?", "mes": "2026-04"}
+{"conversa": "c0016", "autor": "cliente", "texto": "Pode", "mes": "2026-04"}
+{"conversa": "c0016", "autor": "atendente", "texto": "Enviei no seu e-mail. Ajudou?", "mes": "2026-04"}
+{"conversa": "c0017", "autor": "cliente", "texto": "A mochila de trilha tá cara demais, achei salgado.", "mes": "2026-04"}
+{"conversa": "c0017", "autor": "atendente", "texto": "Oi! Aqui é a <nome>, da Loja Brisa. Entendo. Ela tem costura reforçada, garantia contra defeito e dura muitas trilhas, então o custo por uso cai bastante. Dá pra parcelar também.", "mes": "2026-04"}
+{"conversa": "c0017", "autor": "cliente", "texto": "Hmm. E tem cupom?", "mes": "2026-04"}
+{"conversa": "c0017", "autor": "atendente", "texto": "Tem o cupom de primeira compra no carrinho. Quer que eu aplique?", "mes": "2026-04"}
+{"conversa": "c0017", "autor": "cliente", "texto": "Quero", "mes": "2026-04"}
+{"conversa": "c0017", "autor": "atendente", "texto": "Aplicado, confere no carrinho. Ajudou?", "mes": "2026-04"}
+{"conversa": "c0018", "autor": "cliente", "texto": "Gostei da mochila de trilha, mas vou pensar, tá? Preciso falar com meu marido.", "mes": "2026-04"}
+{"conversa": "c0018", "autor": "atendente", "texto": "Boa noite! <nome> aqui, da Loja Brisa. Sem pressa, fica à vontade. Se quiser, eu guardo a mochila no carrinho com o seu nome pra você não perder.", "mes": "2026-04"}
+{"conversa": "c0018", "autor": "cliente", "texto": "Pode guardar. Me chamo <nome>.", "mes": "2026-04"}
+{"conversa": "c0018", "autor": "atendente", "texto": "Guardei no carrinho. Qualquer coisa é só chamar.", "mes": "2026-04"}
+{"conversa": "c0019", "autor": "cliente", "texto": "Quanto custa o frete da mochila de trilha pra Belém? Tá muito caro aqui.", "mes": "2026-04"}
+{"conversa": "c0019", "autor": "atendente", "texto": "Oi! Aqui é a <nome>, da Loja Brisa. O frete depende do CEP e do peso. Se você juntar mais um item no pedido, o frete é agrupado e rende mais. Tem algum outro item que você queria levar?", "mes": "2026-04"}
+{"conversa": "c0019", "autor": "cliente", "texto": "Uma garrafa térmica", "mes": "2026-04"}
+{"conversa": "c0019", "autor": "atendente", "texto": "Então junta as duas que o frete agrupado compensa. Posso simular?", "mes": "2026-04"}
+{"conversa": "c0019", "autor": "cliente", "texto": "Pode", "mes": "2026-04"}
+{"conversa": "c0019", "autor": "atendente", "texto": "Simulado e no carrinho. Ajudou?", "mes": "2026-04"}
+{"conversa": "c0020", "autor": "cliente", "texto": "A garrafa térmica mantém gelado por quanto tempo? É pra levar na trilha.", "mes": "2026-04"}
+{"conversa": "c0020", "autor": "atendente", "texto": "Oi! <nome> aqui, da Loja Brisa. Com a tampa bem fechada ela mantém gelado o dia todo, e quente por várias horas. O segredo é encher com água gelada antes de colocar o gelo. Qual tamanho você pensa em levar?", "mes": "2026-04"}
+{"conversa": "c0020", "autor": "cliente", "texto": "Acho que a de um litro", "mes": "2026-04"}
+{"conversa": "c0020", "autor": "atendente", "texto": "A de um litro é a mais pedida pra trilha. Ajudou? Qualquer coisa é só chamar.", "mes": "2026-04"}
+{"conversa": "c0020", "autor": "cliente", "texto": "Ajudou, valeu!", "mes": "2026-04"}
+{"conversa": "c0021", "autor": "cliente", "texto": "A garrafa térmica é lavável na máquina?", "mes": "2026-04"}
+{"conversa": "c0021", "autor": "atendente", "texto": "Bom dia! Aqui é a <nome>, da Loja Brisa. Recomendo lavar à mão com água morna e detergente, porque a máquina pode danificar a vedação da tampa. A tampa sai inteira pra lavar.", "mes": "2026-04"}
+{"conversa": "c0021", "autor": "cliente", "texto": "Ah, boa, obrigado.", "mes": "2026-04"}
+{"conversa": "c0021", "autor": "atendente", "texto": "De nada! Qualquer coisa é só chamar.", "mes": "2026-04"}
+{"conversa": "c0022", "autor": "cliente", "texto": "A garrafa térmica está cara, tá <valor>. Não tem desconto?", "mes": "2026-04"}
+{"conversa": "c0022", "autor": "atendente", "texto": "Oi! <nome> aqui, da Loja Brisa. Entendo. Ela é de aço inox com parede dupla e garantia, dura anos. E dá pra parcelar. Se for sua primeira compra, o cupom de boas-vindas reduz um pouco.", "mes": "2026-04"}
+{"conversa": "c0022", "autor": "cliente", "texto": "Beleza, me manda o cupom", "mes": "2026-04"}
+{"conversa": "c0022", "autor": "atendente", "texto": "Mandei no seu e-mail. Ajudou? Qualquer coisa é só chamar.", "mes": "2026-04"}
+{"conversa": "c0023", "autor": "cliente", "texto": "Boa tarde, apliquei o cupom BRISA10 e não deu desconto na garrafa térmica.", "mes": "2026-05"}
+{"conversa": "c0023", "autor": "atendente", "texto": "Boa tarde! Aqui é a <nome>, da Loja Brisa. Vou conferir. Esse cupom vale só pra primeira compra e não soma com produto que já está em promoção. A garrafa que você escolheu está em promoção.", "mes": "2026-05"}
+{"conversa": "c0023", "autor": "cliente", "texto": "Ah, não sabia. Tem outro cupom?", "mes": "2026-05"}
+{"conversa": "c0023", "autor": "atendente", "texto": "Nesse caso o preço promocional já é o menor. Se tirar o produto da promoção o cupom funciona, mas sai mais caro. Posso te mostrar a conta?", "mes": "2026-05"}
+{"conversa": "c0023", "autor": "cliente", "texto": "Então fico com a promoção mesmo.", "mes": "2026-05"}
+{"conversa": "c0023", "autor": "atendente", "texto": "Feito, mantive o preço promocional. Qualquer coisa é só chamar.", "mes": "2026-05"}
+{"conversa": "c0024", "autor": "cliente", "texto": "A tampa da garrafa térmica tem borracha? Preciso saber se vaza na mochila.", "mes": "2026-05"}
+{"conversa": "c0024", "autor": "atendente", "texto": "Oi! <nome> aqui, da Loja Brisa. Tem vedação de silicone e rosca dupla, não vaza com a tampa bem fechada. Muita gente leva deitada na mochila de trilha.", "mes": "2026-05"}
+{"conversa": "c0024", "autor": "cliente", "texto": "Perfeito, vou levar então.", "mes": "2026-05"}
+{"conversa": "c0024", "autor": "atendente", "texto": "Ótimo! Ajudou? Qualquer coisa é só chamar.", "mes": "2026-05"}
+{"conversa": "c0025", "autor": "cliente", "texto": "A camiseta dry-fit é transparente? Branca.", "mes": "2026-05"}
+{"conversa": "c0025", "autor": "atendente", "texto": "Bom dia! Aqui é a <nome>, da Loja Brisa. O tecido é leve e respirável. A branca não fica transparente com o corpo seco, mas pode marcar um pouco molhada de suor. Se for pra correr muito, a cinza ou a preta são mais seguras.", "mes": "2026-05"}
+{"conversa": "c0025", "autor": "cliente", "texto": "Entendi, vou de cinza.", "mes": "2026-05"}
+{"conversa": "c0025", "autor": "atendente", "texto": "Boa escolha! Ajudou? Qualquer coisa é só chamar.", "mes": "2026-05"}
+{"conversa": "c0026", "autor": "cliente", "texto": "Qual a diferença entre a camiseta dry-fit e a de algodão? Tô pensando em comprar.", "mes": "2026-05"}
+{"conversa": "c0026", "autor": "atendente", "texto": "Oi! <nome> aqui, da Loja Brisa. A dry-fit seca rápido e não fica pesada de suor, a de algodão absorve e segura umidade. Pra treino a dry-fit é melhor. Qual tamanho você usa?", "mes": "2026-05"}
+{"conversa": "c0026", "autor": "cliente", "texto": "M normalmente, mas depende da marca", "mes": "2026-05"}
+{"conversa": "c0026", "autor": "atendente", "texto": "Pela tabela de medidas, mede o peito em centímetros e compara. Ajudou?", "mes": "2026-05"}
+{"conversa": "c0026", "autor": "cliente", "texto": "Vou pensar, valeu.", "mes": "2026-05"}
+{"conversa": "c0026", "autor": "atendente", "texto": "Sem pressa. Qualquer coisa é só chamar.", "mes": "2026-05"}
+{"conversa": "c0027", "autor": "cliente", "texto": "Comprei uma camiseta dry-fit tamanho M e ficou grande. Quero trocar pelo P.", "mes": "2026-05"}
+{"conversa": "c0027", "autor": "atendente", "texto": "Boa tarde! Aqui é a <nome>, da Loja Brisa. Sem problema, vamos trocar. Me passa o número do pedido?", "mes": "2026-05"}
+{"conversa": "c0027", "autor": "cliente", "texto": "É o <pedido>", "mes": "2026-05"}
+{"conversa": "c0027", "autor": "atendente", "texto": "Achei aqui. Abri a troca de tamanho pro P e a etiqueta de coleta chega no seu e-mail. A primeira troca é sem custo de frete.", "mes": "2026-05"}
+{"conversa": "c0027", "autor": "cliente", "texto": "Perfeito, obrigado", "mes": "2026-05"}
+{"conversa": "c0027", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "mes": "2026-05"}
+{"conversa": "c0028", "autor": "cliente", "texto": "o frete da camiseta dry-fit saiu mais caro que a camiseta. Não compensa", "mes": "2026-05"}
+{"conversa": "c0028", "autor": "atendente", "texto": "Oi! <nome> aqui, da Loja Brisa. Entendo. Se juntar duas ou mais peças o frete é agrupado e o custo por peça cai bastante. Tem o cupom de frete grátis acima de um certo valor também.", "mes": "2026-05"}
+{"conversa": "c0028", "autor": "cliente", "texto": "Então vou levar mais uma", "mes": "2026-05"}
+{"conversa": "c0028", "autor": "atendente", "texto": "Boa! Simulei e deixei no carrinho. Ajudou?", "mes": "2026-05"}
+{"conversa": "c0029", "autor": "cliente", "texto": "Vocês tem meia de compressão? Pra corrida de 21 km.", "mes": "2026-06"}
+{"conversa": "c0029", "autor": "atendente", "texto": "Oi! Aqui é a <nome>, da Loja Brisa. Temos sim, a meia de compressão gradual. Qual o seu número de calçado?", "mes": "2026-06"}
+{"conversa": "c0029", "autor": "cliente", "texto": "40", "mes": "2026-06"}
+{"conversa": "c0029", "autor": "atendente", "texto": "A de tamanho M serve do 38 ao 42. Ajudou? Qualquer coisa é só chamar.", "mes": "2026-06"}
+{"conversa": "c0030", "autor": "cliente", "texto": "A meia de compressão é a mesma coisa que meia normal de corrida?", "mes": "2026-06"}
+{"conversa": "c0030", "autor": "atendente", "texto": "Boa tarde! <nome> aqui, da Loja Brisa. Não, a de compressão aperta mais no tornozelo e menos na panturrilha, ajuda na circulação. Pra treino curto a meia normal já resolve.", "mes": "2026-06"}
+{"conversa": "c0030", "autor": "cliente", "texto": "Entendi, obrigado", "mes": "2026-06"}
+{"conversa": "c0030", "autor": "atendente", "texto": "De nada! Qualquer coisa é só chamar.", "mes": "2026-06"}
+{"conversa": "c0031", "autor": "cliente", "texto": "Meu pedido está atrasado, era pra ter chegado semana passada. <pedido>.", "mes": "2026-06"}
+{"conversa": "c0031", "autor": "atendente", "texto": "Oi! Aqui é a <nome>, da Loja Brisa. Sinto muito pelo atraso. Vou consultar o andamento com a transportadora agora. Um momento.", "mes": "2026-06"}
+{"conversa": "c0031", "autor": "atendente", "texto": "Encontrei: o pedido ficou retido na triagem e já foi liberado. A transportadora garantiu prioridade na entrega.", "mes": "2026-06"}
+{"conversa": "c0031", "autor": "cliente", "texto": "E quando chega?", "mes": "2026-06"}
+{"conversa": "c0031", "autor": "atendente", "texto": "A previsão atualizada aparece no rastreio. Se não chegar nessa nova previsão, me chama que eu abro o reenvio ou o reembolso, conforme a política da loja.", "mes": "2026-06"}
+{"conversa": "c0031", "autor": "cliente", "texto": "Tá bom, obrigado.", "mes": "2026-06"}
+{"conversa": "c0031", "autor": "atendente", "texto": "Pronto, qualquer coisa é só chamar.", "mes": "2026-06"}
+{"conversa": "c0032", "autor": "cliente", "texto": "Bom dia, meu pedido não chegou ainda e já passou do prazo. Meu nome é <nome>, <cpf>.", "mes": "2026-06"}
+{"conversa": "c0032", "autor": "atendente", "texto": "Bom dia! <nome> aqui, da Loja Brisa. Sinto muito, <nome>. Vou consultar com a transportadora agora.", "mes": "2026-06"}
+{"conversa": "c0032", "autor": "atendente", "texto": "A transportadora confirmou que o endereço estava com o número incompleto. Pode me confirmar o endereço?", "mes": "2026-06"}
+{"conversa": "c0032", "autor": "cliente", "texto": "<endereco>.", "mes": "2026-06"}
+{"conversa": "c0032", "autor": "atendente", "texto": "Corrigi o endereço e a entrega foi reprogramada com prioridade. Assim que sair eu te aviso.", "mes": "2026-06"}
+{"conversa": "c0032", "autor": "cliente", "texto": "Obrigado!", "mes": "2026-06"}
+{"conversa": "c0032", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "mes": "2026-06"}
+{"conversa": "c0033", "autor": "cliente", "texto": "O rastreio do meu pedido tá parado há 6 dias. Código <rastreio>", "mes": "2026-06"}
+{"conversa": "c0033", "autor": "atendente", "texto": "Oi! Aqui é a <nome>, da Loja Brisa. Sinto muito. Vou acionar a transportadora sobre o rastreio parado.", "mes": "2026-06"}
+{"conversa": "c0033", "autor": "atendente", "texto": "Retornaram que a encomenda foi extraviada. Vou fazer o reenvio com prioridade, sem custo, e você recebe o novo rastreio por e-mail.", "mes": "2026-06"}
+{"conversa": "c0033", "autor": "cliente", "texto": "Nossa, ok. Meu email é <email>", "mes": "2026-06"}
+{"conversa": "c0033", "autor": "atendente", "texto": "Reenvio feito, prioridade na expedição. Qualquer coisa é só chamar.", "mes": "2026-06"}
+{"conversa": "c0034", "autor": "cliente", "texto": "meu pedido atrasou de novo!! é a segunda vez. quero cancelar", "mes": "2026-06"}
+{"conversa": "c0034", "autor": "atendente", "texto": "Oi! <nome> aqui, da Loja Brisa. Sinto muito, entendo a chateação. Me passa o número do pedido?", "mes": "2026-06"}
+{"conversa": "c0034", "autor": "cliente", "texto": "<pedido>", "mes": "2026-06"}
+{"conversa": "c0034", "autor": "atendente", "texto": "Vou consultar com a transportadora. Consta que está no centro de distribuição da sua cidade e sai para entrega amanhã. Se preferir cancelar, eu faço o cancelamento e o estorno, conforme a política.", "mes": "2026-06"}
+{"conversa": "c0034", "autor": "cliente", "texto": "Prefiro esperar então.", "mes": "2026-06"}
+{"conversa": "c0034", "autor": "atendente", "texto": "Combinado, acompanho e te aviso. Qualquer coisa é só chamar.", "mes": "2026-06"}
+{"conversa": "c0035", "autor": "cliente", "texto": "Cadê meu pedido? Já era pra ter chegado, rastreio sem atualização.", "mes": "2026-07"}
+{"conversa": "c0035", "autor": "atendente", "texto": "Bom dia! Aqui é a <nome>, da Loja Brisa. Sinto muito. Vou consultar a transportadora sobre o rastreio.", "mes": "2026-07"}
+{"conversa": "c0035", "autor": "atendente", "texto": "Retornaram que houve uma tentativa de entrega sem ninguém em casa. Posso pedir uma nova tentativa com prioridade?", "mes": "2026-07"}
+{"conversa": "c0035", "autor": "cliente", "texto": "Pode sim, estou em casa à tarde.", "mes": "2026-07"}
+{"conversa": "c0035", "autor": "atendente", "texto": "Pedido de nova tentativa feito com prioridade para a tarde. Ajudou?", "mes": "2026-07"}
+{"conversa": "c0035", "autor": "cliente", "texto": "Ajudou, obrigada.", "mes": "2026-07"}
+{"conversa": "c0036", "autor": "cliente", "texto": "Meu pedido não chegou. Fiz há 12 dias.", "mes": "2026-07"}
+{"conversa": "c0036", "autor": "atendente", "texto": "Oi! <nome> aqui, da Loja Brisa. Sinto muito pela espera. Vou consultar a transportadora agora.", "mes": "2026-07"}
+{"conversa": "c0036", "autor": "atendente", "texto": "Constou atraso por greve na região. Liberaram a rota e a entrega tem prioridade. Te aviso quando sair.", "mes": "2026-07"}
+{"conversa": "c0036", "autor": "cliente", "texto": "Ok, aguardo.", "mes": "2026-07"}
+{"conversa": "c0036", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "mes": "2026-07"}
+{"conversa": "c0037", "autor": "cliente", "texto": "O pedido atrasou e a entrega foi marcada duas vezes sem vir ninguém.", "mes": "2026-07"}
+{"conversa": "c0037", "autor": "atendente", "texto": "Boa tarde! Aqui é a <nome>, da Loja Brisa. Sinto muito. Vou acionar a transportadora com prioridade. Me passa seu telefone pra eles ligarem antes?", "mes": "2026-07"}
+{"conversa": "c0037", "autor": "cliente", "texto": "<telefone>", "mes": "2026-07"}
+{"conversa": "c0037", "autor": "atendente", "texto": "Passei o seu telefone e o pedido de prioridade. Amanhã de manhã eles ligam antes de sair. Qualquer coisa é só chamar.", "mes": "2026-07"}
+{"conversa": "c0038", "autor": "cliente", "texto": "o rastreio parou em \"em trânsito\" faz 5 dias e o pedido atrasou", "mes": "2026-07"}
+{"conversa": "c0038", "autor": "atendente", "texto": "Oi! <nome> aqui, da Loja Brisa. Sinto muito. Vou consultar a transportadora sobre o rastreio.", "mes": "2026-07"}
+{"conversa": "c0038", "autor": "atendente", "texto": "Informaram que o pacote está no hub e saiu hoje. Reforcei a prioridade. Te aviso se algo mudar.", "mes": "2026-07"}
+{"conversa": "c0038", "autor": "cliente", "texto": "Valeu", "mes": "2026-07"}
+{"conversa": "c0038", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "mes": "2026-07"}
+{"conversa": "c0039", "autor": "cliente", "texto": "Boa noite, meu pedido atrasou muito, já são 3 semanas.", "mes": "2026-07"}
+{"conversa": "c0039", "autor": "atendente", "texto": "Boa noite! Aqui é a <nome>, da Loja Brisa. Sinto muito mesmo. Vou consultar a transportadora agora e te retorno nesta conversa.", "mes": "2026-07"}
+{"conversa": "c0039", "autor": "atendente", "texto": "Constou que a entrega foi devolvida ao remetente por engano. Faço o reenvio com prioridade ou o reembolso, o que você preferir.", "mes": "2026-07"}
+{"conversa": "c0039", "autor": "cliente", "texto": "Prefiro o reenvio, ainda quero o produto.", "mes": "2026-07"}
+{"conversa": "c0039", "autor": "atendente", "texto": "Reenvio feito com prioridade. Você recebe o novo rastreio por e-mail. Ajudou?", "mes": "2026-07"}
+{"conversa": "c0039", "autor": "cliente", "texto": "Ajudou, obrigado.", "mes": "2026-07"}
+{"conversa": "c0040", "autor": "cliente", "texto": "Recebi a mochila de trilha, mas a cor veio errada. Pedi azul e veio verde.", "mes": "2026-08"}
+{"conversa": "c0040", "autor": "atendente", "texto": "Oi! Aqui é a <nome>, da Loja Brisa. Sinto muito pelo erro. Pode me mandar uma foto da etiqueta da caixa?", "mes": "2026-08"}
+{"conversa": "c0040", "autor": "cliente", "texto": "Mandei. <pedido>.", "mes": "2026-08"}
+{"conversa": "c0040", "autor": "atendente", "texto": "Recebi, a etiqueta confirma a cor errada. Vou fazer o reenvio da cor certa e a coleta da errada sem custo pra você.", "mes": "2026-08"}
+{"conversa": "c0040", "autor": "cliente", "texto": "Ótimo, obrigado.", "mes": "2026-08"}
+{"conversa": "c0040", "autor": "atendente", "texto": "A etiqueta de coleta chega no seu e-mail. Qualquer coisa é só chamar.", "mes": "2026-08"}
+{"conversa": "c0041", "autor": "cliente", "texto": "Mandaram outro produto, pedi a garrafa térmica de um litro e veio a de meio litro.", "mes": "2026-08"}
+{"conversa": "c0041", "autor": "atendente", "texto": "Boa tarde! <nome> aqui, da Loja Brisa. Sinto muito pelo erro. Me manda uma foto do produto e da etiqueta, por favor?", "mes": "2026-08"}
+{"conversa": "c0041", "autor": "cliente", "texto": "Enviei agora. Meu nome é <nome>.", "mes": "2026-08"}
+{"conversa": "c0041", "autor": "atendente", "texto": "Recebi, o erro foi nosso. Vou enviar a de um litro e coletar a de meio litro, sem custo. Etiqueta de coleta por e-mail.", "mes": "2026-08"}
+{"conversa": "c0041", "autor": "cliente", "texto": "Obrigada!", "mes": "2026-08"}
+{"conversa": "c0041", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "mes": "2026-08"}
+{"conversa": "c0042", "autor": "cliente", "texto": "veio errado o tamanho da camiseta dry-fit, pedi G e veio M", "mes": "2026-08"}
+{"conversa": "c0042", "autor": "atendente", "texto": "Bom dia! Aqui é a <nome>, da Loja Brisa. Sinto muito pelo erro. Pode mandar uma foto da etiqueta da camiseta?", "mes": "2026-08"}
+{"conversa": "c0042", "autor": "cliente", "texto": "Mandei", "mes": "2026-08"}
+{"conversa": "c0042", "autor": "atendente", "texto": "Confirmado. Vou reenviar o G e fazer a coleta do M sem custo. A etiqueta chega no seu e-mail.", "mes": "2026-08"}
+{"conversa": "c0042", "autor": "cliente", "texto": "Ok, valeu", "mes": "2026-08"}
+{"conversa": "c0042", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "mes": "2026-08"}
+{"conversa": "c0043", "autor": "cliente", "texto": "O tênis de corrida que chegou veio errado, não é o modelo que pedi.", "mes": "2026-08"}
+{"conversa": "c0043", "autor": "atendente", "texto": "Oi! <nome> aqui, da Loja Brisa. Sinto muito pelo erro. Me manda foto da caixa e do tênis?", "mes": "2026-08"}
+{"conversa": "c0043", "autor": "cliente", "texto": "Foto enviada, <pedido>", "mes": "2026-08"}
+{"conversa": "c0043", "autor": "atendente", "texto": "Conferi, foi erro de separação nosso. Reenvio do modelo certo e coleta do errado, sem custo pra você.", "mes": "2026-08"}
+{"conversa": "c0043", "autor": "cliente", "texto": "Beleza, aguardo", "mes": "2026-08"}
+{"conversa": "c0043", "autor": "atendente", "texto": "Combinado. Qualquer coisa é só chamar.", "mes": "2026-08"}
+{"conversa": "c0044", "autor": "cliente", "texto": "O zíper da mochila de trilha quebrou com duas semanas de uso. Defeito de fábrica!", "mes": "2026-08"}
+{"conversa": "c0044", "autor": "atendente", "texto": "Bom dia! Aqui é a <nome>, da Loja Brisa. Sinto muito. Pode me mandar uma foto do zíper e o número do pedido?", "mes": "2026-08"}
+{"conversa": "c0044", "autor": "cliente", "texto": "Segue. <pedido>", "mes": "2026-08"}
+{"conversa": "c0044", "autor": "atendente", "texto": "Recebi. É defeito coberto pela garantia. Faço a troca por uma nova e a coleta da mochila com defeito, sem custo.", "mes": "2026-08"}
+{"conversa": "c0044", "autor": "cliente", "texto": "Que bom. Obrigado", "mes": "2026-08"}
+{"conversa": "c0044", "autor": "atendente", "texto": "Coleta marcada, a etiqueta vai pro seu e-mail. Qualquer coisa é só chamar.", "mes": "2026-08"}
+{"conversa": "c0045", "autor": "cliente", "texto": "A costura da camiseta dry-fit descosturou na primeira lavada, que defeito", "mes": "2026-09"}
+{"conversa": "c0045", "autor": "atendente", "texto": "Boa tarde! <nome> aqui, da Loja Brisa. Sinto muito. Pode me mandar uma foto da costura?", "mes": "2026-09"}
+{"conversa": "c0045", "autor": "cliente", "texto": "Mandei", "mes": "2026-09"}
+{"conversa": "c0045", "autor": "atendente", "texto": "Obrigado. Está dentro da garantia. Vou trocar por uma nova e coletar a defeituosa, sem custo.", "mes": "2026-09"}
+{"conversa": "c0045", "autor": "cliente", "texto": "Ok, valeu", "mes": "2026-09"}
+{"conversa": "c0045", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "mes": "2026-09"}
+{"conversa": "c0046", "autor": "cliente", "texto": "Minha garrafa térmica veio com defeito, a tampa vaza.", "mes": "2026-09"}
+{"conversa": "c0046", "autor": "atendente", "texto": "Oi! Aqui é a <nome>, da Loja Brisa. Sinto muito. Pode me mandar um vídeo curto da tampa vazando e o número do pedido?", "mes": "2026-09"}
+{"conversa": "c0046", "autor": "cliente", "texto": "Enviei. <pedido>", "mes": "2026-09"}
+{"conversa": "c0046", "autor": "atendente", "texto": "Recebi o vídeo. É defeito de fábrica, coberto pela garantia. Troca por uma nova com coleta da antiga sem custo.", "mes": "2026-09"}
+{"conversa": "c0046", "autor": "cliente", "texto": "Perfeito", "mes": "2026-09"}
+{"conversa": "c0046", "autor": "atendente", "texto": "Coleta marcada. Qualquer coisa é só chamar.", "mes": "2026-09"}
+{"conversa": "c0047", "autor": "cliente", "texto": "Recebi o tênis de corrida mas ficou apertado, não serviu. Quero trocar pelo 42.", "mes": "2026-09"}
+{"conversa": "c0047", "autor": "atendente", "texto": "Bom dia! <nome> aqui, da Loja Brisa. Sem problema. Me passa o número do pedido?", "mes": "2026-09"}
+{"conversa": "c0047", "autor": "cliente", "texto": "<numero>", "mes": "2026-09"}
+{"conversa": "c0047", "autor": "atendente", "texto": "Abri a troca de tamanho pro 42. A primeira troca é sem custo de frete e a etiqueta de coleta chega no seu e-mail.", "mes": "2026-09"}
+{"conversa": "c0047", "autor": "cliente", "texto": "Show", "mes": "2026-09"}
+{"conversa": "c0047", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "mes": "2026-09"}
+{"conversa": "c0048", "autor": "cliente", "texto": "A mochila de trilha que comprei ficou pequena pra mim, queria trocar por uma maior", "mes": "2026-09"}
+{"conversa": "c0048", "autor": "atendente", "texto": "Oi! Aqui é a <nome>, da Loja Brisa. Sem problema, vamos trocar. Qual o número do pedido?", "mes": "2026-09"}
+{"conversa": "c0048", "autor": "cliente", "texto": "<pedido>", "mes": "2026-09"}
+{"conversa": "c0048", "autor": "atendente", "texto": "Troca aberta pra de 40 litros. A primeira troca é sem custo de frete. A diferença de valor, se tiver, aparece no link de pagamento que mando por e-mail.", "mes": "2026-09"}
+{"conversa": "c0048", "autor": "cliente", "texto": "Fechado", "mes": "2026-09"}
+{"conversa": "c0048", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "mes": "2026-09"}
+{"conversa": "c0049", "autor": "cliente", "texto": "Comprei o tênis, ficou grande. Quero trocar o tamanho. Meu <cpf>", "mes": "2026-09"}
+{"conversa": "c0049", "autor": "atendente", "texto": "Bom dia! Aqui é a <nome>, da Loja Brisa. Sem problema. Me passa o número do pedido?", "mes": "2026-09"}
+{"conversa": "c0049", "autor": "cliente", "texto": "<numero>", "mes": "2026-09"}
+{"conversa": "c0049", "autor": "atendente", "texto": "Abri a troca de tamanho. A primeira troca é sem custo de frete, a etiqueta de coleta vai pro seu e-mail.", "mes": "2026-09"}
+{"conversa": "c0049", "autor": "cliente", "texto": "Obrigada", "mes": "2026-09"}
+{"conversa": "c0049", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "mes": "2026-09"}
+{"conversa": "c0050", "autor": "cliente", "texto": "O tênis ficou folgado, quero trocar por um número menor. Já usei uma vez só pra testar em casa.", "mes": "2026-09"}
+{"conversa": "c0050", "autor": "atendente", "texto": "Boa tarde! <nome> aqui, da Loja Brisa. Se o tênis está sem sinais de uso na sola, dá pra trocar. Pode me mandar uma foto da sola?", "mes": "2026-09"}
+{"conversa": "c0050", "autor": "cliente", "texto": "Mandei", "mes": "2026-09"}
+{"conversa": "c0050", "autor": "atendente", "texto": "A sola está limpa, então a troca está aprovada. A primeira troca é sem custo de frete. Etiqueta por e-mail.", "mes": "2026-09"}
+{"conversa": "c0050", "autor": "cliente", "texto": "Ótimo", "mes": "2026-09"}
+{"conversa": "c0050", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "mes": "2026-09"}
+{"conversa": "c0051", "autor": "cliente", "texto": "Quero trocar o tamanho da camiseta, ficou pequena. <pedido>", "mes": "2026-10"}
+{"conversa": "c0051", "autor": "atendente", "texto": "Oi! Aqui é a <nome>, da Loja Brisa. Sem problema. Abri a troca pro G. A primeira troca é sem custo de frete e a etiqueta de coleta chega no seu e-mail.", "mes": "2026-10"}
+{"conversa": "c0051", "autor": "cliente", "texto": "Beleza, obrigada", "mes": "2026-10"}
+{"conversa": "c0051", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "mes": "2026-10"}
+{"conversa": "c0052", "autor": "cliente", "texto": "Fui cobrado duas vezes no cartão pelo mesmo pedido. Cartão <cartao>, valor <valor> duas vezes.", "mes": "2026-10"}
+{"conversa": "c0052", "autor": "atendente", "texto": "Oi! <nome> aqui, da Loja Brisa. Sinto muito pela cobrança em duplicidade. Me passa o número do pedido?", "mes": "2026-10"}
+{"conversa": "c0052", "autor": "cliente", "texto": "<numero>", "mes": "2026-10"}
+{"conversa": "c0052", "autor": "atendente", "texto": "Confirmei a duplicidade no sistema. Pedi o estorno da cobrança duplicada. O banco costuma levar alguns dias pra mostrar na fatura.", "mes": "2026-10"}
+{"conversa": "c0052", "autor": "cliente", "texto": "Entendi, obrigado", "mes": "2026-10"}
+{"conversa": "c0052", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "mes": "2026-10"}
+{"conversa": "c0053", "autor": "cliente", "texto": "Cobraram em dobro o meu pedido, no cartão aparece duas vezes. <cartao> é o cartão.", "mes": "2026-10"}
+{"conversa": "c0053", "autor": "atendente", "texto": "Boa tarde! Aqui é a <nome>, da Loja Brisa. Sinto muito. Por segurança não precisa mandar o número do cartão, eu confiro pelo pedido. Qual o número do pedido?", "mes": "2026-10"}
+{"conversa": "c0053", "autor": "cliente", "texto": "<pedido>", "mes": "2026-10"}
+{"conversa": "c0053", "autor": "atendente", "texto": "Confirmei a duplicidade. Pedi o estorno e o banco mostra na fatura em alguns dias. Ajudou?", "mes": "2026-10"}
+{"conversa": "c0053", "autor": "cliente", "texto": "Ajudou, obrigado", "mes": "2026-10"}
+{"conversa": "c0054", "autor": "cliente", "texto": "Apareceu duas cobranças iguais na minha fatura, duplicada. Foi no pedido de ontem.", "mes": "2026-10"}
+{"conversa": "c0054", "autor": "atendente", "texto": "Boa noite! <nome> aqui, da Loja Brisa. Sinto muito pela cobrança em duplicidade. Me passa o número do pedido?", "mes": "2026-10"}
+{"conversa": "c0054", "autor": "cliente", "texto": "<numero>", "mes": "2026-10"}
+{"conversa": "c0054", "autor": "atendente", "texto": "Confirmei. Pedi o estorno da cobrança duplicada, o banco leva alguns dias pra mostrar na fatura.", "mes": "2026-10"}
+{"conversa": "c0054", "autor": "cliente", "texto": "Tá bom", "mes": "2026-10"}
+{"conversa": "c0054", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "mes": "2026-10"}

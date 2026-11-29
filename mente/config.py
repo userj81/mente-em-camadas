@@ -159,7 +159,8 @@ class Config:
     # H20 (atendimento.py): banco de atendimento e venda como segundo banco de neurônios do Jev. Cada item do banco é um
     # neurônio ("quando_se_aplica" vale para a fala do cliente?); os até ``maximo`` mais prováveis acima de ``minimo``
     # chegam ao integrador e ao planejador como "orientações de atendimento". ``fonte``: "atendimento" (o banco),
-    # "persona" (as memórias da persona usadas como neurônios, que se juntam às memórias acesas) ou "ambos".
+    # "persona" (as memórias da persona usadas como neurônios, que se juntam às memórias acesas), "ambos" ou
+    # "empresa:<caminho>" (H22: o banco tirado do histórico de uma empresa por ``python -m mente.historico``).
     # Desligado por padrão. Nenhum dos limiares foi calibrado.
     atendimento: dict = field(default_factory=lambda: {
         "ativo": False, "banco": "atendimento-v1", "fonte": "atendimento", "maximo": 3, "minimo": 0.5,
@@ -229,8 +230,9 @@ class Config:
 
     def _validar_atendimento_e_falas(self) -> None:
         a, f = self.atendimento, self.falas
-        if a["fonte"] not in ("atendimento", "persona", "ambos"):
-            raise ValueError('atendimento.fonte deve ser "atendimento", "persona" ou "ambos"')
+        empresa = a["fonte"].startswith("empresa:") and bool(a["fonte"][len("empresa:"):].strip())
+        if a["fonte"] not in ("atendimento", "persona", "ambos") and not empresa:
+            raise ValueError('atendimento.fonte deve ser "atendimento", "persona", "ambos" ou "empresa:<caminho>"')
         if min(a["maximo"], a["por_chamada"], a["persona_maximo"]) < 1:
             raise ValueError("atendimento: maximo, por_chamada e persona_maximo devem ser >= 1")
         if not (0.0 <= a["minimo"] <= 1.0 and 0.0 <= a["persona_minimo"] <= 1.0):

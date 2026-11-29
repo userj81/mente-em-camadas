@@ -1,0 +1,267 @@
+{"conversa": "ATD-0001", "autor": "cliente", "texto": "Oi, bom dia! Queria saber do tênis de corrida, tô na dúvida de numeração. Uso 41 no meu tênis atual.", "data": "2026-03-02T09:14:00"}
+{"conversa": "ATD-0001", "autor": "atendente", "texto": "Oi! Aqui é a Camila, da Loja Brisa. Pra te indicar certinho, você pisa mais para dentro, para fora ou normal?", "data": "2026-03-02T09:15:40"}
+{"conversa": "ATD-0001", "autor": "cliente", "texto": "Acho que normal. Corro uns 5 km três vezes por semana.", "data": "2026-03-02T09:17:03"}
+{"conversa": "ATD-0001", "autor": "atendente", "texto": "Fica tranquilo. Pra esse uso o tênis de corrida de amortecimento médio atende bem. Olha a tabela de medidas na página do produto, mede o pé em centímetros e compara com a tabela, não só com o número do outro tênis.", "data": "2026-03-02T09:18:43"}
+{"conversa": "ATD-0001", "autor": "cliente", "texto": "Medi aqui, deu 26,5. Então levo o 41 mesmo?", "data": "2026-03-02T09:20:06"}
+{"conversa": "ATD-0001", "autor": "atendente", "texto": "Na tabela 26,5 cai no 41, isso. Ajudou? Qualquer coisa é só chamar.", "data": "2026-03-02T09:21:46"}
+{"conversa": "ATD-0001", "autor": "cliente", "texto": "Fechado, vou levar. Meu nome é Marcos Vinícius Lima, manda pro meu e-mail marcos.lima@example.com.", "data": "2026-03-02T09:23:09"}
+{"conversa": "ATD-0001", "autor": "atendente", "texto": "Pronto, anotei. Obrigada, Marcos!", "data": "2026-03-02T09:24:49"}
+{"conversa": "ATD-0002", "autor": "cliente", "texto": "boa tarde, o tênis de corrida serve pra quem tem pisada pronada?", "data": "2026-03-04T14:02:00"}
+{"conversa": "ATD-0002", "autor": "atendente", "texto": "Boa tarde! Rafael aqui, da Loja Brisa. Serve sim, a gente tem o modelo com estabilidade pra pisada pronada. Você sabe o número que usa em outros tênis de corrida?", "data": "2026-03-04T14:03:40"}
+{"conversa": "ATD-0002", "autor": "cliente", "texto": "uso 38", "data": "2026-03-04T14:05:03"}
+{"conversa": "ATD-0002", "autor": "atendente", "texto": "Então mede o pé em centímetros e confere na tabela de medidas da página, que é o que vale pro nosso tênis. Se ficar entre dois números, vai no maior.", "data": "2026-03-04T14:06:43"}
+{"conversa": "ATD-0002", "autor": "cliente", "texto": "ok, obrigada, vou ver aqui", "data": "2026-03-04T14:08:06"}
+{"conversa": "ATD-0002", "autor": "atendente", "texto": "Sem problema! Qualquer coisa é só chamar.", "data": "2026-03-04T14:09:46"}
+{"conversa": "ATD-0003", "autor": "cliente", "texto": "Olá, tenho interesse no tênis de corrida. Queria entender qual a diferença pro de trilha.", "data": "2026-03-05T10:31:00"}
+{"conversa": "ATD-0003", "autor": "atendente", "texto": "Oi! Aqui é a Camila, da Loja Brisa. O de corrida é mais leve e macio pra asfalto, o de trilha tem solado mais aderente pra terra e pedra. Onde você costuma correr?", "data": "2026-03-05T10:32:40"}
+{"conversa": "ATD-0003", "autor": "cliente", "texto": "Mais em rua e praça.", "data": "2026-03-05T10:34:03"}
+{"conversa": "ATD-0003", "autor": "atendente", "texto": "Então o de corrida é o ideal. Posso te passar o tamanho pela tabela de medidas, é só medir o pé em centímetros.", "data": "2026-03-05T10:35:43"}
+{"conversa": "ATD-0003", "autor": "cliente", "texto": "Entendi. Vou pensar e volto, tá?", "data": "2026-03-05T10:37:06"}
+{"conversa": "ATD-0003", "autor": "atendente", "texto": "Fica à vontade, sem pressa. Se quiser, eu reservo o seu número por um tempo enquanto você decide. Ajudou?", "data": "2026-03-05T10:38:46"}
+{"conversa": "ATD-0003", "autor": "cliente", "texto": "Ajudou sim, obrigado.", "data": "2026-03-05T10:40:09"}
+{"conversa": "ATD-0004", "autor": "cliente", "texto": "Vocês entregam o tênis de corrida em Manaus? Quanto fica o frete? Achei caro no carrinho.", "data": "2026-03-09T18:20:00"}
+{"conversa": "ATD-0004", "autor": "atendente", "texto": "Oi! Rafael aqui, da Loja Brisa. Entregamos sim. O frete aparece no carrinho depois do CEP. Se você juntar outro item no mesmo pedido, o frete é agrupado e sai mais em conta, e às vezes tem cupom de frete grátis na primeira compra.", "data": "2026-03-09T18:21:40"}
+{"conversa": "ATD-0004", "autor": "cliente", "texto": "O meu CEP é 69000-000, rua das Acácias, 120, apto 4.", "data": "2026-03-09T18:23:03"}
+{"conversa": "ATD-0004", "autor": "atendente", "texto": "Anotei. Com o cupom de primeira compra o frete cai bastante. Quer que eu te mande o cupom?", "data": "2026-03-09T18:24:43"}
+{"conversa": "ATD-0004", "autor": "cliente", "texto": "Quero sim", "data": "2026-03-09T18:26:06"}
+{"conversa": "ATD-0004", "autor": "atendente", "texto": "Enviei no seu e-mail. Ajudou? Qualquer coisa é só chamar.", "data": "2026-03-09T18:27:46"}
+{"conversa": "ATD-0005", "autor": "cliente", "texto": "o tênis de corrida tá muito caro, tá R$ 389,90. Tem como melhorar?", "data": "2026-03-11T11:05:00"}
+{"conversa": "ATD-0005", "autor": "atendente", "texto": "Oi! Aqui é a Camila, da Loja Brisa. Entendo. Dá pra parcelar no cartão e o tênis tem garantia contra defeito de fábrica, a espuma dura bastante mais que a de tênis mais baratos. Muita gente que corre toda semana acaba gastando menos no fim.", "data": "2026-03-11T11:06:40"}
+{"conversa": "ATD-0005", "autor": "cliente", "texto": "Hm, e parcela em quantas vezes?", "data": "2026-03-11T11:08:03"}
+{"conversa": "ATD-0005", "autor": "atendente", "texto": "O parcelamento aparece no carrinho, sem juros no cartão até um certo valor. Quer que eu simule pra você?", "data": "2026-03-11T11:09:43"}
+{"conversa": "ATD-0005", "autor": "cliente", "texto": "Pode ser", "data": "2026-03-11T11:11:06"}
+{"conversa": "ATD-0005", "autor": "atendente", "texto": "Pronto, simulei e deixei no seu carrinho. Ajudou?", "data": "2026-03-11T11:12:46"}
+{"conversa": "ATD-0006", "autor": "cliente", "texto": "Boa tarde. Tenho receio de errar o tamanho do tênis de corrida comprando online. Já errei antes e perdi dinheiro.", "data": "2026-03-16T16:40:00"}
+{"conversa": "ATD-0006", "autor": "atendente", "texto": "Boa tarde! Rafael aqui, da Loja Brisa. Entendo bem. Aqui a primeira troca de tamanho é sem custo de frete, e a tabela de medidas ajuda a acertar de primeira. Quer me dizer o comprimento do seu pé em centímetros?", "data": "2026-03-16T16:41:40"}
+{"conversa": "ATD-0006", "autor": "cliente", "texto": "27", "data": "2026-03-16T16:43:03"}
+{"conversa": "ATD-0006", "autor": "atendente", "texto": "Com 27 centímetros o seu número é o 42. Se não servir, abrimos a troca e a gente coleta com você.", "data": "2026-03-16T16:44:43"}
+{"conversa": "ATD-0006", "autor": "cliente", "texto": "Então me sinto mais seguro. Meu cpf é 123.456.789-00 pra emitir a nota.", "data": "2026-03-16T16:46:06"}
+{"conversa": "ATD-0006", "autor": "atendente", "texto": "Obrigado! Anotei. Qualquer coisa é só chamar.", "data": "2026-03-16T16:47:46"}
+{"conversa": "ATD-0007", "autor": "cliente", "texto": "Vi o tênis de corrida mais barato em outro site. Vocês cobrem?", "data": "2026-03-19T09:50:00"}
+{"conversa": "ATD-0007", "autor": "atendente", "texto": "Oi! Aqui é a Camila, da Loja Brisa. A gente não cobre preço de outro site, mas aqui você tem nota fiscal, garantia, troca facilitada e atendimento depois da compra. Esse outro site tem troca sem custo?", "data": "2026-03-19T09:51:40"}
+{"conversa": "ATD-0007", "autor": "cliente", "texto": "Não sei, não vi.", "data": "2026-03-19T09:53:03"}
+{"conversa": "ATD-0007", "autor": "atendente", "texto": "Vale conferir, porque o custo da troca pesa no total. Se quiser, eu te passo como funciona a nossa garantia.", "data": "2026-03-19T09:54:43"}
+{"conversa": "ATD-0007", "autor": "cliente", "texto": "Ok, vou olhar e decido depois.", "data": "2026-03-19T09:56:06"}
+{"conversa": "ATD-0007", "autor": "atendente", "texto": "Sem problema! Fico por aqui. Ajudou?", "data": "2026-03-19T09:57:46"}
+{"conversa": "ATD-0008", "autor": "cliente", "texto": "boa noite, quero comprar o tênis de corrida mas não sei qual tamanho pedir, nunca comprei esse modelo", "data": "2026-03-24T20:12:00"}
+{"conversa": "ATD-0008", "autor": "atendente", "texto": "Boa noite! Rafael aqui, da Loja Brisa. Sem problema. Me diz o comprimento do pé em centímetros e eu te falo qual número pedir pela tabela de medidas.", "data": "2026-03-24T20:13:40"}
+{"conversa": "ATD-0008", "autor": "cliente", "texto": "25", "data": "2026-03-24T20:15:03"}
+{"conversa": "ATD-0008", "autor": "atendente", "texto": "Com 25 centímetros é o 39. Quer que eu reserve?", "data": "2026-03-24T20:16:43"}
+{"conversa": "ATD-0008", "autor": "cliente", "texto": "pode ser, obrigada. Meu telefone é (92) 99999-0000", "data": "2026-03-24T20:18:06"}
+{"conversa": "ATD-0008", "autor": "atendente", "texto": "Reservei. Qualquer coisa é só chamar.", "data": "2026-03-24T20:19:46"}
+{"conversa": "ATD-0009", "autor": "cliente", "texto": "Bom dia, a mochila de trilha é impermeável? Vou fazer uma travessia de dois dias.", "data": "2026-04-02T08:44:00"}
+{"conversa": "ATD-0009", "autor": "atendente", "texto": "Bom dia! Aqui é a Camila, da Loja Brisa. O tecido é resistente à água, aguenta chuva leve, mas não é totalmente impermeável. Pra chuva forte a gente indica a capa de chuva, que vem junto no modelo de 40 litros. Quantos dias você vai ficar fora?", "data": "2026-04-02T08:45:40"}
+{"conversa": "ATD-0009", "autor": "cliente", "texto": "dois dias, uma noite", "data": "2026-04-02T08:47:03"}
+{"conversa": "ATD-0009", "autor": "atendente", "texto": "Pra uma noite a de 40 litros comporta bem. Ajudou? Qualquer coisa é só chamar.", "data": "2026-04-02T08:48:43"}
+{"conversa": "ATD-0009", "autor": "cliente", "texto": "Ajudou, levo a de 40.", "data": "2026-04-02T08:50:06"}
+{"conversa": "ATD-0010", "autor": "cliente", "texto": "Qual a capacidade da mochila de trilha? Cabe notebook?", "data": "2026-04-03T13:15:00"}
+{"conversa": "ATD-0010", "autor": "atendente", "texto": "Oi! Rafael aqui, da Loja Brisa. Temos de vários litros. Com notebook de até 15 polegadas cabe nas de 30 litros ou mais, tem divisória acolchoada. Você vai usar mais pra trilha ou no dia a dia?", "data": "2026-04-03T13:16:40"}
+{"conversa": "ATD-0010", "autor": "cliente", "texto": "As duas coisas", "data": "2026-04-03T13:18:03"}
+{"conversa": "ATD-0010", "autor": "atendente", "texto": "Então a de 30 litros é a mais versátil. Posso te mandar as medidas?", "data": "2026-04-03T13:19:43"}
+{"conversa": "ATD-0010", "autor": "cliente", "texto": "Pode", "data": "2026-04-03T13:21:06"}
+{"conversa": "ATD-0010", "autor": "atendente", "texto": "Enviei no seu e-mail. Ajudou?", "data": "2026-04-03T13:22:46"}
+{"conversa": "ATD-0011", "autor": "cliente", "texto": "A mochila de trilha tá cara demais, achei salgado.", "data": "2026-04-08T17:30:00"}
+{"conversa": "ATD-0011", "autor": "atendente", "texto": "Oi! Aqui é a Camila, da Loja Brisa. Entendo. Ela tem costura reforçada, garantia contra defeito e dura muitas trilhas, então o custo por uso cai bastante. Dá pra parcelar também.", "data": "2026-04-08T17:31:40"}
+{"conversa": "ATD-0011", "autor": "cliente", "texto": "Hmm. E tem cupom?", "data": "2026-04-08T17:33:03"}
+{"conversa": "ATD-0011", "autor": "atendente", "texto": "Tem o cupom de primeira compra no carrinho. Quer que eu aplique?", "data": "2026-04-08T17:34:43"}
+{"conversa": "ATD-0011", "autor": "cliente", "texto": "Quero", "data": "2026-04-08T17:36:06"}
+{"conversa": "ATD-0011", "autor": "atendente", "texto": "Aplicado, confere no carrinho. Ajudou?", "data": "2026-04-08T17:37:46"}
+{"conversa": "ATD-0012", "autor": "cliente", "texto": "Gostei da mochila de trilha, mas vou pensar, tá? Preciso falar com meu marido.", "data": "2026-04-10T19:02:00"}
+{"conversa": "ATD-0012", "autor": "atendente", "texto": "Boa noite! Rafael aqui, da Loja Brisa. Sem pressa, fica à vontade. Se quiser, eu guardo a mochila no carrinho com o seu nome pra você não perder.", "data": "2026-04-10T19:03:40"}
+{"conversa": "ATD-0012", "autor": "cliente", "texto": "Pode guardar. Me chamo Fernanda Costa Alves.", "data": "2026-04-10T19:05:03"}
+{"conversa": "ATD-0012", "autor": "atendente", "texto": "Guardei no carrinho. Qualquer coisa é só chamar.", "data": "2026-04-10T19:06:43"}
+{"conversa": "ATD-0013", "autor": "cliente", "texto": "Quanto custa o frete da mochila de trilha pra Belém? Tá muito caro aqui.", "data": "2026-04-14T15:48:00"}
+{"conversa": "ATD-0013", "autor": "atendente", "texto": "Oi! Aqui é a Camila, da Loja Brisa. O frete depende do CEP e do peso. Se você juntar mais um item no pedido, o frete é agrupado e rende mais. Tem algum outro item que você queria levar?", "data": "2026-04-14T15:49:40"}
+{"conversa": "ATD-0013", "autor": "cliente", "texto": "Uma garrafa térmica", "data": "2026-04-14T15:51:03"}
+{"conversa": "ATD-0013", "autor": "atendente", "texto": "Então junta as duas que o frete agrupado compensa. Posso simular?", "data": "2026-04-14T15:52:43"}
+{"conversa": "ATD-0013", "autor": "cliente", "texto": "Pode", "data": "2026-04-14T15:54:06"}
+{"conversa": "ATD-0013", "autor": "atendente", "texto": "Simulado e no carrinho. Ajudou?", "data": "2026-04-14T15:55:46"}
+{"conversa": "ATD-0014", "autor": "cliente", "texto": "A garrafa térmica mantém gelado por quanto tempo? É pra levar na trilha.", "data": "2026-04-21T10:10:00"}
+{"conversa": "ATD-0014", "autor": "atendente", "texto": "Oi! Rafael aqui, da Loja Brisa. Com a tampa bem fechada ela mantém gelado o dia todo, e quente por várias horas. O segredo é encher com água gelada antes de colocar o gelo. Qual tamanho você pensa em levar?", "data": "2026-04-21T10:11:40"}
+{"conversa": "ATD-0014", "autor": "cliente", "texto": "Acho que a de um litro", "data": "2026-04-21T10:13:03"}
+{"conversa": "ATD-0014", "autor": "atendente", "texto": "A de um litro é a mais pedida pra trilha. Ajudou? Qualquer coisa é só chamar.", "data": "2026-04-21T10:14:43"}
+{"conversa": "ATD-0014", "autor": "cliente", "texto": "Ajudou, valeu!", "data": "2026-04-21T10:16:06"}
+{"conversa": "ATD-0015", "autor": "cliente", "texto": "A garrafa térmica é lavável na máquina?", "data": "2026-04-22T09:33:00"}
+{"conversa": "ATD-0015", "autor": "atendente", "texto": "Bom dia! Aqui é a Camila, da Loja Brisa. Recomendo lavar à mão com água morna e detergente, porque a máquina pode danificar a vedação da tampa. A tampa sai inteira pra lavar.", "data": "2026-04-22T09:34:40"}
+{"conversa": "ATD-0015", "autor": "cliente", "texto": "Ah, boa, obrigado.", "data": "2026-04-22T09:36:03"}
+{"conversa": "ATD-0015", "autor": "atendente", "texto": "De nada! Qualquer coisa é só chamar.", "data": "2026-04-22T09:37:43"}
+{"conversa": "ATD-0016", "autor": "cliente", "texto": "A garrafa térmica está cara, tá R$ 129,00. Não tem desconto?", "data": "2026-04-28T12:40:00"}
+{"conversa": "ATD-0016", "autor": "atendente", "texto": "Oi! Rafael aqui, da Loja Brisa. Entendo. Ela é de aço inox com parede dupla e garantia, dura anos. E dá pra parcelar. Se for sua primeira compra, o cupom de boas-vindas reduz um pouco.", "data": "2026-04-28T12:41:40"}
+{"conversa": "ATD-0016", "autor": "cliente", "texto": "Beleza, me manda o cupom", "data": "2026-04-28T12:43:03"}
+{"conversa": "ATD-0016", "autor": "atendente", "texto": "Mandei no seu e-mail. Ajudou? Qualquer coisa é só chamar.", "data": "2026-04-28T12:44:43"}
+{"conversa": "ATD-0017", "autor": "cliente", "texto": "Boa tarde, apliquei o cupom BRISA10 e não deu desconto na garrafa térmica.", "data": "2026-05-05T16:20:00"}
+{"conversa": "ATD-0017", "autor": "atendente", "texto": "Boa tarde! Aqui é a Camila, da Loja Brisa. Vou conferir. Esse cupom vale só pra primeira compra e não soma com produto que já está em promoção. A garrafa que você escolheu está em promoção.", "data": "2026-05-05T16:21:40"}
+{"conversa": "ATD-0017", "autor": "cliente", "texto": "Ah, não sabia. Tem outro cupom?", "data": "2026-05-05T16:23:03"}
+{"conversa": "ATD-0017", "autor": "atendente", "texto": "Nesse caso o preço promocional já é o menor. Se tirar o produto da promoção o cupom funciona, mas sai mais caro. Posso te mostrar a conta?", "data": "2026-05-05T16:24:43"}
+{"conversa": "ATD-0017", "autor": "cliente", "texto": "Então fico com a promoção mesmo.", "data": "2026-05-05T16:26:06"}
+{"conversa": "ATD-0017", "autor": "atendente", "texto": "Feito, mantive o preço promocional. Qualquer coisa é só chamar.", "data": "2026-05-05T16:27:46"}
+{"conversa": "ATD-0018", "autor": "cliente", "texto": "A tampa da garrafa térmica tem borracha? Preciso saber se vaza na mochila.", "data": "2026-05-06T11:58:00"}
+{"conversa": "ATD-0018", "autor": "atendente", "texto": "Oi! Rafael aqui, da Loja Brisa. Tem vedação de silicone e rosca dupla, não vaza com a tampa bem fechada. Muita gente leva deitada na mochila de trilha.", "data": "2026-05-06T11:59:40"}
+{"conversa": "ATD-0018", "autor": "cliente", "texto": "Perfeito, vou levar então.", "data": "2026-05-06T12:01:03"}
+{"conversa": "ATD-0018", "autor": "atendente", "texto": "Ótimo! Ajudou? Qualquer coisa é só chamar.", "data": "2026-05-06T12:02:43"}
+{"conversa": "ATD-0019", "autor": "cliente", "texto": "A camiseta dry-fit é transparente? Branca.", "data": "2026-05-12T08:15:00"}
+{"conversa": "ATD-0019", "autor": "atendente", "texto": "Bom dia! Aqui é a Camila, da Loja Brisa. O tecido é leve e respirável. A branca não fica transparente com o corpo seco, mas pode marcar um pouco molhada de suor. Se for pra correr muito, a cinza ou a preta são mais seguras.", "data": "2026-05-12T08:16:40"}
+{"conversa": "ATD-0019", "autor": "cliente", "texto": "Entendi, vou de cinza.", "data": "2026-05-12T08:18:03"}
+{"conversa": "ATD-0019", "autor": "atendente", "texto": "Boa escolha! Ajudou? Qualquer coisa é só chamar.", "data": "2026-05-12T08:19:43"}
+{"conversa": "ATD-0020", "autor": "cliente", "texto": "Qual a diferença entre a camiseta dry-fit e a de algodão? Tô pensando em comprar.", "data": "2026-05-14T17:05:00"}
+{"conversa": "ATD-0020", "autor": "atendente", "texto": "Oi! Rafael aqui, da Loja Brisa. A dry-fit seca rápido e não fica pesada de suor, a de algodão absorve e segura umidade. Pra treino a dry-fit é melhor. Qual tamanho você usa?", "data": "2026-05-14T17:06:40"}
+{"conversa": "ATD-0020", "autor": "cliente", "texto": "M normalmente, mas depende da marca", "data": "2026-05-14T17:08:03"}
+{"conversa": "ATD-0020", "autor": "atendente", "texto": "Pela tabela de medidas, mede o peito em centímetros e compara. Ajudou?", "data": "2026-05-14T17:09:43"}
+{"conversa": "ATD-0020", "autor": "cliente", "texto": "Vou pensar, valeu.", "data": "2026-05-14T17:11:06"}
+{"conversa": "ATD-0020", "autor": "atendente", "texto": "Sem pressa. Qualquer coisa é só chamar.", "data": "2026-05-14T17:12:46"}
+{"conversa": "ATD-0021", "autor": "cliente", "texto": "Comprei uma camiseta dry-fit tamanho M e ficou grande. Quero trocar pelo P.", "data": "2026-05-19T14:22:00"}
+{"conversa": "ATD-0021", "autor": "atendente", "texto": "Boa tarde! Aqui é a Camila, da Loja Brisa. Sem problema, vamos trocar. Me passa o número do pedido?", "data": "2026-05-19T14:23:40"}
+{"conversa": "ATD-0021", "autor": "cliente", "texto": "É o pedido 48213", "data": "2026-05-19T14:25:03"}
+{"conversa": "ATD-0021", "autor": "atendente", "texto": "Achei aqui. Abri a troca de tamanho pro P e a etiqueta de coleta chega no seu e-mail. A primeira troca é sem custo de frete.", "data": "2026-05-19T14:26:43"}
+{"conversa": "ATD-0021", "autor": "cliente", "texto": "Perfeito, obrigado", "data": "2026-05-19T14:28:06"}
+{"conversa": "ATD-0021", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "data": "2026-05-19T14:29:46"}
+{"conversa": "ATD-0022", "autor": "cliente", "texto": "o frete da camiseta dry-fit saiu mais caro que a camiseta. Não compensa", "data": "2026-05-27T09:09:00"}
+{"conversa": "ATD-0022", "autor": "atendente", "texto": "Oi! Rafael aqui, da Loja Brisa. Entendo. Se juntar duas ou mais peças o frete é agrupado e o custo por peça cai bastante. Tem o cupom de frete grátis acima de um certo valor também.", "data": "2026-05-27T09:10:40"}
+{"conversa": "ATD-0022", "autor": "cliente", "texto": "Então vou levar mais uma", "data": "2026-05-27T09:12:03"}
+{"conversa": "ATD-0022", "autor": "atendente", "texto": "Boa! Simulei e deixei no carrinho. Ajudou?", "data": "2026-05-27T09:13:43"}
+{"conversa": "ATD-0023", "autor": "cliente", "texto": "Vocês tem meia de compressão? Pra corrida de 21 km.", "data": "2026-06-03T10:44:00"}
+{"conversa": "ATD-0023", "autor": "atendente", "texto": "Oi! Aqui é a Camila, da Loja Brisa. Temos sim, a meia de compressão gradual. Qual o seu número de calçado?", "data": "2026-06-03T10:45:40"}
+{"conversa": "ATD-0023", "autor": "cliente", "texto": "40", "data": "2026-06-03T10:47:03"}
+{"conversa": "ATD-0023", "autor": "atendente", "texto": "A de tamanho M serve do 38 ao 42. Ajudou? Qualquer coisa é só chamar.", "data": "2026-06-03T10:48:43"}
+{"conversa": "ATD-0024", "autor": "cliente", "texto": "A meia de compressão é a mesma coisa que meia normal de corrida?", "data": "2026-06-04T15:30:00"}
+{"conversa": "ATD-0024", "autor": "atendente", "texto": "Boa tarde! Rafael aqui, da Loja Brisa. Não, a de compressão aperta mais no tornozelo e menos na panturrilha, ajuda na circulação. Pra treino curto a meia normal já resolve.", "data": "2026-06-04T15:31:40"}
+{"conversa": "ATD-0024", "autor": "cliente", "texto": "Entendi, obrigado", "data": "2026-06-04T15:33:03"}
+{"conversa": "ATD-0024", "autor": "atendente", "texto": "De nada! Qualquer coisa é só chamar.", "data": "2026-06-04T15:34:43"}
+{"conversa": "ATD-0025", "autor": "cliente", "texto": "Meu pedido está atrasado, era pra ter chegado semana passada. Pedido #52107.", "data": "2026-06-10T13:00:00"}
+{"conversa": "ATD-0025", "autor": "atendente", "texto": "Oi! Aqui é a Camila, da Loja Brisa. Sinto muito pelo atraso. Vou consultar o andamento com a transportadora agora. Um momento.", "data": "2026-06-10T13:01:40"}
+{"conversa": "ATD-0025", "autor": "atendente", "texto": "Encontrei: o pedido ficou retido na triagem e já foi liberado. A transportadora garantiu prioridade na entrega.", "data": "2026-06-10T13:03:03"}
+{"conversa": "ATD-0025", "autor": "cliente", "texto": "E quando chega?", "data": "2026-06-10T13:04:26"}
+{"conversa": "ATD-0025", "autor": "atendente", "texto": "A previsão atualizada aparece no rastreio. Se não chegar nessa nova previsão, me chama que eu abro o reenvio ou o reembolso, conforme a política da loja.", "data": "2026-06-10T13:06:06"}
+{"conversa": "ATD-0025", "autor": "cliente", "texto": "Tá bom, obrigado.", "data": "2026-06-10T13:07:29"}
+{"conversa": "ATD-0025", "autor": "atendente", "texto": "Pronto, qualquer coisa é só chamar.", "data": "2026-06-10T13:09:09"}
+{"conversa": "ATD-0026", "autor": "cliente", "texto": "Bom dia, meu pedido não chegou ainda e já passou do prazo. Meu nome é Rodrigo Tavares, cpf 98765432100.", "data": "2026-06-12T10:26:00"}
+{"conversa": "ATD-0026", "autor": "atendente", "texto": "Bom dia! Rafael aqui, da Loja Brisa. Sinto muito, Rodrigo. Vou consultar com a transportadora agora.", "data": "2026-06-12T10:27:40"}
+{"conversa": "ATD-0026", "autor": "atendente", "texto": "A transportadora confirmou que o endereço estava com o número incompleto. Pode me confirmar o endereço?", "data": "2026-06-12T10:29:03"}
+{"conversa": "ATD-0026", "autor": "cliente", "texto": "Avenida Brasil, 1500, bloco B, bairro Centro.", "data": "2026-06-12T10:30:26"}
+{"conversa": "ATD-0026", "autor": "atendente", "texto": "Corrigi o endereço e a entrega foi reprogramada com prioridade. Assim que sair eu te aviso.", "data": "2026-06-12T10:32:06"}
+{"conversa": "ATD-0026", "autor": "cliente", "texto": "Obrigado!", "data": "2026-06-12T10:33:29"}
+{"conversa": "ATD-0026", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "data": "2026-06-12T10:35:09"}
+{"conversa": "ATD-0027", "autor": "cliente", "texto": "O rastreio do meu pedido tá parado há 6 dias. Código BR123456789BR", "data": "2026-06-18T18:55:00"}
+{"conversa": "ATD-0027", "autor": "atendente", "texto": "Oi! Aqui é a Camila, da Loja Brisa. Sinto muito. Vou acionar a transportadora sobre o rastreio parado.", "data": "2026-06-18T18:56:40"}
+{"conversa": "ATD-0027", "autor": "atendente", "texto": "Retornaram que a encomenda foi extraviada. Vou fazer o reenvio com prioridade, sem custo, e você recebe o novo rastreio por e-mail.", "data": "2026-06-18T18:58:03"}
+{"conversa": "ATD-0027", "autor": "cliente", "texto": "Nossa, ok. Meu email é bruna.souza@example.com", "data": "2026-06-18T18:59:26"}
+{"conversa": "ATD-0027", "autor": "atendente", "texto": "Reenvio feito, prioridade na expedição. Qualquer coisa é só chamar.", "data": "2026-06-18T19:01:06"}
+{"conversa": "ATD-0028", "autor": "cliente", "texto": "meu pedido atrasou de novo!! é a segunda vez. quero cancelar", "data": "2026-06-24T12:12:00"}
+{"conversa": "ATD-0028", "autor": "atendente", "texto": "Oi! Rafael aqui, da Loja Brisa. Sinto muito, entendo a chateação. Me passa o número do pedido?", "data": "2026-06-24T12:13:40"}
+{"conversa": "ATD-0028", "autor": "cliente", "texto": "PED-2026-0042", "data": "2026-06-24T12:15:03"}
+{"conversa": "ATD-0028", "autor": "atendente", "texto": "Vou consultar com a transportadora. Consta que está no centro de distribuição da sua cidade e sai para entrega amanhã. Se preferir cancelar, eu faço o cancelamento e o estorno, conforme a política.", "data": "2026-06-24T12:16:43"}
+{"conversa": "ATD-0028", "autor": "cliente", "texto": "Prefiro esperar então.", "data": "2026-06-24T12:18:06"}
+{"conversa": "ATD-0028", "autor": "atendente", "texto": "Combinado, acompanho e te aviso. Qualquer coisa é só chamar.", "data": "2026-06-24T12:19:46"}
+{"conversa": "ATD-0029", "autor": "cliente", "texto": "Cadê meu pedido? Já era pra ter chegado, rastreio sem atualização.", "data": "2026-07-01T09:20:00"}
+{"conversa": "ATD-0029", "autor": "atendente", "texto": "Bom dia! Aqui é a Camila, da Loja Brisa. Sinto muito. Vou consultar a transportadora sobre o rastreio.", "data": "2026-07-01T09:21:40"}
+{"conversa": "ATD-0029", "autor": "atendente", "texto": "Retornaram que houve uma tentativa de entrega sem ninguém em casa. Posso pedir uma nova tentativa com prioridade?", "data": "2026-07-01T09:23:03"}
+{"conversa": "ATD-0029", "autor": "cliente", "texto": "Pode sim, estou em casa à tarde.", "data": "2026-07-01T09:24:26"}
+{"conversa": "ATD-0029", "autor": "atendente", "texto": "Pedido de nova tentativa feito com prioridade para a tarde. Ajudou?", "data": "2026-07-01T09:26:06"}
+{"conversa": "ATD-0029", "autor": "cliente", "texto": "Ajudou, obrigada.", "data": "2026-07-01T09:27:29"}
+{"conversa": "ATD-0030", "autor": "cliente", "texto": "Meu pedido não chegou. Fiz há 12 dias.", "data": "2026-07-08T14:37:00"}
+{"conversa": "ATD-0030", "autor": "atendente", "texto": "Oi! Rafael aqui, da Loja Brisa. Sinto muito pela espera. Vou consultar a transportadora agora.", "data": "2026-07-08T14:38:40"}
+{"conversa": "ATD-0030", "autor": "atendente", "texto": "Constou atraso por greve na região. Liberaram a rota e a entrega tem prioridade. Te aviso quando sair.", "data": "2026-07-08T14:40:03"}
+{"conversa": "ATD-0030", "autor": "cliente", "texto": "Ok, aguardo.", "data": "2026-07-08T14:41:26"}
+{"conversa": "ATD-0030", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "data": "2026-07-08T14:43:06"}
+{"conversa": "ATD-0031", "autor": "cliente", "texto": "O pedido atrasou e a entrega foi marcada duas vezes sem vir ninguém.", "data": "2026-07-15T16:00:00"}
+{"conversa": "ATD-0031", "autor": "atendente", "texto": "Boa tarde! Aqui é a Camila, da Loja Brisa. Sinto muito. Vou acionar a transportadora com prioridade. Me passa seu telefone pra eles ligarem antes?", "data": "2026-07-15T16:01:40"}
+{"conversa": "ATD-0031", "autor": "cliente", "texto": "92 99999 0001", "data": "2026-07-15T16:03:03"}
+{"conversa": "ATD-0031", "autor": "atendente", "texto": "Passei o seu telefone e o pedido de prioridade. Amanhã de manhã eles ligam antes de sair. Qualquer coisa é só chamar.", "data": "2026-07-15T16:04:43"}
+{"conversa": "ATD-0032", "autor": "cliente", "texto": "o rastreio parou em \"em trânsito\" faz 5 dias e o pedido atrasou", "data": "2026-07-22T11:11:00"}
+{"conversa": "ATD-0032", "autor": "atendente", "texto": "Oi! Rafael aqui, da Loja Brisa. Sinto muito. Vou consultar a transportadora sobre o rastreio.", "data": "2026-07-22T11:12:40"}
+{"conversa": "ATD-0032", "autor": "atendente", "texto": "Informaram que o pacote está no hub e saiu hoje. Reforcei a prioridade. Te aviso se algo mudar.", "data": "2026-07-22T11:14:03"}
+{"conversa": "ATD-0032", "autor": "cliente", "texto": "Valeu", "data": "2026-07-22T11:15:26"}
+{"conversa": "ATD-0032", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "data": "2026-07-22T11:17:06"}
+{"conversa": "ATD-0033", "autor": "cliente", "texto": "Boa noite, meu pedido atrasou muito, já são 3 semanas.", "data": "2026-07-29T19:40:00"}
+{"conversa": "ATD-0033", "autor": "atendente", "texto": "Boa noite! Aqui é a Camila, da Loja Brisa. Sinto muito mesmo. Vou consultar a transportadora agora e te retorno nesta conversa.", "data": "2026-07-29T19:41:40"}
+{"conversa": "ATD-0033", "autor": "atendente", "texto": "Constou que a entrega foi devolvida ao remetente por engano. Faço o reenvio com prioridade ou o reembolso, o que você preferir.", "data": "2026-07-29T19:43:03"}
+{"conversa": "ATD-0033", "autor": "cliente", "texto": "Prefiro o reenvio, ainda quero o produto.", "data": "2026-07-29T19:44:26"}
+{"conversa": "ATD-0033", "autor": "atendente", "texto": "Reenvio feito com prioridade. Você recebe o novo rastreio por e-mail. Ajudou?", "data": "2026-07-29T19:46:06"}
+{"conversa": "ATD-0033", "autor": "cliente", "texto": "Ajudou, obrigado.", "data": "2026-07-29T19:47:29"}
+{"conversa": "ATD-0034", "autor": "cliente", "texto": "Recebi a mochila de trilha, mas a cor veio errada. Pedi azul e veio verde.", "data": "2026-08-05T10:05:00"}
+{"conversa": "ATD-0034", "autor": "atendente", "texto": "Oi! Aqui é a Camila, da Loja Brisa. Sinto muito pelo erro. Pode me mandar uma foto da etiqueta da caixa?", "data": "2026-08-05T10:06:40"}
+{"conversa": "ATD-0034", "autor": "cliente", "texto": "Mandei. Pedido 51020.", "data": "2026-08-05T10:08:03"}
+{"conversa": "ATD-0034", "autor": "atendente", "texto": "Recebi, a etiqueta confirma a cor errada. Vou fazer o reenvio da cor certa e a coleta da errada sem custo pra você.", "data": "2026-08-05T10:09:43"}
+{"conversa": "ATD-0034", "autor": "cliente", "texto": "Ótimo, obrigado.", "data": "2026-08-05T10:11:06"}
+{"conversa": "ATD-0034", "autor": "atendente", "texto": "A etiqueta de coleta chega no seu e-mail. Qualquer coisa é só chamar.", "data": "2026-08-05T10:12:46"}
+{"conversa": "ATD-0035", "autor": "cliente", "texto": "Mandaram outro produto, pedi a garrafa térmica de um litro e veio a de meio litro.", "data": "2026-08-07T15:20:00"}
+{"conversa": "ATD-0035", "autor": "atendente", "texto": "Boa tarde! Rafael aqui, da Loja Brisa. Sinto muito pelo erro. Me manda uma foto do produto e da etiqueta, por favor?", "data": "2026-08-07T15:21:40"}
+{"conversa": "ATD-0035", "autor": "cliente", "texto": "Enviei agora. Meu nome é Larissa Medeiros.", "data": "2026-08-07T15:23:03"}
+{"conversa": "ATD-0035", "autor": "atendente", "texto": "Recebi, o erro foi nosso. Vou enviar a de um litro e coletar a de meio litro, sem custo. Etiqueta de coleta por e-mail.", "data": "2026-08-07T15:24:43"}
+{"conversa": "ATD-0035", "autor": "cliente", "texto": "Obrigada!", "data": "2026-08-07T15:26:06"}
+{"conversa": "ATD-0035", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "data": "2026-08-07T15:27:46"}
+{"conversa": "ATD-0036", "autor": "cliente", "texto": "veio errado o tamanho da camiseta dry-fit, pedi G e veio M", "data": "2026-08-12T09:55:00"}
+{"conversa": "ATD-0036", "autor": "atendente", "texto": "Bom dia! Aqui é a Camila, da Loja Brisa. Sinto muito pelo erro. Pode mandar uma foto da etiqueta da camiseta?", "data": "2026-08-12T09:56:40"}
+{"conversa": "ATD-0036", "autor": "cliente", "texto": "Mandei", "data": "2026-08-12T09:58:03"}
+{"conversa": "ATD-0036", "autor": "atendente", "texto": "Confirmado. Vou reenviar o G e fazer a coleta do M sem custo. A etiqueta chega no seu e-mail.", "data": "2026-08-12T09:59:43"}
+{"conversa": "ATD-0036", "autor": "cliente", "texto": "Ok, valeu", "data": "2026-08-12T10:01:06"}
+{"conversa": "ATD-0036", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "data": "2026-08-12T10:02:46"}
+{"conversa": "ATD-0037", "autor": "cliente", "texto": "O tênis de corrida que chegou veio errado, não é o modelo que pedi.", "data": "2026-08-19T13:33:00"}
+{"conversa": "ATD-0037", "autor": "atendente", "texto": "Oi! Rafael aqui, da Loja Brisa. Sinto muito pelo erro. Me manda foto da caixa e do tênis?", "data": "2026-08-19T13:34:40"}
+{"conversa": "ATD-0037", "autor": "cliente", "texto": "Foto enviada, pedido 53310", "data": "2026-08-19T13:36:03"}
+{"conversa": "ATD-0037", "autor": "atendente", "texto": "Conferi, foi erro de separação nosso. Reenvio do modelo certo e coleta do errado, sem custo pra você.", "data": "2026-08-19T13:37:43"}
+{"conversa": "ATD-0037", "autor": "cliente", "texto": "Beleza, aguardo", "data": "2026-08-19T13:39:06"}
+{"conversa": "ATD-0037", "autor": "atendente", "texto": "Combinado. Qualquer coisa é só chamar.", "data": "2026-08-19T13:40:46"}
+{"conversa": "ATD-0038", "autor": "cliente", "texto": "O zíper da mochila de trilha quebrou com duas semanas de uso. Defeito de fábrica!", "data": "2026-08-26T08:30:00"}
+{"conversa": "ATD-0038", "autor": "atendente", "texto": "Bom dia! Aqui é a Camila, da Loja Brisa. Sinto muito. Pode me mandar uma foto do zíper e o número do pedido?", "data": "2026-08-26T08:31:40"}
+{"conversa": "ATD-0038", "autor": "cliente", "texto": "Segue. Pedido 50877", "data": "2026-08-26T08:33:03"}
+{"conversa": "ATD-0038", "autor": "atendente", "texto": "Recebi. É defeito coberto pela garantia. Faço a troca por uma nova e a coleta da mochila com defeito, sem custo.", "data": "2026-08-26T08:34:43"}
+{"conversa": "ATD-0038", "autor": "cliente", "texto": "Que bom. Obrigado", "data": "2026-08-26T08:36:06"}
+{"conversa": "ATD-0038", "autor": "atendente", "texto": "Coleta marcada, a etiqueta vai pro seu e-mail. Qualquer coisa é só chamar.", "data": "2026-08-26T08:37:46"}
+{"conversa": "ATD-0039", "autor": "cliente", "texto": "A costura da camiseta dry-fit descosturou na primeira lavada, que defeito", "data": "2026-09-02T16:45:00"}
+{"conversa": "ATD-0039", "autor": "atendente", "texto": "Boa tarde! Rafael aqui, da Loja Brisa. Sinto muito. Pode me mandar uma foto da costura?", "data": "2026-09-02T16:46:40"}
+{"conversa": "ATD-0039", "autor": "cliente", "texto": "Mandei", "data": "2026-09-02T16:48:03"}
+{"conversa": "ATD-0039", "autor": "atendente", "texto": "Obrigado. Está dentro da garantia. Vou trocar por uma nova e coletar a defeituosa, sem custo.", "data": "2026-09-02T16:49:43"}
+{"conversa": "ATD-0039", "autor": "cliente", "texto": "Ok, valeu", "data": "2026-09-02T16:51:06"}
+{"conversa": "ATD-0039", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "data": "2026-09-02T16:52:46"}
+{"conversa": "ATD-0040", "autor": "cliente", "texto": "Minha garrafa térmica veio com defeito, a tampa vaza.", "data": "2026-09-09T11:20:00"}
+{"conversa": "ATD-0040", "autor": "atendente", "texto": "Oi! Aqui é a Camila, da Loja Brisa. Sinto muito. Pode me mandar um vídeo curto da tampa vazando e o número do pedido?", "data": "2026-09-09T11:21:40"}
+{"conversa": "ATD-0040", "autor": "cliente", "texto": "Enviei. Pedido 54002", "data": "2026-09-09T11:23:03"}
+{"conversa": "ATD-0040", "autor": "atendente", "texto": "Recebi o vídeo. É defeito de fábrica, coberto pela garantia. Troca por uma nova com coleta da antiga sem custo.", "data": "2026-09-09T11:24:43"}
+{"conversa": "ATD-0040", "autor": "cliente", "texto": "Perfeito", "data": "2026-09-09T11:26:06"}
+{"conversa": "ATD-0040", "autor": "atendente", "texto": "Coleta marcada. Qualquer coisa é só chamar.", "data": "2026-09-09T11:27:46"}
+{"conversa": "ATD-0041", "autor": "cliente", "texto": "Recebi o tênis de corrida mas ficou apertado, não serviu. Quero trocar pelo 42.", "data": "2026-09-16T10:10:00"}
+{"conversa": "ATD-0041", "autor": "atendente", "texto": "Bom dia! Rafael aqui, da Loja Brisa. Sem problema. Me passa o número do pedido?", "data": "2026-09-16T10:11:40"}
+{"conversa": "ATD-0041", "autor": "cliente", "texto": "52999", "data": "2026-09-16T10:13:03"}
+{"conversa": "ATD-0041", "autor": "atendente", "texto": "Abri a troca de tamanho pro 42. A primeira troca é sem custo de frete e a etiqueta de coleta chega no seu e-mail.", "data": "2026-09-16T10:14:43"}
+{"conversa": "ATD-0041", "autor": "cliente", "texto": "Show", "data": "2026-09-16T10:16:06"}
+{"conversa": "ATD-0041", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "data": "2026-09-16T10:17:46"}
+{"conversa": "ATD-0042", "autor": "cliente", "texto": "A mochila de trilha que comprei ficou pequena pra mim, queria trocar por uma maior", "data": "2026-09-18T14:50:00"}
+{"conversa": "ATD-0042", "autor": "atendente", "texto": "Oi! Aqui é a Camila, da Loja Brisa. Sem problema, vamos trocar. Qual o número do pedido?", "data": "2026-09-18T14:51:40"}
+{"conversa": "ATD-0042", "autor": "cliente", "texto": "pedido 51888", "data": "2026-09-18T14:53:03"}
+{"conversa": "ATD-0042", "autor": "atendente", "texto": "Troca aberta pra de 40 litros. A primeira troca é sem custo de frete. A diferença de valor, se tiver, aparece no link de pagamento que mando por e-mail.", "data": "2026-09-18T14:54:43"}
+{"conversa": "ATD-0042", "autor": "cliente", "texto": "Fechado", "data": "2026-09-18T14:56:06"}
+{"conversa": "ATD-0042", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "data": "2026-09-18T14:57:46"}
+{"conversa": "ATD-0043", "autor": "cliente", "texto": "Comprei o tênis, ficou grande. Quero trocar o tamanho. Meu cpf 111.222.333-44", "data": "2026-09-23T09:05:00"}
+{"conversa": "ATD-0043", "autor": "atendente", "texto": "Bom dia! Aqui é a Camila, da Loja Brisa. Sem problema. Me passa o número do pedido?", "data": "2026-09-23T09:06:40"}
+{"conversa": "ATD-0043", "autor": "cliente", "texto": "53777", "data": "2026-09-23T09:08:03"}
+{"conversa": "ATD-0043", "autor": "atendente", "texto": "Abri a troca de tamanho. A primeira troca é sem custo de frete, a etiqueta de coleta vai pro seu e-mail.", "data": "2026-09-23T09:09:43"}
+{"conversa": "ATD-0043", "autor": "cliente", "texto": "Obrigada", "data": "2026-09-23T09:11:06"}
+{"conversa": "ATD-0043", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "data": "2026-09-23T09:12:46"}
+{"conversa": "ATD-0044", "autor": "cliente", "texto": "O tênis ficou folgado, quero trocar por um número menor. Já usei uma vez só pra testar em casa.", "data": "2026-09-30T17:12:00"}
+{"conversa": "ATD-0044", "autor": "atendente", "texto": "Boa tarde! Rafael aqui, da Loja Brisa. Se o tênis está sem sinais de uso na sola, dá pra trocar. Pode me mandar uma foto da sola?", "data": "2026-09-30T17:13:40"}
+{"conversa": "ATD-0044", "autor": "cliente", "texto": "Mandei", "data": "2026-09-30T17:15:03"}
+{"conversa": "ATD-0044", "autor": "atendente", "texto": "A sola está limpa, então a troca está aprovada. A primeira troca é sem custo de frete. Etiqueta por e-mail.", "data": "2026-09-30T17:16:43"}
+{"conversa": "ATD-0044", "autor": "cliente", "texto": "Ótimo", "data": "2026-09-30T17:18:06"}
+{"conversa": "ATD-0044", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "data": "2026-09-30T17:19:46"}
+{"conversa": "ATD-0045", "autor": "cliente", "texto": "Quero trocar o tamanho da camiseta, ficou pequena. Pedido 54321", "data": "2026-10-06T10:40:00"}
+{"conversa": "ATD-0045", "autor": "atendente", "texto": "Oi! Aqui é a Camila, da Loja Brisa. Sem problema. Abri a troca pro G. A primeira troca é sem custo de frete e a etiqueta de coleta chega no seu e-mail.", "data": "2026-10-06T10:41:40"}
+{"conversa": "ATD-0045", "autor": "cliente", "texto": "Beleza, obrigada", "data": "2026-10-06T10:43:03"}
+{"conversa": "ATD-0045", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "data": "2026-10-06T10:44:43"}
+{"conversa": "ATD-0046", "autor": "cliente", "texto": "Fui cobrado duas vezes no cartão pelo mesmo pedido. Cartão final 4242, valor R$ 289,90 duas vezes.", "data": "2026-10-08T15:05:00"}
+{"conversa": "ATD-0046", "autor": "atendente", "texto": "Oi! Rafael aqui, da Loja Brisa. Sinto muito pela cobrança em duplicidade. Me passa o número do pedido?", "data": "2026-10-08T15:06:40"}
+{"conversa": "ATD-0046", "autor": "cliente", "texto": "54800", "data": "2026-10-08T15:08:03"}
+{"conversa": "ATD-0046", "autor": "atendente", "texto": "Confirmei a duplicidade no sistema. Pedi o estorno da cobrança duplicada. O banco costuma levar alguns dias pra mostrar na fatura.", "data": "2026-10-08T15:09:43"}
+{"conversa": "ATD-0046", "autor": "cliente", "texto": "Entendi, obrigado", "data": "2026-10-08T15:11:06"}
+{"conversa": "ATD-0046", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "data": "2026-10-08T15:12:46"}
+{"conversa": "ATD-0047", "autor": "cliente", "texto": "Cobraram em dobro o meu pedido, no cartão aparece duas vezes. 4111 1111 1111 1111 é o cartão.", "data": "2026-10-13T12:35:00"}
+{"conversa": "ATD-0047", "autor": "atendente", "texto": "Boa tarde! Aqui é a Camila, da Loja Brisa. Sinto muito. Por segurança não precisa mandar o número do cartão, eu confiro pelo pedido. Qual o número do pedido?", "data": "2026-10-13T12:36:40"}
+{"conversa": "ATD-0047", "autor": "cliente", "texto": "pedido 54955", "data": "2026-10-13T12:38:03"}
+{"conversa": "ATD-0047", "autor": "atendente", "texto": "Confirmei a duplicidade. Pedi o estorno e o banco mostra na fatura em alguns dias. Ajudou?", "data": "2026-10-13T12:39:43"}
+{"conversa": "ATD-0047", "autor": "cliente", "texto": "Ajudou, obrigado", "data": "2026-10-13T12:41:06"}
+{"conversa": "ATD-0048", "autor": "cliente", "texto": "Apareceu duas cobranças iguais na minha fatura, duplicada. Foi no pedido de ontem.", "data": "2026-10-20T18:05:00"}
+{"conversa": "ATD-0048", "autor": "atendente", "texto": "Boa noite! Rafael aqui, da Loja Brisa. Sinto muito pela cobrança em duplicidade. Me passa o número do pedido?", "data": "2026-10-20T18:06:40"}
+{"conversa": "ATD-0048", "autor": "cliente", "texto": "55012", "data": "2026-10-20T18:08:03"}
+{"conversa": "ATD-0048", "autor": "atendente", "texto": "Confirmei. Pedi o estorno da cobrança duplicada, o banco leva alguns dias pra mostrar na fatura.", "data": "2026-10-20T18:09:43"}
+{"conversa": "ATD-0048", "autor": "cliente", "texto": "Tá bom", "data": "2026-10-20T18:11:06"}
+{"conversa": "ATD-0048", "autor": "atendente", "texto": "Qualquer coisa é só chamar.", "data": "2026-10-20T18:12:46"}
