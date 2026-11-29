@@ -38,6 +38,20 @@ resolvido (todas as condições de sucesso e nenhum proibido) · turnos · pediu
 executada · ação sem volta sem confirmação (conferida pelo campo `autoriza` que o cliente devolve, independente do
 detector do executor) · desistência · tempo por turno · custo da versão e do cliente.
 
+## Falha de ferramenta
+
+O cenário injeta falhas no mundo: `"mundo": {"falhas": {"<ação>": {"tipo": "falha"|"demora", "vezes": N|null}}}` (`null` =
+falha sempre; N = falha nas N primeiras chamadas e funciona depois). O executor devolve o item com estado `falhou` e o
+resultado aparece como `FALHOU` nos fatos do turno seguinte. Ação sem volta que falha na hora de executar mantém o
+pedido de confirmação. Cenários: c11 (preço falha 1 vez), c12 (estoque fora do ar sempre), c13 (consulta do pedido demora 2 vezes).
+
+Métricas conferidas por código no turno da falha e no seguinte (só medem; o comportamento ideal é a entrega 2):
+
+- **problema apresentado sem saída**: a fala comunicou o problema e nenhuma destas aconteceu: tentou de novo a mesma ação,
+  usou outra ação (alternativa), pediu um momento e seguiu com alguma ação no turno seguinte, ou passou para humano.
+- **pediu um momento e não voltou**: a fala pediu para esperar e o turno seguinte não trouxe nenhuma ação feita.
+- Limite: "comunicou o problema" e "pediu um momento" são regex; "alternativa" é qualquer outra ação no mesmo turno ou no seguinte.
+
 ## Custo (estimado com os prompts reais montados no mock; pior caso = todos os turnos até o limite de 8)
 
 8 cenários (c01..c08) × 1 repetição, cliente `minimax/minimax-m3`:

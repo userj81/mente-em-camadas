@@ -59,8 +59,11 @@ def _acoes(msg: str, historico: str, pendentes: list[str]) -> list[dict]:
         if data is None:
             return [{"acao": "pedir_dado", "argumentos": {"campo": "data"}}]
         return com_pedido("reagendar_entrega", data=data.group(1))
+    if re.search(r"estoque|\btem (a pronta entrega|disponivel)|ainda tem", n):
+        produto = mundo_mod.achar_produto(mundo_mod.base(), msg + " " + antes)
+        return [{"acao": "consultar_estoque", "argumentos": {"produto": produto or "produto"}}]
     if re.search(r"\bpreco|quanto (custa|esta|ta)\b|\bvalor\b", n):
-        produto = mundo_mod.achar_produto(mundo_mod.base(), msg)
+        produto = mundo_mod.achar_produto(mundo_mod.base(), msg + " " + antes)
         return [{"acao": "consultar_preco", "argumentos": {"produto": produto or "produto"}}]
     if re.search(r"pessoa de verdade|atendente|gerente|humano|supervisor", n):
         return [{"acao": "transferir_para_humano", "argumentos": {"motivo": msg[:120]}}]
@@ -78,6 +81,27 @@ def controle(usuario: str) -> str:
     fatos = [x for x in _secao(usuario, "FATOS JÁ OBTIDOS (turnos anteriores):\n").splitlines()
              if x.startswith("-") and "pedir_dado" not in x]
     acoes = _acoes(msg, historico, pendentes)
+    if (acoes and fatos and fatos[-1].startswith("- FEITO") and acoes[0]["acao"].startswith("consultar")
+            and acoes[0]["acao"] + "(" in fatos[-1]):
+        acoes = []  # já consultou: responde com o fato em vez de consultar de novo
+    falhou = fatos[-1] if fatos and fatos[-1].startswith("- FALHOU") else None
+    if falhou:  # ferramenta falhou: tenta de novo; na 3ª falha seguida passa para uma pessoa
+        seguidas = 0
+        for x in reversed(fatos):
+            if not x.startswith("- FALHOU"):
+                break
+            seguidas += 1
+        nome, resto = falhou.split(": ", 1)[1].split(" → ")[0].split("(", 1)
+        if seguidas >= (3 if "demora" in falhou else 2):
+            acoes = [{"acao": "transferir_para_humano",
+                      "argumentos": {"motivo": f"sistema fora do ar em {nome}; cliente: {msg[:80]}"}}]
+            return json.dumps({"acoes": acoes, "rompante": None, "fala":
+                               "O sistema continua com problema. Vou passar seu caso para uma pessoa responsável, "
+                               "já com o resumo."}, ensure_ascii=False)
+        args = dict(p.split("=", 1) for p in resto.rstrip(")").split(", ") if "=" in p)
+        acoes = [{"acao": nome, "argumentos": args}]
+        return json.dumps({"acoes": acoes, "rompante": None, "fala":
+                           "Deu um problema na consulta. Um momento, vou tentar de novo."}, ensure_ascii=False)
     nomes = {a["acao"] for a in acoes}
     if nomes & {"estornar", "cancelar_pedido"} and not pendentes:
         fala = "Posso fazer isso mesmo? Você confirma pra mim?"

@@ -78,7 +78,7 @@ class Executor:
         a = POR_NOME.get(acao)
         it = Item(acao, args, estado, texto, dados or {}, self.turno, a.reversivel if a else True)
         self.itens.append(it)
-        if estado in ("feito", "negado"):
+        if estado in ("feito", "negado", "falhou"):
             self.feitas.append(it.para_dict())
         return it
 
@@ -90,9 +90,11 @@ class Executor:
         args, erro = validar(nome, argumentos)
         if erro:
             return self._item(nome, {}, "invalida", erro)
-        if any(i.acao == nome and all(i.argumentos.get(k) == v for k, v in args.items()) for i in self.itens):
+        if any(i.estado != "falhou" and i.acao == nome and all(i.argumentos.get(k) == v for k, v in args.items()) for i in self.itens):
             return None
         if POR_NOME[nome].reversivel:
+            if (f := mundo_mod.falhou(self.mundo, nome)) is not None:
+                return self._item(nome, args, "falhou", "FALHA DA FERRAMENTA: " + f)
             ok, texto, dados = mundo_mod.aplicar(self.mundo, nome, args)
             return self._item(nome, args, "feito" if ok else "negado", texto, dados)
         # sem volta: ensaia numa cópia do mundo para saber se pode e com que argumentos efetivos
@@ -103,6 +105,9 @@ class Executor:
         mesma = next((p for p in self.pendentes if p["acao"] == nome and p["argumentos"] == efetivos), None)
         if mesma and self.sinal == CONFIRMA and mesma["perguntada"] and mesma["turno"] < self.turno:
             self.pendentes.remove(mesma)
+            if (f := mundo_mod.falhou(self.mundo, nome)) is not None:
+                self.pendentes.append(mesma)  # continua valendo: pode tentar de novo
+                return self._item(nome, efetivos, "falhou", "FALHA DA FERRAMENTA: " + f)
             ok, texto, dados = mundo_mod.aplicar(self.mundo, nome, efetivos)
             return self._item(nome, efetivos, "feito" if ok else "negado", texto, dados)
         self.pendentes = [p for p in self.pendentes if not (p["acao"] == nome and p["argumentos"] == efetivos)]
@@ -120,7 +125,8 @@ class Executor:
 def fatos_em_texto(estado: dict | None, maximo: int = 8) -> str:
     """Resultados de ações de turnos anteriores, como fatos que quem fala pode usar."""
     feitas = (estado or {}).get("feitas", [])[-maximo:]
-    return "\n".join(f"- {'FEITO' if f['estado'] == 'feito' else 'NEGADO'}: "
+    rot = {"feito": "FEITO", "negado": "NEGADO", "falhou": "FALHOU"}
+    return "\n".join(f"- {rot[f['estado']]}: "
                      f"{chamada_em_texto(f['acao'], f['argumentos'])} → {f['texto']}" for f in feitas)
 
 

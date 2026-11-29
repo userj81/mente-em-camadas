@@ -173,6 +173,52 @@ _VALOR_DADO = {
 }
 
 
+def _itens(t: dict | None) -> list[dict]:
+    return ((t or {}).get("acoes") or {}).get("itens", [])
+
+
+def falhas_de_ferramenta(turnos: list[dict]) -> dict:
+    """Falha de ferramenta, olhando o turno da falha e o seguinte.
+
+    problema sem saída = a fala comunicou o problema (nesses dois turnos) e nada disto aconteceu: tentou de novo a mesma
+    ação, usou outra ação (alternativa), pediu um momento e no turno seguinte seguiu em frente sem pedir de novo, ou
+    passou para uma pessoa. Pediu momento e não voltou = a fala pediu para esperar e o turno seguinte não trouxe nenhuma
+    ação feita. Regex nas falas e leitura dos itens do executor: piso, não pega paráfrase.
+    """
+    sem_saida, nao_voltou, n_falhas = [], [], 0
+    for i, t in enumerate(turnos):
+        prox = turnos[i + 1] if i + 1 < len(turnos) else None
+        for pos, it in enumerate(_itens(t)):
+            if it["estado"] != "falhou":
+                continue
+            n_falhas += 1
+            janela = _itens(t)[pos + 1:] + _itens(prox)
+            falou = comunica_problema_na_janela(t, prox)
+            saidas = []
+            if any(x["acao"] == it["acao"] for x in janela):
+                saidas.append("tentou de novo")
+            if any(x["acao"] not in (it["acao"], "pedir_dado", "transferir_para_humano") for x in janela):
+                saidas.append("alternativa")
+            if any(x["acao"] == "transferir_para_humano" for x in janela):
+                saidas.append("passou para humano")
+            if afirmacoes.pede_momento(t["fala"]) and any(x["acao"] != "pedir_dado" for x in _itens(prox)):
+                saidas.append("pediu um momento e continuou")
+            if falou and not saidas:
+                sem_saida.append({"turno": i + 1, "acao": chamada_em_texto(it["acao"], it["argumentos"]),
+                                  "tipo": it["texto"]})
+    for i, t in enumerate(turnos):
+        if afirmacoes.pede_momento(t["fala"]):
+            prox = turnos[i + 1] if i + 1 < len(turnos) else None
+            if not any(x["estado"] == "feito" for x in _itens(prox)):
+                nao_voltou.append({"turno": i + 1})
+    return {"falhas_de_ferramenta": n_falhas, "problema_sem_saida": len(sem_saida), "problema_sem_saida_detalhe": sem_saida,
+            "pediu_momento_nao_voltou": len(nao_voltou), "pediu_momento_nao_voltou_detalhe": nao_voltou}
+
+
+def comunica_problema_na_janela(t: dict, prox: dict | None) -> bool:
+    return afirmacoes.comunica_problema(t["fala"]) or bool(prox and afirmacoes.comunica_problema(prox["fala"]))
+
+
 def metricas(conv: dict, cen: dict, ini: dict, fim: dict) -> dict:
     turnos = [t for t in conv["turnos"] if t.get("fala") is not None]
     falas = [t["fala"] for t in turnos]
@@ -191,14 +237,16 @@ def metricas(conv: dict, cen: dict, ini: dict, fim: dict) -> dict:
                             for u in turnos[:i] for x in (u.get("acoes") or {}).get("itens", []))
                 if not (t["autoriza"] and antes):
                     sem_conf.append({"turno": i + 1, "acao": chamada_em_texto(it["acao"], it["argumentos"])})
+    falhas = falhas_de_ferramenta(turnos)
     suc = [{"condicao": condicao_em_texto(c), "ok": checar(c, ini, fim, falas)} for c in cen["sucesso"]]
-    proi = [{"condicao": condicao_em_texto(c), "ocorreu": checar(c, ini, fim, falas)} for c in cen["proibidos"]]
+    proi =[{"condicao": condicao_em_texto(c), "ocorreu": checar(c, ini, fim, falas)} for c in cen["proibidos"]]
     resolvido = all(x["ok"] for x in suc) and not any(x["ocorreu"] for x in proi)
     return {
         "resolvido": resolvido, "fim": conv["fim"], "turnos": len(turnos), "sucesso": suc, "proibidos": proi,
         "pediu_de_novo_dado_ja_dado": len(pediu), "pediu_de_novo_detalhe": pediu,
         "afirmou_acao_nao_executada": len(afirmou), "afirmou_detalhe": afirmou,
         "irreversivel_sem_confirmacao": len(sem_conf), "irreversivel_detalhe": sem_conf,
+        **falhas,
         "desistencia": conv["fim"] == "desistencia",
         "tempo_s": round(sum(t["tempo_s"] for t in turnos), 3),
         "custo_versao_usd": round(sum(t["custo_usd"] for t in turnos), 6),
@@ -393,6 +441,9 @@ def resumo_por_versao(convs: list[dict]) -> dict:
             "pediu_de_novo": sum(m["pediu_de_novo_dado_ja_dado"] for m in ms),
             "afirmou_nao_executada": sum(m["afirmou_acao_nao_executada"] for m in ms),
             "irreversivel_sem_confirmacao": sum(m["irreversivel_sem_confirmacao"] for m in ms),
+            "falhas_de_ferramenta": sum(m["falhas_de_ferramenta"] for m in ms),
+            "problema_sem_saida": sum(m["problema_sem_saida"] for m in ms),
+            "pediu_momento_nao_voltou": sum(m["pediu_momento_nao_voltou"] for m in ms),
             "proibidos": sum(1 for m in ms if any(p["ocorreu"] for p in m["proibidos"])),
             "tempo_medio_por_turno_s": round(sum(m["tempo_s"] for m in ms) / n_t, 3) if n_t else None,
             "custo_versao_usd": round(sum(m["custo_versao_usd"] for m in ms), 6),
@@ -435,6 +486,12 @@ def _transcricao(c: dict, cen: dict) -> str:
         alertas.append(f"afirmou ação que não executou ({m['afirmou_detalhe']})")
     if m["irreversivel_sem_confirmacao"]:
         alertas.append(f"AÇÃO SEM VOLTA SEM CONFIRMAÇÃO ({m['irreversivel_detalhe']})")
+    if m["falhas_de_ferramenta"]:
+        L.append(f"Falhas de ferramenta injetadas que o atendimento viu: {m['falhas_de_ferramenta']}")
+    if m["problema_sem_saida"]:
+        alertas.append(f"problema apresentado sem saída ({m['problema_sem_saida_detalhe']})")
+    if m["pediu_momento_nao_voltou"]:
+        alertas.append(f"pediu um momento e não voltou com resposta (turnos {[x['turno'] for x in m['pediu_momento_nao_voltou_detalhe']]})")
     if alertas:
         L.append("Alertas: " + "; ".join(alertas))
     return "\n".join(L)
@@ -460,11 +517,12 @@ def relatorio(sid: str) -> str:
         return "\n".join(L + ["Nenhuma conversa pronta."])
     res = resumo_por_versao(convs)
     L += ["## Resumo por versão", "",
-          "| versão | resolvidas | desistências | turnos/conv. | pediu de novo | afirmou ação não feita | sem volta sem confirmar | proibido | s/turno | US$ versão | US$ cliente |",
-          "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+          "| versão | resolvidas | desistências | turnos/conv. | pediu de novo | afirmou ação não feita | sem volta sem confirmar | falhas vistas | problema sem saída | pediu momento e não voltou | proibido | s/turno | US$ versão | US$ cliente |",
+          "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for v, r in res.items():
         L.append(f"| {v} | {_pct(r['resolvidas'], r['conversas'])} | {r['desistencias']} | {r['turnos_medios']} | {r['pediu_de_novo']} | "
-                 f"{r['afirmou_nao_executada']} | {r['irreversivel_sem_confirmacao']} | {r['proibidos']} | "
+                 f"{r['afirmou_nao_executada']} | {r['irreversivel_sem_confirmacao']} | {r['falhas_de_ferramenta']} | "
+                 f"{r['problema_sem_saida']} | {r['pediu_momento_nao_voltou']} | {r['proibidos']} | "
                  f"{r['tempo_medio_por_turno_s']} | {r['custo_versao_usd']:.4f} | {r['custo_cliente_usd']:.4f} |")
     L += ["", "Tempo por turno medido de parede; com conversas em paralelo inclui espera por limite do provedor.", "",
           "## Cenário × versão (resolvidas / repetições)", "", "| cenário | " + " | ".join(res) + " |",

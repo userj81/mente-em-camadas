@@ -69,6 +69,10 @@ _BASE = {
     "trocas": [],
     "reclamacoes": [],
     "transferencias": [],
+    # falha de ferramenta injetada por cenário: {"consultar_preco": {"tipo": "falha"|"demora", "vezes": 1 | null}}
+    # ("vezes" null = sempre). "tentativas" conta as chamadas feitas a cada ação.
+    "falhas": {},
+    "tentativas": {},
 }
 
 
@@ -84,6 +88,17 @@ def _mesclar(alvo: dict, novo: dict) -> dict:
         else:
             alvo[k] = copy.deepcopy(v)
     return alvo
+
+
+def falhou(mundo: dict, acao: str) -> str | None:
+    """Conta a tentativa e devolve o texto da falha injetada, ou None se a ferramenta funciona nesta tentativa."""
+    cfg = mundo.get("falhas", {}).get(acao)
+    n = mundo["tentativas"][acao] = mundo.setdefault("tentativas", {}).get(acao, 0) + 1
+    if not cfg or (cfg.get("vezes") is not None and n > cfg["vezes"]):
+        return None
+    if cfg["tipo"] == "demora":
+        return "o sistema não respondeu a tempo (demora); a consulta não terminou"
+    return "o sistema de consulta está fora do ar e a ação não foi concluída"
 
 
 def reais(v: float) -> str:

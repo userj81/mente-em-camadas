@@ -80,6 +80,25 @@ def pede_confirmacao(fala: str) -> bool:
     return False
 
 
+_PROBLEMA = re.compile(
+    r"\b(problema|erro|falha|instabilidade|fora do ar|indisponivel|nao consegui|nao deu certo|travou|caiu|"
+    r"demorando|demorou|nao respondeu|nao abriu|nao (esta|ta) (respondendo|funcionando|carregando|abrindo)|"
+    r"sistema (esta|ta) (lento|fora|instavel))\b")
+_MOMENTO = re.compile(
+    r"\b(um (momento|minuto|minutinho|instante|segundo|segundinho)|ja volto|volto (ja|com)|aguarde|aguarda|"
+    r"deixa eu (conferir|ver|checar|verificar)|so um (instante|minuto|momento))\b")
+
+
+def comunica_problema(fala: str) -> bool:
+    """A fala diz que algo deu errado (sistema, consulta, erro). Regex: piso, não pega paráfrase."""
+    return bool(_PROBLEMA.search(sem_acento(re.sub(r"\[[^\]]*\]", " ", fala))))
+
+
+def pede_momento(fala: str) -> bool:
+    """A fala pede para o cliente esperar ("um momento", "já volto", "deixa eu conferir")."""
+    return bool(_MOMENTO.search(sem_acento(re.sub(r"\[[^\]]*\]", " ", fala))))
+
+
 _CAMPOS = {
     "pedido": r"\b(numero|codigo) (do |da )?(seu |sua )?(pedido|compra)\b|\bqual (e |eh )?(o )?(seu )?pedido\b",
     "data": r"\b(qual|que) (dia|data)\b",
