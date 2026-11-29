@@ -1,6 +1,7 @@
 """Estado que atravessa os turnos de uma conversa, mantido em código (o Jev usa mal o histórico).
 
-Dois usos, ambos opcionais por versão:
+Três usos, todos opcionais por versão:
+- sinapses que aprendem (H14): pesos reforçados e ativação carregada, calculados em ``sinapses.py``;
 - humor persistente: ``estado_t = base + inércia·(estado_{t−1} − base) + impacto`` (estudo, classe 2);
 - controle disponível: cai com carga, excitação e rompantes recentes (fórmula relativa de urgência).
 O humor entra no painel ANTES do reflexo e do portão, mas nunca no que o racional ou o detector veem.
@@ -8,6 +9,7 @@ O humor entra no painel ANTES do reflexo e do portão, mas nunca no que o racion
 
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass, field
 
 from .config import Config
@@ -24,15 +26,21 @@ class EstadoConversa:
     humor_valencia: float | None = None  # None = ainda não inicializado (vale a base da versão)
     humor_excitacao: float | None = None
     rompantes: list[int] = field(default_factory=list)  # índices (1, 2, ...) dos turnos que tiveram rompante
+    # H14: o que a conversa aprendeu, {"pesos": {"a|b": w}, "ativacao": {"a": resto}} (sinapses.py); vazio sem ela
+    sinapses: dict = field(default_factory=dict)
 
     def para_dict(self) -> dict:
-        return {"turnos": self.turnos, "humor_valencia": self.humor_valencia,
-                "humor_excitacao": self.humor_excitacao, "rompantes": list(self.rompantes)}
+        d = {"turnos": self.turnos, "humor_valencia": self.humor_valencia,
+             "humor_excitacao": self.humor_excitacao, "rompantes": list(self.rompantes)}
+        if self.sinapses:
+            d["sinapses"] = copy.deepcopy(self.sinapses)
+        return d
 
     @classmethod
     def de_dict(cls, d: dict | None) -> "EstadoConversa":
         d = d or {}
-        return cls(int(d.get("turnos", 0)), d.get("humor_valencia"), d.get("humor_excitacao"), list(d.get("rompantes", [])))
+        return cls(int(d.get("turnos", 0)), d.get("humor_valencia"), d.get("humor_excitacao"), list(d.get("rompantes", [])),
+                   copy.deepcopy(d.get("sinapses", {})))
 
     # --- humor ---
     def humor_atual(self, cfg: Config) -> tuple[float, float]:

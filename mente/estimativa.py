@@ -2,7 +2,8 @@
 
 Os tokens de entrada saem dos prompts reais montados pelo pipeline com o backend mock (caracteres ÷ 3,5, heurística para
 português); os de saída são suposições por papel (``SAIDA``). Com banco de conceitos, o limiar de ativação é zerado na
-estimativa, para que todas as ``abas_n`` abas sejam contadas em todo turno (teto de chamadas). A rotulagem do banco é
+estimativa, para que todas as ``abas_n`` abas sejam contadas em todo turno (teto de chamadas); pelo mesmo motivo, a
+inibição e o limiar de disparo das sinapses, que só tiram abas, ficam desligados nela. A rotulagem do banco é
 estimada à parte (``estimar_rotulagem``) e não entra no total da rodada. Os preços vêm de ``precos.toml`` (com a fonte de cada um).
 Modelo sem preço na tabela custa o maior preço conhecido (conservador). Nada aqui chama a rede.
 
@@ -59,6 +60,7 @@ async def _turnos_da_versao(cfg: Config, itens, tab: dict, sensibilidade: bool =
     t = TransporteMock()
     if cfg.banco_conceitos:
         cfg.abas_limiar = -1e9  # teto: todas as abas em foco em todo turno
+        cfg.sinapses_inibicao = cfg.sinapses_disparo = False  # as duas peças só tiram abas
     for item in itens:
         estado, hist = EstadoConversa(), []
         for msg in item.turnos:

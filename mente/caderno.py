@@ -18,6 +18,20 @@ AUTOCORRECAO = re.compile(r"quer dizer|n[ãa]o [ée] isso|desculpa,? n[ãa]o", r
 DIMS = ("ameaca", "raiva", "afeto", "curiosidade", "vergonha", "provocar", "responder_ja")
 
 
+COLUNAS_DAS_SINAPSES = (
+    ("sinapses_pesos_reforcados_por_turno", "pesos reforçados por turno"),
+    ("sinapses_pesos_no_fim", "pesos no fim"),
+    ("sinapses_maior_peso_no_fim", "maior peso no fim"),
+    ("sinapses_abas_carregadas_por_turno", "abas com ativação carregada"),
+    ("sinapses_abas_associadas_por_turno", "abas empurradas por peso"),
+    ("sinapses_abafadas_por_turno", "zerados pela inibição"),
+    ("sinapses_cortadas_pelo_limiar_por_turno", "cortadas pelo limiar"),
+    ("sinapses_taxa_abas_diferentes_das_fixas", "turnos com abas diferentes das fixas"),
+    ("sinapses_taxa_abas_mudadas_pela_historia", "mudadas pelo histórico"),
+    ("sinapses_taxa_abas_mudadas_pela_historia_nos_retornos", "mudadas pelo histórico nos retornos"),
+)
+
+
 def _painel(p: dict) -> str:
     dims = ", ".join(f"{d} {p[d]:.2f}" for d in DIMS)
     emo = f"emoção {p['emocao']}; " if p.get("emocao") else ""
@@ -25,9 +39,47 @@ def _painel(p: dict) -> str:
     return f"{emo}{dims}; valência {p['valencia']:.1f}, excitação {p['excitacao']:.1f}; reflexo {p['reflexo']} ({p['reflexo_prob']:.2f}){intu}"
 
 
+NOS_CADERNOS = 6  # pares reforçados e associações mostrados por turno
+PECAS = (("hebb", "reforço (Hebb)"), ("persistencia", "persistência"), ("inibicao", "inibição"), ("disparo", "limiar de disparo"))
+
+
+def _diferenca(d: dict) -> str:
+    partes = [f"{nome} {', '.join(d[c])}" for c, nome in (("entraram", "entraram"), ("sairam", "saíram")) if d[c]]
+    return "; ".join(partes) or "nenhuma"
+
+
+def _aprendizado(s: dict) -> list[str]:
+    """H14: o que os turnos anteriores trouxeram, o que se reforçou agora e que abas mudaram por isso."""
+    pecas = s["pecas"]
+    L = [f"- **sinapses que aprendem**: {', '.join(nome for c, nome in PECAS if pecas[c]) or 'nenhuma'}"]
+    if pecas["persistencia"]:
+        abas = "; ".join(f"{a['chave']} resto {a['carregada']:.2f} (na mensagem {a['mensagem']:.2f}, final {a['ativacao']:.2f})"
+                         for a in s["abas"] if a["carregada"]) or "nenhuma aba"
+        L.append(f"- **ativação carregada de turnos anteriores** ({s['n_carregadas']} itens): {abas}")
+    if pecas["hebb"]:
+        usadas = "; ".join(f"{a['chave']} ← {a['com']} (peso {a['peso']:.2f}, empurrão {a['empurrao']:.2f})"
+                           for a in s["associadas"][:NOS_CADERNOS]) or "nenhuma"
+        L.append(f"- **associações aprendidas que empurraram** ({s['n_associadas']}): {usadas}")
+        L.append("- **abas empurradas por peso aprendido**: "
+                 + (", ".join(a["chave"] for a in s["abas"] if a["associada"]) or "nenhuma"))
+        novos = "; ".join(f"{x['a']} ↔ {x['b']} {x['antes']:.2f} → {x['depois']:.2f}" for x in s["reforcadas"][:NOS_CADERNOS])
+        L.append(f"- **pesos reforçados neste turno** ({s['n_reforcadas']}; guardados {s['n_pesos']}, maior "
+                 f"{s['maior_peso']:.2f}): {novos or 'nenhum'}")
+    if pecas["inibicao"] or pecas["disparo"]:
+        L.append(f"- **inibição e limiar**: zerados pela inibição {s['n_abafadas']} (seriam abas: "
+                 f"{', '.join(s['abafadas']) or 'nenhuma'}); abaixo do limiar que seriam abas: "
+                 f"{', '.join(s['cortadas_pelo_limiar']) or 'nenhuma'}")
+    L.append(f"- **abas que mudaram contra as ligações fixas**: {_diferenca(s['contra_as_fixas'])}")
+    L.append(f"- **abas que mudaram por causa dos turnos anteriores**: {_diferenca(s['pela_historia'])}")
+    return L
+
+
 def _sinapses(r: dict) -> list[str]:
-    """Candidatas de memória com as notas, as escolhidas, as abas em foco e o painel antes e depois delas."""
+    """Candidatas de memória com as notas, as escolhidas, as abas em foco, o que as sinapses aprendidas fizeram e o
+    painel antes e depois das abas."""
     L: list[str] = []
+    if r.get("retorno_ao_turno"):
+        L.append(f"- **retorno** ao assunto do turno {r['retorno_ao_turno']}")
     busca = r.get("memoria_busca")
     if busca:
         cands = "; ".join(f"{c['id']} (cosseno {c['cosseno']:.2f}, nota {c['nota']:.2f})" for c in busca["candidatas"]) or "nenhuma"
@@ -39,6 +91,8 @@ def _sinapses(r: dict) -> list[str]:
             f"{a['tipo']} “{a['texto'][:60]}” ({a['sentimento']}; ativação {a['ativacao']:.2f} × intensidade "
             f"{a['intensidade']:.2f} = {a['pontuacao']:.2f}; via {a['via']})" for a in r["abas"]) or "nenhuma"
         L.append(f"- **abas em foco**: {abas}")
+        if "sinapses" in r:
+            L += _aprendizado(r["sinapses"])
         if r["abas"]:
             L.append(f"- **painel antes das abas**: {_painel(r['painel_antes_das_abas'])}")
             L.append(f"- **painel depois das abas**: {_painel(r['painel_depois_das_abas'])}")
@@ -133,6 +187,15 @@ def escrever(rodada_id: str, pasta: Path | None = None) -> Path:
         L += ["", "## Memória, abas e pauta", "",
               "| versão | turnos com memória | memória relevante | precisão | turnos com abas | abas por turno | efeito das abas no painel | itens na pauta | latência total (s) |",
               "|---|---|---|---|---|---|---|---|---|", *sinapses]
+    aprendem = []
+    for v in r["versoes"]:
+        m = metricas.metricas_da_rodada(con, rodada_id, v)
+        if "sinapses_pesos_reforcados_por_turno" in m:
+            aprendem.append("| " + " | ".join([v] + [str(m.get(k, "-")) for k, _ in COLUNAS_DAS_SINAPSES]) + " |")
+    if aprendem:
+        L += ["", "## Sinapses que aprendem", "",
+              "| versão | " + " | ".join(nome for _, nome in COLUNAS_DAS_SINAPSES) + " |",
+              "|" + "---|" * (len(COLUNAS_DAS_SINAPSES) + 1), *aprendem]
     jul = con.execute("SELECT versao_a, versao_b, COUNT(*) n FROM julgamentos WHERE rodada_id=? GROUP BY versao_a, versao_b", [rodada_id]).fetchall()
     if jul:
         L += ["", "## Placar do juiz cego", "", "| par | vitórias a | vitórias b | empates | n | taxa de a | IC95 |", "|---|---|---|---|---|---|---|"]

@@ -171,6 +171,7 @@ async def _gerar(con, rid, r: dict, transporte: Transporte, paralelo: int = 1) -
                     res.fora_do_mundo = item.fora_do_mundo
                     res.familia = item.familia
                     res.memorias_esperadas = item.esperadas(t, v.persona_id)
+                    res.retorno_ao_turno = item.retorno(t)
                     if item.sonda == t and res.analise is not None:
                         pa = await pipeline.sondar(transporte, cfg, msg)
                         extra = res.para_dict()
@@ -299,7 +300,7 @@ def main(argv=None) -> int:
     p.add_argument("--versoes", help="ids separados por vírgula (arquivos em versoes/)")
     p.add_argument("--retomar", help="id de uma rodada interrompida: roda só o que falta, no mesmo teto")
     p.add_argument("--paralelo", type=int, default=PARALELO_PADRAO, help="conversas ao mesmo tempo (1 = uma de cada vez)")
-    p.add_argument("--bateria", default="frases", help="frases, conversas, fora-do-mundo, todas ou catalogo")
+    p.add_argument("--bateria", default="frases", help="frases, conversas, fora-do-mundo, todas, catalogo ou longas")
     p.add_argument("--repeticoes", type=int, default=1)
     p.add_argument("--teto", type=float, default=None, help="teto de custo da rodada em US$ (obrigatório fora do mock)")
     p.add_argument("--backend", choices=["mock", "openrouter", "gateway"], default="mock")

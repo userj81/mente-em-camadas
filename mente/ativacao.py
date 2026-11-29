@@ -9,6 +9,9 @@
 4. O Jev roda o painel para cada aba (mensagem + aba), em paralelo; o painel final mistura o da mensagem com a média
    dos das abas, ponderada pela pontuação, com peso ``alfa_abas``.
 
+Com alguma peça das sinapses que aprendem ligada (H14, ``sinapses.py``), a competição do passo 3 passa por ela, com o
+que a conversa aprendeu nos turnos anteriores.
+
 A ativação não lê rascunho, pauta nem painel; o racional nunca recebe nada daqui.
 """
 
@@ -19,6 +22,7 @@ import math
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from typing import Callable
 
 from . import conceitos as banco_mod, memoria
 from .config import Config
@@ -145,21 +149,39 @@ def ativar(cfg: Config, consultas_: list[tuple[str, list[float]]], conceitos: Es
             for j, s in memorias.vizinhos(conceitos.vetores[i], k, lim):
                 acender(am, j, a * s * dec, via)
 
-    saida = []
-    for i, (a, via) in ac.items():
-        item = conceitos.itens[i]
-        c = item["carga"]
-        saida.append({"tipo": "conceito", "id": item["palavra"], "texto": item["palavra"], "ativacao": a,
-                      "intensidade": float(c["intensidade"]), "valencia": float(c["valencia"]),
-                      "sentimento": _sentimento(c.get("emocao"), float(c["valencia"])), "via": via})
-    for i, (a, via) in am.items():
-        m = memorias.itens[i]
-        emocoes = m.get("emocoes") or {}
-        saida.append({"tipo": "memoria", "id": m["id"], "texto": m["texto"], "quando": m.get("quando", ""), "ativacao": a,
-                      "intensidade": float(m["intensidade"]), "valencia": float(m["valencia"]),
-                      "sentimento": _sentimento(max(emocoes, key=emocoes.get) if emocoes else None, float(m["valencia"])),
-                      "via": via})
+    saida = [_conceito(conceitos.itens[i], a, via) for i, (a, via) in ac.items()]
+    saida += [_memoria(memorias.itens[i], a, via) for i, (a, via) in am.items()]
     return saida
+
+
+def _conceito(item: dict, a: float, via: str) -> dict:
+    c = item["carga"]
+    return {"tipo": "conceito", "id": item["palavra"], "texto": item["palavra"], "ativacao": a,
+            "intensidade": float(c["intensidade"]), "valencia": float(c["valencia"]),
+            "sentimento": _sentimento(c.get("emocao"), float(c["valencia"])), "via": via}
+
+
+def _memoria(m: dict, a: float, via: str) -> dict:
+    emocoes = m.get("emocoes") or {}
+    return {"tipo": "memoria", "id": m["id"], "texto": m["texto"], "quando": m.get("quando", ""), "ativacao": a,
+            "intensidade": float(m["intensidade"]), "valencia": float(m["valencia"]),
+            "sentimento": _sentimento(max(emocoes, key=emocoes.get) if emocoes else None, float(m["valencia"])),
+            "via": via}
+
+
+def buscador(conceitos: Espaco, memorias: Espaco | None) -> Callable[[str], dict | None]:
+    """Devolve o item (sem ativação) de uma chave ``tipo:id``: é como as sinapses aprendidas trazem de volta o que a
+    mensagem não acendeu. Chave que não existe no banco nem na persona devolve None."""
+    indice = {f"conceito:{i['palavra']}": (_conceito, i) for i in conceitos.itens}
+    indice.update({f"memoria:{m['id']}": (_memoria, m) for m in (memorias.itens if memorias else [])})
+
+    def item_de(k: str) -> dict | None:
+        if k not in indice:
+            return None
+        montar, item = indice[k]
+        return montar(item, 0.0, "")
+
+    return item_de
 
 
 def competir(cands: list[dict], n: int = 4) -> list[dict]:
@@ -175,13 +197,22 @@ async def candidatas(transporte: Transporte, cfg: Config, consultas_: list[tuple
     return ativar(cfg, consultas_, espaco, await espaco_de_memorias(transporte, cfg))
 
 
-async def abrir_abas(transporte: Transporte, cfg: Config, mensagem: str) -> tuple[list[dict], dict]:
-    """Devolve (abas em foco, resumo para o rastro)."""
+async def abrir_abas(transporte: Transporte, cfg: Config, mensagem: str,
+                     aprendido: dict | None = None) -> tuple[list[dict], dict]:
+    """Devolve (abas em foco, resumo para o rastro). Sem nenhuma peça das sinapses que aprendem ligada, as abas são as
+    das ligações fixas. Com alguma, o resumo traz também ``aprendizado``: o par (o que a conversa passa a ter
+    aprendido, rastro das sinapses). ``aprendido`` é o que veio dos turnos anteriores e não é alterado."""
     cons = await consultas(transporte, cfg, mensagem)
     cands = await candidatas(transporte, cfg, cons)
-    _, sha = await espaco_de_conceitos(transporte, cfg)
+    espaco, sha = await espaco_de_conceitos(transporte, cfg)
     resumo = {"consultas": [r for r, _ in cons], "acesos": len(cands), "banco_sha256": sha}
-    return competir(cands, cfg.abas_n), resumo
+    if not cfg.sinapses_ligadas:
+        return competir(cands, cfg.abas_n), resumo
+    from . import sinapses  # ele importa ``competir`` daqui: no topo o import seria circular
+
+    item_de = buscador(espaco, await espaco_de_memorias(transporte, cfg))
+    abas, novo, rastro = sinapses.aplicar(cfg, cands, aprendido or {}, item_de)
+    return abas, {**resumo, "aprendizado": (novo, rastro)}
 
 
 # ---------------- painel das abas ----------------
