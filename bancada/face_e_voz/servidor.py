@@ -21,6 +21,7 @@ import boca as bc  # noqa: E402
 import expressao as ex  # noqa: E402
 import falar as fl  # noqa: E402
 import ponte_3d as p3  # noqa: E402
+import vida as vd  # noqa: E402
 import voz_eleven as ve  # noqa: E402
 
 AUDIOS = AQUI.parent.parent / "saidas" / "voz-eleven"
@@ -65,18 +66,22 @@ def montar(rotulo: str, texto: str, painel_d: dict, controle: float, exibicao: d
            alinhamento: dict | None, url_audio: str | None) -> dict:
     painel = SimpleNamespace(**painel_d)
     dur_audio = _wav(wav) if wav else 0.0
-    duracao = T_FALA + (dur_audio or 3.0) + 0.8
+    duracao = T_FALA + (dur_audio or 22.0) + 0.8
     sentida = ex.face_sentida(painel)
+    tempos = {"instinto": T_INSTINTO, "racional": T_RACIONAL, "fala": T_FALA, "fim": round(duracao, 2)}
+    chaves = bc.boca(alinhamento) if alinhamento else []
+    pausas = [c["t"] for c in chaves[1:-1] if not c["blendshapes"]][::2]
+    base = list(p3.quadros(painel, exibicao, controle, T_INSTINTO, T_RACIONAL, duracao))
+    quadros = vd.animar(base, chaves, vd.envelope(str(wav)) if wav else [], painel, tempos, pausas)
     return {
         "rotulo": rotulo, "texto": texto, "painel": painel_d, "controle": controle,
         "vazamento": round(ex.vazamento(sentida, controle), 3),
         "etiqueta": ve.etiqueta(painel, ex.mascara(controle, 10.0, T_RACIONAL)),
         "prosodia": {k: round(v, 2) for k, v in ex.prosodia_sentida(painel).items()},
         "sentida": {au: round(v, 3) for au, v in sentida.items() if v > 0.01},
-        "tempos": {"instinto": T_INSTINTO, "racional": T_RACIONAL, "fala": T_FALA, "fim": round(duracao, 2)},
+        "tempos": tempos,
         "audio": url_audio if wav else None,
-        "quadros": list(p3.quadros(painel, exibicao, controle, T_INSTINTO, T_RACIONAL, duracao)),
-        "boca": bc.boca(alinhamento) if alinhamento else [],
+        "quadros": quadros,  # já com boca, olhar, piscar e cabeça (vida.py)
     }
 
 

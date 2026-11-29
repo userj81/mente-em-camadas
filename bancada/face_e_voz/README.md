@@ -34,7 +34,8 @@ Duas frentes trabalham neste repositório ao mesmo tempo. Para não haver confli
 - [`servidor.py`](servidor.py) e [`pagina/`](pagina/): o rosto 3D no navegador. `sh pagina/baixar.sh` uma vez, depois `python servidor.py` e abrir http://127.0.0.1:8791
 - [`contrato-de-eventos.md`](contrato-de-eventos.md): proposta do formato que a mente publica a cada turno.
 - [`falar.py`](falar.py): voz gerada na hora, com teto de caracteres e sem cobrar frase repetida. Desligada por padrão; liga com as variáveis do backend `gateway` do projeto mais `MENTE_VOZ_ID` e `MENTE_VOZ_TETO_CARACTERES`.
-- Testes: 43. `pytest bancada/face_e_voz`
+- [`vida.py`](vida.py) e [`vida.md`](vida.md): sete camadas que tiram a face da pose fixa (assimetria, olhar, piscar, cabeça e sobrancelha seguindo a fala). Hipóteses F10 a F12.
+- Testes: 53. `pytest bancada/face_e_voz`
 
 ## Estado
 

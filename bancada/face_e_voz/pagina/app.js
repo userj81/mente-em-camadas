@@ -63,46 +63,18 @@ function quadroEm(t) {
   return q[i];
 }
 
-function bocaEm(t) {
-  const k = turno.boca;
-  if (!k.length || t <= k[0].t || t >= k[k.length - 1].t) return {};
-  let i = 1;
-  while (k[i].t < t) i++;
-  const a = k[i - 1], b = k[i], f = (t - a.t) / Math.max(1e-6, b.t - a.t), s = {};
-  for (const n of new Set([...Object.keys(a.blendshapes), ...Object.keys(b.blendshapes)])) {
-    s[n] = (a.blendshapes[n] || 0) * (1 - f) + (b.blendshapes[n] || 0) * f;
-  }
-  return s;
-}
-
-let proximoPiscar = 2.5, piscando = -1;
-function piscar(agora) {
-  if (congelar !== null) return 0;
-  if (piscando < 0 && agora > proximoPiscar) piscando = agora;
-  if (piscando < 0) return 0;
-  const d = (agora - piscando) / 0.16;
-  if (d >= 1) { piscando = -1; proximoPiscar = agora + 2.5 + Math.random() * 3; return 0; }
-  return Math.sin(Math.PI * d);
-}
-
-function aplicar(t, agora) {
-  const q = turno ? quadroEm(t) : { blendshapes: {}, cabeca: { baixo_graus: 0 } };
-  const tFala = turno ? t - turno.tempos.fala : -1;
-  const b = turno && tFala >= 0 ? bocaEm(tFala) : {};
+const rad = THREE.MathUtils.degToRad;
+function aplicar(t) {
+  const q = turno ? quadroEm(t) : { blendshapes: {}, cabeca: {} };
   for (const n in alvo) alvo[n] = 0;
   for (const [n, v] of Object.entries(q.blendshapes)) alvo[n] = v;
-  for (const [n, v] of Object.entries(b)) alvo[n] = Math.min(1, (alvo[n] || 0) + v);
-  const p = piscar(agora);
-  alvo.eyeBlinkLeft = Math.max(alvo.eyeBlinkLeft || 0, p);
-  alvo.eyeBlinkRight = Math.max(alvo.eyeBlinkRight || 0, p);
   if (cabeca) {
     cabeca.morphTargetInfluences.fill(0);
     for (const [n, v] of Object.entries(alvo)) {
       const i = indice[nomeNoArquivo(n)];
       if (i !== undefined) cabeca.morphTargetInfluences[i] = v;
     }
-    raiz.rotation.x = THREE.MathUtils.degToRad(q.cabeca.baixo_graus) + (congelar === null ? Math.sin(agora * 0.7) * 0.012 : 0);
-    raiz.rotation.y = congelar === null ? Math.sin(agora * 0.45) * 0.02 : 0;
+    raiz.rotation.set(rad(q.cabeca.baixo_graus || 0), rad(q.cabeca.lado_graus || 0), rad(q.cabeca.inclina_graus || 0));
   }
   return q;
 }
@@ -229,7 +201,7 @@ async function iniciar() {
     $('estados').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) tocar(b.dataset.estado); });
     mostrarSaldo(await pedir('/api/saldo'));
   } catch (e) { $('erro').textContent = e.message; }
-  if (param.get('estado')) await tocar(param.get('estado'));
+  if (param.get('estado')) await tocar(param.get('estado')); else await previa();
   renderer.setAnimationLoop(quadro);
 }
 
@@ -242,7 +214,7 @@ function quadro() {
     if (congelar !== null) t = congelar;
     else if (audio && !audio.paused && audio.currentTime > 0) t = turno.tempos.fala + audio.currentTime;
     else t = agora - t0;
-    if (t > turno.tempos.fim && congelar === null) { if (turno.segurar) t = turno.tempos.fim; else tocando = false; }
+    if (t > turno.tempos.fim && congelar === null) { if (turno.segurar) { t0 += turno.tempos.fim - 2.0; t = 2.0; } else { tocando = false; previa(); } }
   }
   const q = aplicar(turno && (tocando || congelar !== null) ? t : 0, agora);
   if (turno) { $('fase').innerHTML = tocando || congelar !== null ? fase(t) : 'fim do turno'; barras(tocando || congelar !== null ? q : { blendshapes: {} }); }
