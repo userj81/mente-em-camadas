@@ -98,6 +98,11 @@ class Config:
     abas_decaimento: float = 0.5  # fator da propagação de um passo
     abas_limiar: float = 1.5  # similaridade mínima, em desvios-padrão acima da média (a escala do cosseno varia por modelo)
     abas_n: int = 4  # abas em foco
+    # quem acende os conceitos: "embedding" (vizinhança de vetores) ou "jev" (cada conceito do banco é um neurônio:
+    # uma pergunta de sim ou não por conceito, em poucas chamadas paralelas)
+    conceitos_busca: str = "embedding"
+    conceitos_minimo: float = 0.5  # no "jev", probabilidade mínima para o conceito acender
+    conceitos_por_chamada: int = 100  # no "jev", perguntas por chamada
     abas_palavras_max: int = 12  # palavras relevantes da mensagem que acendem conceitos
     alfa_abas: float = 0.4  # peso das abas no painel final
     # sinapses que aprendem (H14, sinapses.py): quatro peças locais, cada uma com a sua chave; exigem banco_conceitos.
@@ -139,6 +144,12 @@ class Config:
             raise ValueError(f"alfa_abas={self.alfa_abas!r} fora de 0 a 1")
         if min(self.memorias_candidatos, self.memorias_max, self.abas_k, self.abas_n) < 1:
             raise ValueError("memorias_candidatos, memorias_max, abas_k e abas_n devem ser >= 1")
+        if self.conceitos_busca not in ("embedding", "jev"):
+            raise ValueError('conceitos_busca deve ser "embedding" ou "jev"')
+        if self.conceitos_busca == "jev" and (not self.banco_conceitos or self.sinapses_ligadas):
+            raise ValueError("conceitos_busca = \"jev\" exige banco_conceitos e, por enquanto, sinapses desligadas")
+        if self.conceitos_por_chamada < 1:
+            raise ValueError("conceitos_por_chamada deve ser >= 1")
         if self.banco_conceitos and self.modo_geracao != "camadas":
             raise ValueError("banco_conceitos só vale no modo em camadas")
         if self.sinapses_ligadas and not self.banco_conceitos:

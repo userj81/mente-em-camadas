@@ -1,0 +1,42 @@
+id = "v8-dalva-manaus"
+descricao = "Conceitos acendidos por neurônios do Jev, persona simulada Dalva. Base v6-dalva-manaus; muda quem escolhe os conceitos: uma pergunta ao Jev por conceito do banco, no lugar da vizinhança de vetores."
+base = "v6-dalva-manaus"
+muda = ["conceitos_busca"]
+controle = "controle-dalva-manaus"
+
+[hipotese]
+hipotese = '''H5: o Jev, com um neurônio por conceito do banco, acende conceitos melhores que a vizinhança de vetores, e a mente que usa essas abas fala de um jeito preferido ao da versão sem banco de conceitos.'''
+fonte = '''docs/hipoteses.md, H5 e ideia do idealizador de 28/11/2026; docs/diario/2026-11-28-neuronios-simultaneos.md e a comparação entre as duas formas.'''
+metrica = '''Voto humano às cegas contra a v5 da mesma persona (os juízes de máquina não decidem); turnos com abas.'''
+confirma = '''Num lote de 10 pares v8 × v5, o voto humano dá 7 pontos ou mais à v8 (empate vale meio). Um lote só indica direção. O voto é registrado à parte.'''
+refuta = '''O voto humano dá 4 pontos ou menos à v8 nos 10 pares.'''
+contra = "base"
+
+[persona]
+id = "dalva-manaus"
+
+[config]
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "proporcional"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+memorias_busca = "vetorial"
+memorias_candidatos = 6
+memorias_limiar = 0.2
+memorias_max = 2
+banco_conceitos = true
+conceitos_id = "v1"
+abas_k = 5
+abas_decaimento = 0.5
+abas_limiar = 1.5
+abas_n = 4
+conceitos_busca = "jev"
+conceitos_minimo = 0.5
+conceitos_por_chamada = 100
+abas_palavras_max = 12
+alfa_abas = 0.4
+
+[config.humor]
+ativo = true

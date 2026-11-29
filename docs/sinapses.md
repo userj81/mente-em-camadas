@@ -334,3 +334,12 @@ Os 10 votos são os 10 primeiros pares do arquivo.
   separam a partir do primeiro turno.
 - Nos turnos em que as abas não mudaram, o par v7 × v6 compara quase só esse acaso.
 - Com o backend mock as taxas de abas mudadas não dizem nada sobre o modelo de verdade: os vetores são sintéticos.
+
+## Quem acende os conceitos: vetor ou neurônio do Jev
+
+`conceitos_busca = "embedding"` (v6, v7) acende por vizinhança de vetores. `conceitos_busca = "jev"` (v8) trata cada
+conceito do banco como um neurônio: uma pergunta de sim ou não por conceito ("essa fala faz a pessoa que ouve pensar
+diretamente em X?"), em grupos de `conceitos_por_chamada` (100) enviados juntos. Acende quem passa de `conceitos_minimo`
+(0,5), e as `abas_n` mais prováveis viram abas. No modo "jev" não há propagação, abas de memória (as memórias seguem
+pela busca vetorial com escolha do Jev) nem, por enquanto, sinapses que aprendem.
+

@@ -12,6 +12,7 @@ import argparse
 import asyncio
 import copy
 import itertools
+import json
 import sys
 import time
 import uuid
@@ -107,6 +108,23 @@ def criar_rodada(versoes: list[str], bateria: str = "frases", repeticoes: int = 
         )
     con.close()
     return rid
+
+
+def acrescentar_versoes(rid: str, versoes: list[str]) -> None:
+    """Põe versões novas numa rodada já criada, para compará-las com o que ela já gerou sem pagar de novo. A bateria,
+    as repetições e o teto continuam os mesmos."""
+    con = db.conectar()
+    r = db.rodada(con, rid)
+    if r is None:
+        con.close()
+        raise ErroMente(f"rodada inexistente: {rid}")
+    novas = {i: vs.carregar(i) for i in versoes if i not in r["versoes"]}
+    linha = con.execute("SELECT hashes FROM rodadas WHERE id=?", (rid,)).fetchone()
+    hashes = json.loads(linha["hashes"] or "{}")
+    with con:
+        con.execute("UPDATE rodadas SET versoes=?, hashes=? WHERE id=?",
+                    (db.j(r["versoes"] + list(novas)), db.j({**hashes, **{i: v.sha256 for i, v in novas.items()}}), rid))
+    con.close()
 
 
 def _gravar_execucao(con, rid, versao, item, turno, rep, msg, res, erro=None) -> int:
@@ -298,7 +316,7 @@ async def rodar(rid: str, transporte: Transporte | None = None, paralelo: int = 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="python -m mente.rodada", description="Roda uma bateria contra versões da mente.")
     p.add_argument("--versoes", help="ids separados por vírgula (arquivos em versoes/)")
-    p.add_argument("--retomar", help="id de uma rodada interrompida: roda só o que falta, no mesmo teto")
+    p.add_argument("--retomar", help="id de uma rodada: roda só o que falta, no mesmo teto; com --versoes, acrescenta versões a ela")
     p.add_argument("--paralelo", type=int, default=PARALELO_PADRAO, help="conversas ao mesmo tempo (1 = uma de cada vez)")
     p.add_argument("--bateria", default="frases", help="frases, conversas, fora-do-mundo, todas, catalogo ou longas")
     p.add_argument("--repeticoes", type=int, default=1)
@@ -313,6 +331,8 @@ def main(argv=None) -> int:
     if not a.versoes and not a.retomar:
         p.error("informe --versoes ou --retomar")
     try:
+        if a.retomar and a.versoes:
+            acrescentar_versoes(a.retomar, a.versoes.split(","))
         rid = a.retomar or criar_rodada(a.versoes.split(","), a.bateria, a.repeticoes, a.teto, a.backend,
                            ids_dos_juizes(a.juizes), interpretar_pares(a.pares), a.semente,
                            False if a.sensibilidade == "nenhuma" else True if a.sensibilidade == "todas" else a.sensibilidade.split(","))
