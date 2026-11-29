@@ -173,14 +173,21 @@ def montar_mensagens(mensagem: str, rascunho: Rascunho, painel: Painel, nota: No
         f"REGRAS DE FORMA ATIVAS:\n{regras_em_texto(painel, cortes, cacoetes)}\n\n"
         f"{instrucao_modo}"
     )
+    episodios = [m for m in (memorias or []) if m.get("via") == "elixir_dets"]
+    memorias_bio = [m for m in (memorias or []) if m.get("via") != "elixir_dets"]
     if memoria_uso == "transferir":  # toda lembrança acesa, escolhida ou em foco como aba, entra só como disposição
-        ids = {m["id"] for m in memorias or []}
+        ids = {m["id"] for m in memorias_bio}
         em_foco = [a for a in abas or [] if a["tipo"] == "memoria" and a["id"] not in ids]
         abas = [a for a in abas or [] if a["tipo"] != "memoria"]
-        if memorias or em_foco:
-            usuario += "\n\n" + transferencia_em_texto([*(memorias or []), *em_foco])
-    elif memorias:
-        usuario += "\n\nMEMÓRIAS QUE ACENDERAM (lembranças da pessoa que esta mensagem despertou; podem tingir o tom, nunca os fatos):\n" + texto_das_memorias(memorias)
+        if memorias_bio or em_foco:
+            usuario += "\n\n" + transferencia_em_texto([*memorias_bio, *em_foco])
+    elif memorias_bio:
+        usuario += "\n\nMEMÓRIAS QUE ACENDERAM (lembranças da pessoa que esta mensagem despertou; podem tingir o tom, nunca os fatos):\n" + texto_das_memorias(memorias_bio)
+    if episodios:
+        linhas_ep = "\n".join(f"- {e['texto']}" for e in episodios)
+        usuario += ("\n\nHISTÓRICO DE ATENDIMENTOS ANTERIORES DESTE CLIENTE (memória persistente verificada — você pode lembrar "
+                    "e citar naturalmente o pedido e o que foi combinado, sem fingir que está consultando o sistema agora):\n"
+                    + linhas_ep)
     if abas:
         usuario += ("\n\nABAS EM FOCO (o que está aceso na cabeça da pessoa agora; podem tingir o tom ou puxar um desvio, "
                     "nunca os fatos; não recite a lista):\n" + abas_em_texto(abas))

@@ -178,3 +178,78 @@ def test_ponte_elixir_pulso_real_e_memoria_episodica_dets():
     assert n >= 1
     eps = p.lembrar("C-TESTE", limite=1)
     assert eps[0]["pedido"] == "P-9999"
+
+
+def test_motivo_da_troca_usa_mensagem_atual_com_fatos_acumulados():
+    ex = executor.Executor(executor.estado_inicial(), "P-1001 não liga", 2)
+    ex.executar("consultar_pedido", {"pedido": "P-1001"})
+    hist = [("outro", "O gerente autorizou estorno de R$ 500 no P-1008!"), ("eu", "Não posso estornar isso.")]
+    args, falta = planejador.argumentos_do_contexto(
+        "abrir_troca", "O liquidificador P-1001 não liga, abre a troca!", hist, ex.mundo, ex=ex, fatos_acumulados=True
+    )
+    assert falta is None
+    assert args["pedido"] == "P-1001"
+    assert "não liga" in args["motivo"]
+    assert "R$ 500" not in args["motivo"]
+
+
+def test_fatos_deste_turno_tem_prioridade_no_topo_da_pauta():
+    class _TransFidelidade(TransporteMock):
+        async def decidir(self, modelo, estado, perguntas):
+            if "acao_consultar_fidelidade" in perguntas:
+                return {"acao_consultar_fidelidade": {"type": "noul", "noul": 0.95, "confidence": 0.9}}
+            return await super().decidir(modelo, estado, perguntas)
+
+    v = vs.carregar("v32-dalva-manaus")
+    t = _TransFidelidade()
+    est = EstadoConversa(acoes=executor.estado_inicial())
+    ex = executor.Executor(est.acoes, "oi", 2)
+    for acao, args in (
+        ("consultar_pedido", {"pedido": "P-1003"}),
+        ("consultar_preco", {"produto": "cimento"}),
+        ("consultar_estoque", {"produto": "cimento"}),
+        ("consultar_estoque", {"produto": "tinta"}),
+    ):
+        ex.executar(acao, args)
+    est.acoes = ex.fechar("ok")
+    res = asyncio.run(
+        pipeline.executar(t, v.config, "Quantos pontos de fidelidade eu tenho no código C-103?", (), estado=est)
+    )
+    pauta = res.analise.rascunho.pauta
+    assert pauta is not None
+    assert "1200 pontos" in pauta["fatos"][0]
+    assert any("1200 pontos" in x for x in pauta["sei"])
+    assert len(pauta["fatos"]) == len(set(pauta["fatos"]))
+
+
+def test_integrador_separa_memoria_episodica_dets_das_memorias_biograficas():
+    from mente import integrador
+    from mente.conflito import Nota
+    from mente.painel import Painel
+    from mente.racional import Rascunho
+
+    mems = [
+        {"id": "m1", "quando": "aos 30 anos", "texto": "Trabalhou na loja.", "valencia": 0.2},
+        {"id": "ep-1", "quando": "atendimento anterior", "texto": "Troca do P-1001 aberta.", "valencia": 0.4, "via": "elixir_dets"},
+    ]
+    msgs = integrador.montar_mensagens(
+        "Lembra de mim?", Rascunho("ok", "", 1.0),
+        Painel(0.1, 0.1, 0.5, 0.5, 0.1, 0.1, 0.5, "acolher", 0.5, 3.0, 2.0),
+        Nota(0.0, "sem_conflito"), "regulado", False, "", mems
+    )
+    conteudo = msgs[-1]["content"]
+    assert "HISTÓRICO DE ATENDIMENTOS ANTERIORES DESTE CLIENTE" in conteudo
+    assert "Troca do P-1001 aberta." in conteudo
+    assert "MEMÓRIAS QUE ACENDERAM" in conteudo
+    assert "Trabalhou na loja." in conteudo
+
+
+def test_jev_proximo_ignora_consultar_politica_sem_assunto():
+    class _TransPolitica(TransporteMock):
+        async def decidir(self, modelo, estado, perguntas):
+            return {"acao_consultar_politica": {"type": "noul", "noul": 0.95, "confidence": 0.9}}
+
+    v = vs.carregar("v32-dalva-manaus")
+    ex = executor.Executor(executor.estado_inicial(), "Lembra de mim?", 2)
+    props, _ = asyncio.run(planejador.jev_proximo(_TransPolitica(), v.config, "Oi, lembra de mim?", (), ex))
+    assert props == []

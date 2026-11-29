@@ -65,12 +65,16 @@ def conversar(corpo: dict, fabrica) -> dict:
         else:
             historico = [tuple(x) for x in corpo.get("historico", [])]
             estado = EstadoConversa()
+        if isinstance(corpo.get("cliente_id"), str) and corpo["cliente_id"].strip():
+            estado.cliente_id = corpo["cliente_id"].strip()
         import copy
 
         from . import pipeline
 
         cfg = copy.deepcopy(v.config)
         cfg.backend, cfg.teto_usd = backend, teto
+        if corpo.get("memoria_episodica"):
+            cfg.memoria_episodica = True
         res = asyncio.run(pipeline.executar(fabrica(backend, teto), cfg, corpo["mensagem"], historico, estado=estado))
         res.versao = v.id
         eid = rod._gravar_execucao(con, "conversar", v.id, cid, len(historico) // 2, 0, corpo["mensagem"], res)
@@ -78,9 +82,14 @@ def conversar(corpo: dict, fabrica) -> dict:
         with con:
             con.execute("INSERT OR REPLACE INTO conversas (id, versao_id, estado, historico, atualizada_em) VALUES (?,?,?,?,?)",
                         (cid, v.id, db.j(estado.para_dict()), db.j(historico), db.agora()))
-        return {"execucao_id": eid, "conversa_id": cid, "versao": v.id, "reflexo": res.reflexo, "rompante": res.rompante,
-                "fala": res.fala, "modo": res.modo, "custo_usd": round(res.custo, 6),
-                "tempos_s": {k: round(x, 3) for k, x in res.tempos.items()}}
+        out = {"execucao_id": eid, "conversa_id": cid, "versao": v.id, "reflexo": res.reflexo, "rompante": res.rompante,
+               "fala": res.fala, "modo": res.modo, "custo_usd": round(res.custo, 6),
+               "tempos_s": {k: round(x, 3) for k, x in res.tempos.items()}}
+        if res.acoes and res.acoes.get("itens"):
+            out["acoes"] = [{"acao": i["acao"], "argumentos": i["argumentos"], "estado": i["estado"]} for i in res.acoes["itens"]]
+        if res.analise and res.analise.abas_resumo and res.analise.abas_resumo.get("elixir"):
+            out["elixir"] = res.analise.abas_resumo["elixir"]
+        return out
     finally:
         con.close()
 
@@ -141,6 +150,26 @@ def _tratar(h: BaseHTTPRequestHandler, metodo: str) -> None:
                 raise ErroHttp(400, "o corpo deve ser um objeto JSON")
         if metodo == "POST" and partes == ["conversar"]:
             return _responder(h, 200, conversar(corpo, fabrica))
+        if metodo == "POST" and partes == ["episodios"]:
+            cid_ep = str(corpo.get("cliente_id") or "").strip()
+            resumo_ep = str(corpo.get("resumo") or "").strip()
+            if not cid_ep or not resumo_ep:
+                raise ErroHttp(400, "campos obrigatórios: cliente_id e resumo")
+            from . import ponte_elixir
+
+            p_el = ponte_elixir.instancia()
+            if not p_el.disponivel():
+                raise ErroHttp(503, "motor Elixir indisponível")
+            n = p_el.registrar_episodio(cid_ep, {"resumo": resumo_ep, "acoes": list(corpo.get("acoes", [])),
+                                                 "valencia": float(corpo.get("valencia", 0.2))})
+            return _responder(h, 201, {"cliente_id": cid_ep, "total_episodios": n})
+        if metodo == "GET" and len(partes) == 2 and partes[0] == "episodios":
+            from . import ponte_elixir
+
+            p_el = ponte_elixir.instancia()
+            if not p_el.disponivel():
+                raise ErroHttp(503, "motor Elixir indisponível")
+            return _responder(h, 200, {"cliente_id": partes[1], "episodios": p_el.lembrar(partes[1], limite=5)})
         if metodo == "POST" and partes == ["rodadas"]:
             return _responder(h, 202, criar_rodada(corpo, fabrica))
         if metodo == "GET" and partes == ["versoes"]:

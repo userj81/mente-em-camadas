@@ -44,13 +44,16 @@ class EstadoConversa:
             d["acoes"] = copy.deepcopy(self.acoes)
         if self.falas_usadas:
             d["falas_usadas"] = list(self.falas_usadas)
+        if self.cliente_id:
+            d["cliente_id"] = self.cliente_id
         return d
 
     @classmethod
     def de_dict(cls, d: dict | None) -> "EstadoConversa":
         d = d or {}
         return cls(int(d.get("turnos", 0)), d.get("humor_valencia"), d.get("humor_excitacao"), list(d.get("rompantes", [])),
-                   copy.deepcopy(d.get("sinapses", {})), copy.deepcopy(d.get("acoes", {})), list(d.get("falas_usadas", [])))
+                   copy.deepcopy(d.get("sinapses", {})), copy.deepcopy(d.get("acoes", {})), list(d.get("falas_usadas", [])),
+                   str(d.get("cliente_id", "")))
 
     # --- humor ---
     def humor_atual(self, cfg: Config) -> tuple[float, float]:

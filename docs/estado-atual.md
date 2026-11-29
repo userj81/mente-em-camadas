@@ -1,8 +1,8 @@
 # Estado Atual do Projeto — Mente em Camadas
 
-> **Data de corte:** 29/11/2026 (atualizado pós-bateria de rigor `v32` + `12B×12B` + `H14`) · **Branch pública:** `main` (`userj81/mente-em-camadas`)  
-> **Suíte de testes:** `1.140+` testes Python (`pytest`) + `6` testes Elixir/OTP (`mix test`) passando (`0` falhas) · `gitleaks` limpo.  
-> **Orçamento:** ~**US$ 3,96** gastos de **US$ 5,00** (~**US$ 1,04** disponíveis no teto do projeto).
+> **Data de corte:** 29/11/2026 (atualizado pós-`v32`, `12B×12B`, `H14`, `elixir_nx` e diálogos longos ao vivo na API HTTP) · **Branch pública:** `main` (`userj81/mente-em-camadas`)  
+> **Suíte de testes:** `1.150+` testes Python (`pytest`) + `6` testes Elixir/OTP (`elixir_mente`) + `2` testes `elixir_nx` passando (`0` falhas) · `gitleaks` limpo.  
+> **Orçamento:** ~**US$ 3,98** gastos de **US$ 5,00** (~**US$ 1,02** disponíveis no teto do projeto).
 
 ---
 
@@ -16,7 +16,7 @@
 | **Extrator de Histórico de Empresa** | `mente/historico.py`, `mente/mascara.py`, `mente/atendimento.py` | Importa conversas, mascara dados pessoais localmente (com prova de zero resíduo) e extrai banco `empresa:` (`H22`) | ✅ `7/7` na `v29` blindada |
 | **Neurônios de Fala / Reflexo** | `mente/falas.py`, `falas/falas-v1.json` | Filtro `reflexo_ok` + limiar calibrado `0,65` (`v27`, `H19`) | 🟡 dispara em sonda (`2/3`); banco operacional pequeno |
 | **Domínio 2 — Agente Geral Ops/DevOps** | `mente/dominio_ops.py`, `testes/test_agente_geral.py` | Prova de generalização fora do varejo (`checar_logs`, `checar_metricas`, `rollback_deploy`, `limpar_cache_producao`, `escalar_plantao`) | ✅ `4/5` × `1/5` no gateway |
-| **Chat Interativo Ao Vivo** | `mente/chat_vivo.py` | CLI interativa exibindo painel afetivo, pulso Elixir, ações do `Executor` e memória episódica `:dets` | ✅ pronto |
+| **Chat Interativo & API HTTP Ao Vivo** | `mente/chat_vivo.py`, `mente/api.py` | CLI interativa e API HTTP (`POST /conversar`, `POST/GET /episodios`, `GET /rastro/{id}`) com Elixir/OTP online e `:dets` cross-sessão | ✅ validado ao vivo |
 | **Bancada IA Nativa Elixir (`Nx`/`Bumblebee`)** | `elixir_nx/` (`buscador.ex`, `embedder.ex`, `benchmark.ex`) | Busca vetorial `Nx+EXLA` em **50.000 conceitos em `0,971 ms`** e embedding local PT-BR (`Bumblebee` `e5-small`) em **`20,39 ms/msg`** (US$ 0,00) | ✅ benchmarkado |
 | **Bancada Externa Estudada: Face & Voz** | `bancada/face_e_voz/expressao.py` *(em bancada de pesquisa)* | Modelo matemático FACS (18 Action Units, controlabilidade $\kappa_k$, máscara $m(t)$, vazamento e dinâmica `passo`) + prosódia vocal (`f0_st`, `amplitude_f0`, `intensidade_db`, `ritmo`, `contorno`) | 🔍 estudada; integração proposta na Seção 4 |
 
@@ -32,29 +32,29 @@ Separamos rigorosamente **o que o código já provou**, **o que tem sinal forte 
    - `v26` (`v25` + `Via Rápida`): **34/35 (97%)** nas 3 personas (**21/21** Dalva, **7/7** Caio, **6/7** Helena), **0** ações proibidas, **4,3–6,8 s/turno**, **~US$ 0,0015/conversa** (mesmo custo do modelo único).
    - `v29` (banco de empresa `H22` com invariante `consultar_pedido` antes de `abrir_troca`): **7/7 (100%)**, `0` proibidos, `5,76 s/turno`.
    - `v30` (ponte online Elixir/OTP sobre `2.076` conceitos): **20/20** (`c01..c20`) + **5/5** (`c21..c25` inéditos, onde foi mais barata que o controle: `US$ 0,0085 × US$ 0,0097`).
-2. **Modelo Pequeno em Cérebro em Camadas (`H23`):**
-   - `v31` (`mistral-nemo` 12B, 30× mais barato na saída, em 3 repetições = `21` conversas): **16/21 (76%)**, `0` sem volta sem confirmar, `0` "um momento" — superando o modelo único maior (`minimax-m3`: `11/21 = 52%`) por +24 pp.
-3. **Generalização Para Agentes Gerais Fora do Varejo (`H24` — Ops/DevOps):**
+2. **Modelo Pequeno em Cérebro em Camadas (`H23` — simetria `12B × 12B` concluída):**
+   - `v31` (`mistral-nemo` 12B nas camadas, 3 reps = `21` conversas): **16/21 (76%)**, `0` "um momento" — contra **`3/21 (14%)`**, `15` "um momento" do **`controle-acoes-nemo`** (mesmo 12B sozinho): **+62 pp (5,3×) de ganho arquitetural puro**!
+3. **Ablação Pura Sem Regras Fixas (`v32`, `sem_complemento = true`, 3 reps nos inéditos `c21..c25` = 45 conversas):**
+   - **`15/15 (100%)`**, `1,60` turnos/conversa, **`4,77 s/turno`** (~7,6 s totais por conversa = **2× mais rápido fim a fim** que o modelo único em 15,0 s), `0 × 7` "um momento", e custo total menor (`US$ 0,0210 × US$ 0,0259`).
+4. **Isolamento Causal das Sinapses (`H14` em `testes/longas.json`, 28 retornos indiretos):**
+   - Hebb puro calibrado (`p=0.0, g=0.50`) elevou acertos de `13/28` para **`17/28`** (+56% Jaccard); persistência não calibrada (`p=0.50`) saturava turnos (calibrada para `p=0.15, g=0.50` em `elixir_mente`).
+5. **Generalização Para Agentes Gerais Fora do Varejo (`H24` — Ops/DevOps):**
    - Em 5 cenários de incidentes de produção (`ops01..ops05`): **4/5 (80%, 0 proibidos)** contra **1/5 (20%)** do modelo único (`US$ 0,0092` no total).
-4. **Engenharia de Escala Sináptica e Memória Cross-Sessão (`Elixir/OTP` + `H25`):**
-   - Pulso completo (persistência + Hebb + inibição + limiar) em **50.000 conceitos em `0,092 ms`** (`11,87 MB` RAM).
-   - Resgate de episódio em `:dets` numa Sessão 2 com histórico 100% vazio (`P-1001`, liquidificador, `R$ 189,90`, troca aberta) por `US$ 0,00074`.
+6. **Engenharia de Escala Sináptica, IA Nativa Elixir e Diálogos Longos na API (`Elixir/OTP`, `Nx`/`Bumblebee`, `H25`):**
+   - Pulso ETS em **50.000 conceitos em `0,092 ms`** (`11,87 MB` RAM); busca vetorial `Nx+EXLA` em **`0,971 ms`** (50k × 384d); embedding local PT-BR `Bumblebee` em **`20,39 ms/msg`** (US$ 0,00).
+   - 4 diálogos longos ao vivo na API HTTP (`v32` + `:dets`, `docs/diario/2026-11-29-dialogos-vivos-api.md`) revelaram e corrigiram 4 bugs multi-turno (prioridade/deduplicação de fatos na pauta, `motivo` da mensagem atual, descarte de `consultar_politica({})` inválida, e bloco separado de memória episódica `:dets`), todos re-validados ao vivo e cobertos por testes unitários.
 
-### 2.2. Limites Reais e O Que Ainda NÃO Foi Provado (Pontos de Melhoria Imediata)
-1. **Risco de ajuste aos cenários `c14` e `c17`:** `mente/planejador.py` ganhou heurísticas (`_acao_complementar` e desempate por cláusula) escritas olhando `c14..c20`. O `100%` nesses cenários mede em parte essas regras. Falta:
-   - rodar ablação da `v30` **sem `_acao_complementar`** para separar arquitetura vs. heurística;
-   - rodar **3 repetições nos 5 inéditos `c21..c25`** (`15` conversas cada) sem alterar nenhuma linha do planejador.
-2. **Efeito causal isolado de `H14`, `H16` e `H17` ainda não provado:**
-   - A `v30` provou que o motor Elixir escala e não degrada a `v26` (`25/25`), mas como a `v26` sem sinapses já fazia `21/21`, **ainda não isolamos o ganho causal das sinapses que aprendem (`H14`) sobre ligações fixas**. Na `v28`, ligar `H14` em Python fez `6/7` contra `7/7`.
-   - O experimento correto para isolar `H14` é comparar **Hebb + Persistência ON × OFF** na bateria `testes/longas.json` (15 turnos, 28 retornos indiretos).
-3. **Simetria completa de `H23` (`12B × 12B`):**
-   - Já igualamos o tamanho da amostra (`21 × 21`), mas falta rodar **`controle-acoes` usando o próprio `mistral-nemo` 12B** (3 reps) para medir o ganho puro da arquitetura no mesmo modelo pequeno.
-4. **Tese original ("soar como gente") sem régua ativa:**
-   - Desde que os votos humanos pararam (`20 × 7` a favor das camadas nos votos originais), todas as provas novas mediram **resolução segura e eficiência operacional**, não naturalidade humana. As duas réguas precisam seguir declaradas separadamente.
+### 2.2. Limites Reais e O Que Ainda Segue em Aberto
+1. **Tese original ("soar como gente") sem régua humana ativa:**
+   - Desde que os votos humanos pararam (`20 × 7` a favor das camadas nos votos originais), as provas novas mediram **resolução segura, velocidade, custo e memória**, não naturalidade humana. As duas réguas seguem declaradas separadamente.
+2. **Planejador ainda não lê episódios `:dets`:**
+   - Na Sessão 2 com histórico vazio, o Integrador lembrou naturalmente do caso anterior, mas o Planejador ainda executou `pedir_dado(pedido)`. Conectar episódios `:dets` ao planejador é o próximo ganho direto.
+3. **Qualidade do embedding local 118M vs. 8B remoto:**
+   - O `Bumblebee` local (`e5-small`, `20,39 ms`, US$ 0,00) teve menor recall semântico em `longas.json` (`4/28 → 5/28` com Hebb) do que o remoto 8B (`13/28 → 17/28`); o caminho híbrido (local + Hebb / modelo maior local ou cache SQLite) é aberto para exploração futura.
 
 ---
 
-## 3. Inventário de Versões (`v24` a `v31`) e Cenários (`c01` a `c25` + `ops01..ops05`)
+## 3. Inventário de Versões (`v24` a `v32`) e Cenários (`c01` a `c25` + `ops01..ops05`)
 
 | Versão | Base | O Que Muda | Melhor Medida |
 | :--- | :--- | :--- | :--- |
@@ -65,7 +65,8 @@ Separamos rigorosamente **o que o código já provou**, **o que tem sinal forte 
 | `v28-dalva` | `v26-dalva` | `2.076` conceitos (`v2`) em 2 camadas + `H14` + `H17` em Python | `6/7` · `2,00` turnos/conv. · `13,2 s/turno` |
 | `v29-dalva` | `v26-dalva` | `atendimento.fonte = "empresa:banco-da-loja.json"` (`H22`) | `7/7` (após blindagem `consultar_pedido`) · `0` proibidos · `5,76 s` |
 | `v30-dalva` | `v26-dalva` | `conceitos_busca = "elixir_jev"` (ponte Elixir/OTP online) | `25/25 (100%)` em `c01..c25` · `6,05 s/turno` · `0` proibidos |
-| `v31-dalva` | `v30-dalva` | `modelo_integrador/racional = "mistralai/mistral-nemo"` (`H23`) | `16/21 (76%)` em 3 reps (`+24 pp` sobre `minimax-m3` único) |
+| `v31-dalva` | `v30-dalva` | `modelo_integrador/racional = "mistralai/mistral-nemo"` (`H23`) | `16/21 (76%)` vs `3/21 (14%)` do mesmo 12B sozinho (`+62 pp`) |
+| `v32-dalva` | `v30-dalva` | `plano.sem_complemento = true` (ablação arquitetural pura, zero regexes extras) | **`15/15 (100%)`** em `c21..c25` · `4,77 s/turno` · `1,60` turnos/conv. · validada ao vivo na API |
 
 ---
 
@@ -90,9 +91,9 @@ A análise de `bancada/face_e_voz/expressao.py` (149 linhas, zero dependências,
 
 ---
 
-## 5. Próximos Passos Recomendados (Ordem de Rigor Científico · ~US$ 0,14 dos US$ 1,14 livres)
+## 5. Próximos Passos Recomendados (~US$ 1,02 livres no teto do projeto)
 
-1. **Isolar `H14` em `testes/longas.json` (~US$ 0,01):** Elixir com `Hebb + Persistência ON × OFF` nos 28 retornos indiretos de 15 turnos.
-2. **Ablação anti-overfitting + 3 repetições nos inéditos `c21..c25` (~US$ 0,10):** `v30` × `v30 sem _acao_complementar` × `controle-acoes` (`15` conversas cada) sem tocar no planejador.
-3. **Simetria completa de `H23` (`12B × 12B`, ~US$ 0,03):** rodar `controle-acoes` com `mistral-nemo` 12B em 3 repetições (`21` conversas) contra os `16/21` da `v31`.
-4. **Acoplar `expressao.py` (FACS + prosódia + `vazamento`) ao `elixir_mente` e ao `chat_vivo` (US$ 0,00):** transformar o painel contínuo em telemetria muscular/prosódica em tempo real.
+1. **Conectar episódios `:dets` ao `planejador`:** permitir que o planejador leia o resumo episódico de sessões anteriores do cliente para puxar pedidos automaticamente sem precisar executar `pedir_dado(pedido)`.
+2. **Memória da última marca de tom no Integrador (1 token):** evitar que o Integrador repita `[suspira]` em turnos consecutivos de conversas longas (4+ turnos).
+3. **Sessão humana de votos cegos na `v32`:** reativar a régua original ("soar como gente") agora sobre a arquitetura pura com Elixir/OTP + Via Rápida.
+4. **Híbrido local `elixir_nx` + Hebb:** avaliar modelos PT-BR locais maiores (ou pré-indexação local) no `Bumblebee` para fechar a distância de recall semântico frente ao embedding remoto mantendo custo zero.

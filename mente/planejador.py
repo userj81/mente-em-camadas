@@ -247,7 +247,7 @@ def argumentos_do_contexto(acao: str, mensagem: str, historico, mundo: dict,
         elif a.tipo == "data":
             v = _DATA.search(mensagem).group(1) if _DATA.search(mensagem) else None
         elif a.tipo == "texto":
-            v = abertura[:200]
+            v = (mensagem if fatos_acumulados else abertura)[:200]
         elif a.tipo == "assunto":
             n = sem_acento(" ".join(cliente))
             v = next((t for t in ASSUNTOS if re.search(_TEMA[t], n)), None)
@@ -337,6 +337,8 @@ async def jev_proximo(transporte: Transporte, cfg: Config, mensagem: str, histor
                 return [comp], rastro
             rastro["decisao"] = f"falta {falta} para {nome}"
             return [{"acao": "pedir_dado", "argumentos": {"campo": falta}}], rastro
+        if acum and not args and any(a.obrigatorio for a in POR_NOME[nome].args):
+            continue
         if _ja_feito(ex, nome, args) or (acum and _ja_tentado_no_turno(ex, nome, args)):
             continue
         if acum and nome == "abrir_troca" and args.get("pedido"):
@@ -465,12 +467,17 @@ async def ciclo(transporte: Transporte, cfg: Config, mensagem: str, historico=()
     resultados = executor.resultados_em_texto(_para_o_integrador(ex.itens), anteriores if acum else ())
     fatos_rac = ""
     if acum:
+        itens_validos = [i for i in _para_o_integrador(ex.itens) if i.estado != "invalida"]
         partes_rac = []
-        if ft := executor.fatos_em_texto(_visao(ex)):
-            partes_rac.append("FATOS DO SISTEMA JÁ CONSULTADOS (use estes números, preços em R$ XX,XX, produtos e datas exatos na pauta; não peça de novo um pedido ou código que já aparece aqui):\n" + ft)
+        res_turno = executor.resultados_em_texto(itens_validos)
+        if res_turno:
+            partes_rac.append("RESULTADOS DAS AÇÕES DESTE TURNO (responda prioritariamente a estes fatos novos):\n" + res_turno)
         if pt := executor.pendentes_em_texto(_visao(ex)):
             partes_rac.append("AÇÃO AGUARDANDO CONFIRMAÇÃO DO CLIENTE (inclua em o_que_dizer perguntar se o cliente confirma; não diga que já foi feito):\n" + pt)
-        if res_turno := executor.resultados_em_texto(_para_o_integrador(ex.itens)):
-            partes_rac.append("RESULTADOS DAS AÇÕES DESTE TURNO:\n" + res_turno)
+        if ft := executor.fatos_em_texto(_visao(ex)):
+            ja_no_turno = {ln.strip() for ln in res_turno.splitlines() if ln.strip()}
+            anteriores_unicos = [ln for ln in ft.splitlines() if ln.strip() and ln.strip() not in ja_no_turno]
+            if anteriores_unicos:
+                partes_rac.append("FATOS DO SISTEMA JÁ CONSULTADOS (turnos anteriores; só cite se o cliente voltar a perguntar):\n" + "\n".join(anteriores_unicos))
         fatos_rac = "\n\n".join(partes_rac)
     return Plano(ex, registro, resultados, executor.texto_para_checar_fatos(anteriores, ex.itens), fatos_rac)

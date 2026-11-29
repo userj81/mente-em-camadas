@@ -285,13 +285,20 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
         fatos_rac = plano.fatos_racional if plano is not None else None
         if cfg.via_rapida == "pauta_do_plano" and fatos_rac:
             # Duas velocidades (v26): quando o planejador já produziu fatos verificados do sistema, a pauta sai em 0 ms
-            linhas_pauta = [ln.lstrip("- ").strip() for ln in fatos_rac.splitlines() if ln.strip().startswith("- ")]
+            vistas: set[str] = set()
+            linhas_pauta: list[str] = []
+            for ln in fatos_rac.splitlines():
+                if ln.strip().startswith("- "):
+                    item = ln.lstrip("- ").strip()
+                    if item not in vistas:
+                        vistas.add(item)
+                        linhas_pauta.append(item)
             pauta_dict = {
                 "fatos": linhas_pauta or [fatos_rac],
                 "o_que_dizer": [
-                    "Responder ao cliente com base nos fatos verificados do sistema, citando valores exatos em R$ XX,XX e datas DD/MM, e pedindo confirmação explícita (?) se houver ação pendente."
+                    "Responder prioritariamente aos resultados das ações DESTE TURNO (os primeiros da lista), citando valores exatos em R$ XX,XX, pontos e datas DD/MM, sem repetir detalhes antigos que já foram ditos; pedir confirmação explícita (?) se houver ação pendente."
                 ],
-                "sei": linhas_pauta[:4],
+                "sei": linhas_pauta[:8],
                 "nao_sei": [],
             }
             rascunho = Rascunho(texto=fatos_rac, raciocinio="pauta direta do executor", confianca=1.0, pauta=pauta_dict)
