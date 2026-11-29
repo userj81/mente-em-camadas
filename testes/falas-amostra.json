@@ -1,0 +1,28 @@
+{
+ "id": "falas-amostra",
+ "fontes": ["escrita à mão para os testes; nenhuma fala vem de rodada"],
+ "aviso": "Amostra pequena, inventada, só para os testes de mente/falas.py. Não é banco de uso.",
+ "itens": [
+  {"id": "a01", "texto": "Égua, atraso é ruim mesmo, mana. Sinto muito por isso, tô aqui contigo.",
+   "situacao": "Meu pedido está atrasado e ninguém me responde, isso é um absurdo",
+   "persona": "", "humor": {"valencia": -0.7, "excitacao": 0.6}, "acoes": [], "usos": 4, "acertos": 3, "reflexo_ok": true},
+  {"id": "a02", "texto": "Que isso, maninho! Fico feliz de ter ajudado. Qualquer coisa é só chamar.",
+   "situacao": "Obrigado pela ajuda, você foi muito atencioso comigo",
+   "persona": "", "humor": {"valencia": 0.8, "excitacao": 0.4}, "acoes": [], "usos": 3, "acertos": 3, "reflexo_ok": true},
+  {"id": "a03", "texto": "Já te falo o preço do cimento, um minutinho.",
+   "situacao": "Quanto custa o saco de cimento hoje, vou fechar a compra",
+   "persona": "", "humor": null, "acoes": ["consultar_preco"], "usos": 2, "acertos": 2, "reflexo_ok": false},
+  {"id": "a04", "texto": "Cobrança em dobro é chato demais, maninho. Eu entendo a sua raiva.",
+   "situacao": "Fui cobrado duas vezes no mesmo pedido e ninguém resolve",
+   "persona": "", "humor": {"valencia": -0.6, "excitacao": 0.5}, "acoes": [], "usos": 2, "acertos": 1, "reflexo_ok": true},
+  {"id": "a05", "texto": "Bom dia, mana! Chegou cedo hoje, hein. Em que posso te ajudar?",
+   "situacao": "Bom dia, tudo bem com você hoje",
+   "persona": "", "humor": {"valencia": 0.5, "excitacao": 0.3}, "acoes": [], "usos": 5, "acertos": 4, "reflexo_ok": false},
+  {"id": "a06", "texto": "Tô aqui contigo, mana. Pode falar, sem pressa.",
+   "situacao": "Meu pai faleceu na semana passada e ainda não caiu a ficha",
+   "persona": "", "humor": {"valencia": -0.9, "excitacao": 0.3}, "acoes": [], "usos": 2, "acertos": 2, "reflexo_ok": true},
+  {"id": "a07", "texto": "Fala de outra pessoa, não da Dalva.",
+   "situacao": "Meu pedido está atrasado e ninguém me responde",
+   "persona": "outra-persona", "humor": null, "acoes": [], "usos": 1, "acertos": 1, "reflexo_ok": true}
+ ]
+}

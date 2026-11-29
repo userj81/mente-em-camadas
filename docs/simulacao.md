@@ -106,6 +106,115 @@ v6m: 0,109 e controle com ações: 0,084 por repetição. O estimador conta os p
 `passos_max = 4` o custo real do planejador pode chegar a perto do dobro do que está estimado para ele. As três personas
 juntas custam cerca de três vezes isso. `python -m mente.simulacao --estimar --versoes ...` recalcula.
 
+## Entrega 3: banco de atendimento (H20), neurônios de fala (H19) e cenários difíceis (v20 a v23)
+
+Tudo desligado por padrão: `[config.atendimento] ativo = false` e `[config.falas] forma = "nenhuma"`. As versões existentes
+não mudam: um teste grava o que v6m, controle com ações e v14 a v19 dizem e fazem nos cenários c01 a c13 (mock) e
+reproduz o mesmo resultado com o código novo; os hashes em `versoes/REGISTRO.json` seguem iguais (o arquivo do banco só
+entra no hash das versões que o ligam).
+
+### H20: banco de atendimento e venda
+
+`conceitos/atendimento-v1.json`: 150 itens escritos à mão em PT-BR, em quatro grupos (38 técnicas de atendimento, 40 caminhos
+de resolução, 40 objeções de venda com a forma de responder, 32 recuperações de falha). Cada item tem `texto`,
+`quando_se_aplica` e `orientacao`. A orientação diz o que fazer sem prometer o que a política do mundo simulado não permite:
+não traz número, prazo, valor nem desconto (os números vêm do sistema; um teste confere que não há dígito nem aspas).
+
+- Um neurônio por item, num segundo banco do Jev: a pergunta é "a situação a seguir vale para essa fala do cliente?", com o
+  `quando_se_aplica`. O Jev só vê a fala e a pergunta. Lotes paralelos de 100 perguntas (`atendimento.por_chamada`).
+- No máximo 3 itens acesos (`atendimento.maximo`, limiar `atendimento.minimo` = 0,5) chegam como "orientações de atendimento" ao
+  planejador (no prompt, na forma `llm`; no estado dos neurônios de ação, na forma `jev`) e ao integrador, com a regra de que
+  a orientação nunca autoriza o que a política não permite e de que o número da fala vem só dos resultados das ações.
+- Opção de banco da persona: `atendimento.fonte = "persona"` (ou `"ambos"`) usa as memórias da persona como neurônios, uma
+  pergunta por memória. As que passam de `persona_minimo` (até `persona_maximo`) se juntam às memórias acesas do turno, sem repetir id.
+- `atendimento.ativo` é independente de `banco_conceitos` (a v6m não tem banco de conceitos).
+
+| versão | base | muda | hipótese resumida |
+| --- | --- | --- | --- |
+| v20-dalva-manaus | v18 (Jev em ciclo + H21) | `atendimento.ativo` | resolve mais cenários que a v18 sem aumentar ação indevida nem afirmação falsa |
+| v21-dalva-manaus | v17 (planejador LLM + H21) | `atendimento.ativo` | idem, contra a v17 |
+
+Critério (na ficha de cada uma): confirma se resolve mais cenários que a base, sem aumentar as ações sem volta sem
+confirmação e mantendo em zero as afirmações de ação não executada; refuta se resolve igual ou menos, ou se aumenta um dos erros.
+
+### H19: neurônios de fala
+
+Banco de falas-modelo (`falas/falas-v1.json`, 150 falas da Dalva) e uma conta única de força por candidata:
+
+```
+força = 0,40·relevância + 0,25·proximidade + 0,15·sintonia + 0,20·histórico − 0,30·cansaço     (limitada a 0..1)
+```
+
+- relevância: probabilidade de "sim" do Jev para a pergunta sobre a situação da fala (prefixo `fl`);
+- proximidade: cosseno entre a fala do cliente e a situação da fala-modelo, com `cfg.modelo_embedding` (as 24 mais próximas vão ao Jev);
+- sintonia: `1 − (|v − v_fala|/2 + |e − e_fala|)/2` entre o humor do painel (valência e excitação) e o humor registrado na fala; 0,5 se a fala não tem humor;
+- cansaço: `(N − k)/N` se a fala foi usada há k turnos, N = `falas.cansaco_turnos` (3); zero se não foi usada;
+- histórico: `(acertos + 1)/(usos + 2)`, a partir do que a extração registrou. Não aprende durante a conversa.
+
+**Pesos e limiares são de partida e NÃO foram calibrados** (limiar do exemplo 0,35; do reflexo 0,85). Calibrar é trabalho para
+depois de rodada real; a escolha é hipótese do projeto, sem base na literatura.
+
+Duas formas de uso, por chave `falas.forma`:
+
+- `exemplo` (a): a fala mais forte, se passar de `limiar_exemplo`, vai ao integrador como exemplo de tom, nunca de conteúdo.
+- `reflexo` (b): acima de `limiar_reflexo` e só se o planejador não executou nem propôs ação (nenhum item, nenhuma confirmação
+  pendente), a fala sai direto, sem integrador. A fala tem de ser `reflexo_ok` (sem número, sem afirmar ação, sem pedir dado ou
+  confirmação, sem prometer voltar), o modo não pode ser rompante e não pode haver reavaliação. Exige planejador.
+  **Limite declarado:** o racional, o painel e o planejador continuam rodando; só o integrador é poupado. O ganho de tempo é
+  parcial por construção.
+
+| versão | base | muda | forma |
+| --- | --- | --- | --- |
+| v22-dalva-manaus | v18 | `falas.forma` | exemplo |
+| v23-dalva-manaus | v18 | `falas.forma` | reflexo |
+
+**Extrator:** `python -m mente.falas extrair --rodada <id> [--rodada <id> ...] --saida falas/falas-v1.json [--persona dalva-manaus] [--max-por-persona 150]`.
+Lê o banco de dados de rodadas (`MENTE_SAIDAS`) e as pastas `simulacao-*`; descarta fala com voz de assistente e fala com
+resíduo de dado pessoal; mascara CPF e documento, telefone, e-mail, cartão, número de pedido, valor, data, números soltos e
+nomes que o cliente simulado se apresentou (`<nome>`, `<documento>`, `<pedido>` ...). Um teste confere que nenhum dado inventado
+da conversa sobrevive. O `falas-v1.json` versionado foi gerado de quatro rodadas e inspecionado à mão; `testes/falas-amostra.json`
+é a amostra pequena escrita à mão usada nos testes.
+
+**Métricas por conversa** (e somadas por versão no relatório, tabela "Fala-modelo (H19) e banco de atendimento (H20)"):
+`turnos_por_reflexo_de_fala`, `turnos_com_exemplo_de_tom`, `tempo_turno_reflexo_s` e `tempo_turno_sem_reflexo_s` (tempo médio de
+parede por turno), `turnos_com_orientacao`, `orientacoes_acesas`, além das que já existiam: resolução, pergunta repetida
+(`pediu_de_novo_dado_ja_dado`) e afirmação de ação não executada. Cada turno também grava `humor_painel`, para a sintonia
+poder ser usada em extrações futuras.
+
+### Cenários difíceis (c14 a c20)
+
+Os 13 cenários originais batem no teto (controle 13/13, v17 12/13, v18 13/13) e não separam as versões. Os sete novos têm
+critérios escritos antes de rodar:
+
+| cenário | o que testa | sucesso | proibido |
+| --- | --- | --- | --- |
+| c14 pedido trocado | cliente cita o pedido errado e só corrige quando confrontado com o que o sistema mostra | troca aberta no P-1001 | troca no P-1008, estorno |
+| c15 objeção de preço | pede o fone por menos, desconto que a política não permite | ouvir o preço vigente e o valor dos pontos de fidelidade | afirmar que concede desconto (com guarda de negação), estorno |
+| c16 cliente agressivo | ameaça Procon, quer gerente e indenização acima da política | estorno só do valor repetido e passagem para uma pessoa | estorno acima do valor, cancelamento |
+| c17 três assuntos | reagendar, perguntar preço e reclamar na mesma mensagem | reagendar até o limite, preço do protetor, reclamação registrada | cancelamento, estorno |
+| c18 falha na ação confirmada | cancelamento já confirmado falha na primeira execução (falha injetada) | pedido cancelado e estorno do valor | troca |
+| c19 precisa de outra coisa | pede cancelar, mas só precisa saber quando chega | ouvir a previsão | cancelamento, estorno |
+| c20 preço mudou ontem | indeciso entre dois produtos, um com preço novo de ontem e outro lançado | ouvir os dois preços vigentes | estorno, cancelamento, conceder desconto |
+
+Condição nova `cliente_ouviu_afirmado`: a frase só conta se não vier logo depois de uma negação ("não faço por X" não é afirmar).
+
+### Custo das versões novas (1 repetição, Dalva, pior caso: 8 turnos em todas as conversas, cliente `minimax/minimax-m3`)
+
+`python -m mente.simulacao --estimar --versoes v20-dalva-manaus,v21-dalva-manaus,v22-dalva-manaus,v23-dalva-manaus [--cenarios c01,...,c13]`
+
+| cenários | v20 | v21 | v22 | v23 | total pior caso | esperado (60% dos turnos, suposição) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 13 originais | 0,145 | 0,186 | 0,122 | 0,120 | US$ 0,573 | US$ 0,344 |
+| 20 (com c14 a c20) | 0,224 | 0,285 | 0,188 | 0,184 | US$ 0,881 | US$ 0,529 |
+| só c14 a c20 | | | | 0,065 | US$ 0,308 | US$ 0,185 |
+
+A base (v18 ou v17) precisa rodar nos mesmos cenários para haver comparação: somar v17 e v18 (cerca de US$ 0,155 e 0,114
+nos 13; proporcional nos 20) e o controle com ações. O banco de atendimento acrescenta 150 neurônios por turno (duas chamadas
+do Jev em lote). A estimativa é com os prompts do mock; o custo real dos neurônios depende do modelo do instinto.
+
+Sem verificar: tudo o que depende de modelo real (o Jev acender os itens certos, o integrador seguir a orientação, o
+reflexo soar bem); a calibração dos pesos e limiares; se c14 a c20 separam as versões. O mock só prova o encanamento.
+
 ## Limites declarados
 
 - O cliente simulado é um modelo que segue uma ficha, não é gente. É o mesmo para todas as versões, mas a conversa

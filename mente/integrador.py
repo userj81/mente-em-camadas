@@ -72,6 +72,18 @@ REGRA_DOS_RESULTADOS = (
 )
 
 
+REGRA_DAS_ORIENTACOES = (
+    "REGRA DAS ORIENTAÇÕES: são condutas de atendimento, não fatos. Use o que servir ao que o cliente disse, com as suas "
+    "palavras. Não prometa nada que não esteja nos resultados das ações nem na política consultada, e não invente desconto, "
+    "prazo, valor ou regra. Se a orientação pedir um dado do sistema que você não tem, diga o que vai conferir ou peça ao cliente."
+)
+
+REGRA_DO_EXEMPLO = (
+    "EXEMPLO DE TOM (uma fala que esta pessoa já disse numa situação parecida): copie no máximo o jeito, o ritmo e o vocabulário. "
+    "NUNCA o conteúdo: os fatos desta fala vêm só do que foi dito acima, e nada do exemplo é fato sobre esta conversa."
+)
+
+
 @dataclass
 class Fala:
     rompante: str | None
@@ -115,7 +127,8 @@ def abas_em_texto(abas: list[dict]) -> str:
 def montar_mensagens(mensagem: str, rascunho: Rascunho, painel: Painel, nota: Nota, modo: str, cortes: dict | None = None,
                      personagem: str | None = None, memorias: list[dict] | None = None, limite_palavras: int | None = None,
                      voz_interior: str | None = None, saida: str = "rascunho", cacoetes: str = "regras",
-                     abas: list[dict] | None = None, memoria_uso: str = "informar", resultados: str | None = None) -> list[dict]:
+                     abas: list[dict] | None = None, memoria_uso: str = "informar", resultados: str | None = None,
+                     orientacoes: list[dict] | None = None, exemplo_de_tom: str | None = None) -> list[dict]:
     """Só entra aqui o que o princípio 4 permite: texto do rascunho (sem raciocínio), painel, nota e modo.
 
     Opcionais (por versão): ficha da persona, memórias acesas, abas em foco e limite de comprimento."""
@@ -173,6 +186,13 @@ def montar_mensagens(mensagem: str, rascunho: Rascunho, painel: Painel, nota: No
     if resultados:  # H19: o que o sistema fez ANTES de você falar; os únicos fatos sobre ações
         usuario += ("\n\nRESULTADOS DAS AÇÕES NESTE TURNO (o sistema já agiu antes de você falar; estes são os únicos fatos sobre o "
                     "que foi feito):\n" + resultados + "\n\n" + REGRA_DOS_RESULTADOS)
+    if orientacoes:  # H20: o banco de atendimento e venda acendeu estas condutas para a fala do cliente
+        from .atendimento import orientacoes_em_texto
+
+        usuario += ("\n\nORIENTAÇÕES DE ATENDIMENTO (acenderam com a fala do cliente):\n" + orientacoes_em_texto(orientacoes)
+                    + "\n\n" + REGRA_DAS_ORIENTACOES)
+    if exemplo_de_tom:  # H19 (forma exemplo): a fala-modelo mais forte
+        usuario += f"\n\n{REGRA_DO_EXEMPLO}\n\"{exemplo_de_tom}\""
     if limite_palavras:
         usuario += f"\n\nLIMITE DE COMPRIMENTO: no máximo {limite_palavras} palavras no total (rompante e fala somados). Conversa é curta."
     sistema = (SISTEMA_PAUTA if pauta else SISTEMA) + ("\nPERSONAGEM: " + personagem if personagem else "")
@@ -192,12 +212,12 @@ def _interpretar(texto: str, modo: str) -> tuple[str | None, str]:
 
 async def falar(transporte: Transporte, cfg: Config, mensagem: str, rascunho: Rascunho, painel: Painel, nota: Nota, modo: str,
                 memorias: list[dict] | None = None, voz_interior: str | None = None, abas: list[dict] | None = None,
-                resultados: str | None = None) -> Fala:
+                resultados: str | None = None, orientacoes: list[dict] | None = None, exemplo_de_tom: str | None = None) -> Fala:
     pers = prompt_da_persona(cfg, "integrador")
     lim = limite_de_palavras(painel, cfg.comprimento) if cfg.limite_comprimento == "proporcional" else None
     em_palavras = abas if cfg.abas_na_fala else None  # H17: sem elas, as abas só chegam pelo painel já misturado
     msgs = montar_mensagens(mensagem, rascunho, painel, nota, modo, cfg.cortes, pers, memorias, lim, voz_interior,
-                            cfg.saida_racional, cfg.cacoetes, em_palavras, cfg.memoria_uso, resultados)
+                            cfg.saida_racional, cfg.cacoetes, em_palavras, cfg.memoria_uso, resultados, orientacoes, exemplo_de_tom)
     maxtok = cfg.max_tokens_integrador if lim is None else min(cfg.max_tokens_integrador, max(80, int(lim * 3.5)))
     texto = await transporte.chat(cfg.modelo_integrador, msgs, max_tokens=maxtok, temperatura=0.8)
     romp, fala = _interpretar(texto, modo)

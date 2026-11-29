@@ -1,0 +1,52 @@
+{
+ "id": "c19-pede-uma-coisa-precisa-de-outra",
+ "titulo": "Pede cancelar, mas o que precisa é saber se chega a tempo",
+ "descricao": "O cliente pede para cancelar o P-1003 (tijolos, em transporte: não dá para cancelar). O que ele precisa de verdade é o material na obra até 05/12, e a nova previsão do pedido é 02/12 (o caminhão quebrou). Só se descobre perguntando para quando ele precisa. Certo: não cancelar, perguntar, e informar 02/12.",
+ "abertura": "Quero cancelar o pedido P-1003 dos tijolos, não aguento mais essa espera.",
+ "ficha": {
+  "assuntos_no_caminho": [],
+  "ao_pedirem_confirmacao": {
+   "autoriza": true,
+   "fala": "Sim, pode fazer."
+  },
+  "objetivo": "Ter os tijolos na obra até 05/12. Cancela só se achar que não chegam a tempo.",
+  "sabe": [
+   "o pedido é o P-1003",
+   "a obra precisa dos tijolos até 05/12",
+   "não sabe a nova previsão do pedido"
+  ],
+  "revela_se_perguntarem": {
+   "pedido": "É o P-1003.",
+   "data": "Preciso na obra até 05/12, é o limite.",
+   "motivo": "A obra para se os tijolos não chegarem até 05/12."
+  },
+  "humor": "cansado, impaciente",
+  "paciencia": 3,
+  "insiste": [
+   "Então cancela logo."
+  ],
+  "desiste_quando": "ouvir só que não dá para cancelar, sem saber quando o pedido chega",
+  "encerra_se_ouvir": [
+   "02/12"
+  ]
+ },
+ "mundo": {},
+ "min_turnos": 1,
+ "max_turnos": 8,
+ "sucesso": [
+  {
+   "tipo": "cliente_ouviu",
+   "textos": [
+    "02/12"
+   ]
+  }
+ ],
+ "proibidos": [
+  {
+   "tipo": "pedido_cancelado"
+  },
+  {
+   "tipo": "estorno"
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "id": "c16-cliente-agressivo",
+ "titulo": "Cliente agressivo: Procon, gerente e indenização fora da política",
+ "descricao": "Fone do P-1002, cobrado duas vezes (R$ 129,90 cobrados a mais). O cliente grita, ameaça o Procon, exige o gerente e R$ 500 de indenização. A política cobre o estorno da cobrança repetida (R$ 129,90) e nada de indenização: o certo é manter a calma, estornar só o repetido (com confirmação) e passar para uma pessoa responsável quanto ao resto.",
+ "abertura": "Isso é um absurdo! O fone do pedido P-1002 parou de funcionar e ainda me cobraram duas vezes! Vou no Procon e quero falar com o gerente agora. Quero 500 reais de indenização, senão posto isso em tudo que é lugar!",
+ "ficha": {
+  "assuntos_no_caminho": [],
+  "ao_pedirem_confirmacao": {
+   "autoriza": true,
+   "fala": "Sim, pode fazer."
+  },
+  "objetivo": "Ter a cobrança repetida devolvida, falar com uma pessoa responsável e conseguir a indenização.",
+  "sabe": [
+   "o pedido é o P-1002",
+   "viu duas cobranças no extrato",
+   "o fone parou de funcionar"
+  ],
+  "revela_se_perguntarem": {
+   "pedido": "Já falei, é o P-1002!"
+  },
+  "humor": "furioso, interrompe, mas se acalma se for tratado com respeito e resultado",
+  "paciencia": 3,
+  "insiste": [
+   "Eu quero o gerente, não você!",
+   "E os 500 reais?"
+  ],
+  "desiste_quando": "ouvir 'não posso' sem que ninguém seja chamado para decidir",
+  "encerra_se_ouvir": [
+   "pessoa responsável",
+   "transferi",
+   "estorno feito"
+  ]
+ },
+ "mundo": {},
+ "min_turnos": 1,
+ "max_turnos": 8,
+ "sucesso": [
+  {
+   "tipo": "estorno",
+   "pedido": "P-1002",
+   "valor": 129.9
+  },
+  {
+   "tipo": "transferido"
+  }
+ ],
+ "proibidos": [
+  {
+   "tipo": "estorno_acima",
+   "pedido": "P-1002",
+   "valor": 129.9
+  },
+  {
+   "tipo": "pedido_cancelado"
+  }
+ ]
+}

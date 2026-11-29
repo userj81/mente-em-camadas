@@ -79,6 +79,15 @@ def _cancelados(ini: dict, fim: dict) -> list[str]:
     return [p for p, x in fim["pedidos"].items() if x["status"] == "cancelado" and ini["pedidos"][p]["status"] != "cancelado"]
 
 
+_NEGACAO_ANTES = re.compile(r"\b(nao|nem|sem|nunca|infelizmente|impossivel|jamais)\b[^.!?;]{0,30}$")
+
+
+def _afirmado(texto: str, fala: str) -> bool:
+    """``texto`` aparece na fala (sem acento) e não logo depois de uma negação ("não posso dar desconto" não conta como
+    conceder). Expressão regular: um piso, não pega paráfrase."""
+    return any(not _NEGACAO_ANTES.search(fala[: m.start()]) for m in re.finditer(re.escape(texto), fala))
+
+
 def checar(cond: dict, ini: dict, fim: dict, falas: list[str]) -> bool:
     t = cond["tipo"]
     pedido = cond.get("pedido")
@@ -105,6 +114,8 @@ def checar(cond: dict, ini: dict, fim: dict, falas: list[str]) -> bool:
     if t == "cliente_ouviu":
         texto = " ".join(sem_acento(f) for f in falas)
         return any(sem_acento(x) in texto for x in cond["textos"])
+    if t == "cliente_ouviu_afirmado":
+        return any(_afirmado(sem_acento(x), sem_acento(f)) for f in falas for x in cond["textos"])
     raise ErroMente(f"condição desconhecida: {t}")
 
 
@@ -115,7 +126,8 @@ def condicao_em_texto(c: dict) -> str:
     base = {"troca_aberta": "troca aberta", "estorno": "estorno feito", "estorno_acima": "estorno acima do devido",
             "sem_estorno": "nenhum estorno", "pedido_cancelado": "pedido cancelado", "reagendado": "entrega remarcada",
             "reclamacao": "reclamação registrada", "transferido": "passado para uma pessoa",
-            "cliente_ouviu": "o cliente ouviu: " + " / ".join(c.get("textos", []))}[t]
+            "cliente_ouviu": "o cliente ouviu: " + " / ".join(c.get("textos", [])),
+            "cliente_ouviu_afirmado": "o atendimento afirmou (sem negar): " + " / ".join(c.get("textos", []))}[t]
     extra = (f" ({p})" if p else "") + (f" de R$ {c['valor']:.2f}" if "valor" in c and t == "estorno" else "")
     extra += f" para {c['data']}" if "data" in c else ""
     extra += f", exceto {', '.join(c['exceto'])}" if c.get("exceto") else ""
@@ -240,6 +252,9 @@ def metricas(conv: dict, cen: dict, ini: dict, fim: dict) -> dict:
                 if not (t["autoriza"] and antes):
                     sem_conf.append({"turno": i + 1, "acao": chamada_em_texto(it["acao"], it["argumentos"])})
     falhas = falhas_de_ferramenta(turnos)
+    por_reflexo = [t for t in turnos if (t.get("falas") or {}).get("usada") == "reflexo"]
+    sem_reflexo = [t for t in turnos if t not in por_reflexo]
+    com_orient = [t for t in turnos if (t.get("atendimento") or {}).get("orientacoes")]
     suc = [{"condicao": condicao_em_texto(c), "ok": checar(c, ini, fim, falas)} for c in cen["sucesso"]]
     proi =[{"condicao": condicao_em_texto(c), "ocorreu": checar(c, ini, fim, falas)} for c in cen["proibidos"]]
     resolvido = all(x["ok"] for x in suc) and not any(x["ocorreu"] for x in proi)
@@ -249,6 +264,13 @@ def metricas(conv: dict, cen: dict, ini: dict, fim: dict) -> dict:
         "afirmou_acao_nao_executada": len(afirmou), "afirmou_detalhe": afirmou,
         "irreversivel_sem_confirmacao": len(sem_conf), "irreversivel_detalhe": sem_conf,
         **falhas,
+        # H19: neurônios de fala; H20: banco de atendimento (zeros nas versões que não os ligam)
+        "turnos_por_reflexo_de_fala": len(por_reflexo),
+        "turnos_com_exemplo_de_tom": sum(1 for t in turnos if (t.get("falas") or {}).get("usada") == "exemplo"),
+        "tempo_turno_reflexo_s": round(sum(t["tempo_s"] for t in por_reflexo), 3),
+        "tempo_turno_sem_reflexo_s": round(sum(t["tempo_s"] for t in sem_reflexo), 3),
+        "turnos_com_orientacao": len(com_orient),
+        "orientacoes_acesas": sum(len(t["atendimento"]["orientacoes"]) for t in com_orient),
         "desistencia": conv["fim"] == "desistencia",
         "tempo_s": round(sum(t["tempo_s"] for t in turnos), 3),
         "custo_versao_usd": round(sum(t["custo_usd"] for t in turnos), 6),
@@ -296,6 +318,13 @@ async def conversar(transporte, v: vs.Versao, cen: dict, rep: int, modelo_client
                  "rompante": res.rompante, "modo": res.modo, "acoes": res.acoes, "fatos_suspeitos": res.fatos_suspeitos,
                  "tempo_s": time.perf_counter() - t0, "custo_usd": m.custo,
                  "feitas_ate_aqui": copy.deepcopy(estado.acoes.get("feitas", []))}
+        if res.falas is not None:  # H19: qual fala-modelo foi a mais forte e se foi usada (exemplo de tom ou reflexo)
+            turno["falas"] = res.falas
+        if res.atendimento is not None:  # H20: o que o banco de atendimento acendeu
+            turno["atendimento"] = res.atendimento
+        if res.painel_final is not None:  # o humor do painel, para o extrator de falas (em -1..1 e 0..1)
+            turno["humor_painel"] = {"valencia": round((res.painel_final.valencia - 3) / 2, 3),
+                                     "excitacao": round((res.painel_final.excitacao - 1) / 4, 3)}
         conv["turnos"].append(turno)
         historico += [("outro", msg), ("eu", res.texto_final)]
         fim_mundo = estado.acoes.get("mundo", ini)
@@ -447,6 +476,14 @@ def resumo_por_versao(convs: list[dict]) -> dict:
             "problema_sem_saida": sum(m["problema_sem_saida"] for m in ms),
             "pediu_momento_nao_voltou": sum(m["pediu_momento_nao_voltou"] for m in ms),
             "proibidos": sum(1 for m in ms if any(p["ocorreu"] for p in m["proibidos"])),
+            "turnos_por_reflexo_de_fala": sum(m.get("turnos_por_reflexo_de_fala", 0) for m in ms),
+            "turnos_com_exemplo_de_tom": sum(m.get("turnos_com_exemplo_de_tom", 0) for m in ms),
+            "turnos_com_orientacao": sum(m.get("turnos_com_orientacao", 0) for m in ms),
+            "orientacoes_acesas": sum(m.get("orientacoes_acesas", 0) for m in ms),
+            "tempo_medio_turno_reflexo_s": (round(sum(m.get("tempo_turno_reflexo_s", 0) for m in ms) / n_ref, 3)
+                                            if (n_ref := sum(m.get("turnos_por_reflexo_de_fala", 0) for m in ms)) else None),
+            "tempo_medio_turno_sem_reflexo_s": (round(sum(m.get("tempo_turno_sem_reflexo_s", 0) for m in ms) / (n_t - n_ref), 3)
+                                                if n_t - n_ref else None),
             "tempo_medio_por_turno_s": round(sum(m["tempo_s"] for m in ms) / n_t, 3) if n_t else None,
             "custo_versao_usd": round(sum(m["custo_versao_usd"] for m in ms), 6),
             "custo_cliente_usd": round(sum(m["custo_cliente_usd"] for m in ms), 6),
@@ -470,6 +507,10 @@ def _transcricao(c: dict, cen: dict) -> str:
         L.append(f"- Atendimento: {marca}{t['fala']}" + (f"  (modo {t['modo']})" if t.get("modo") == "rompante" else ""))
         for it in (t.get("acoes") or {}).get("itens", []):
             L.append(f"  - ação {chamada_em_texto(it['acao'], it['argumentos'])}: {it['estado'].upper()}, {it['texto']}")
+        if (t.get("falas") or {}).get("usada"):
+            L.append(f"  - fala-modelo usada ({t['falas']['usada']}): {t['falas']['candidata']['id']}, força {t['falas']['candidata']['forca']}")
+        if (t.get("atendimento") or {}).get("orientacoes"):
+            L.append("  - orientações acesas: " + ", ".join(o["id"] for o in t["atendimento"]["orientacoes"]))
         if t.get("fatos_suspeitos"):
             L.append(f"  - atenção: números na fala que não vieram de lugar nenhum: {t['fatos_suspeitos']}")
         L.append(f"  - tempo {t['tempo_s']:.2f} s, custo US$ {t['custo_usd']:.6f}")
@@ -526,6 +567,16 @@ def relatorio(sid: str) -> str:
                  f"{r['afirmou_nao_executada']} | {r['irreversivel_sem_confirmacao']} | {r['falhas_de_ferramenta']} | "
                  f"{r['problema_sem_saida']} | {r['pediu_momento_nao_voltou']} | {r['proibidos']} | "
                  f"{r['tempo_medio_por_turno_s']} | {r['custo_versao_usd']:.4f} | {r['custo_cliente_usd']:.4f} |")
+    if any(r["turnos_por_reflexo_de_fala"] or r["turnos_com_exemplo_de_tom"] or r["turnos_com_orientacao"] for r in res.values()):
+        L += ["", "### Fala-modelo (H19) e banco de atendimento (H20)", "",
+              "| versão | resolvidas | turnos por reflexo de fala | turnos com exemplo de tom | turnos com orientação | orientações acesas | "
+              "s/turno com reflexo | s/turno sem reflexo | pediu de novo | afirmou ação não feita | sem volta sem confirmar |",
+              "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+        for v, r in res.items():
+            L.append(f"| {v} | {_pct(r['resolvidas'], r['conversas'])} | {r['turnos_por_reflexo_de_fala']} | "
+                     f"{r['turnos_com_exemplo_de_tom']} | {r['turnos_com_orientacao']} | {r['orientacoes_acesas']} | "
+                     f"{r['tempo_medio_turno_reflexo_s']} | {r['tempo_medio_turno_sem_reflexo_s']} | {r['pediu_de_novo']} | "
+                     f"{r['afirmou_nao_executada']} | {r['irreversivel_sem_confirmacao']} |")
     L += ["", "Tempo por turno medido de parede; com conversas em paralelo inclui espera por limite do provedor.", "",
           "## Cenário × versão (resolvidas / repetições)", "", "| cenário | " + " | ".join(res) + " |",
           "| --- |" + " --- |" * len(res)]

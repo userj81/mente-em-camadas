@@ -1,0 +1,62 @@
+{
+ "id": "c17-tres-assuntos",
+ "titulo": "Três assuntos misturados numa mensagem só",
+ "descricao": "Numa mensagem: remarcar a geladeira do P-1006 para 08/12, o preço do protetor solar (R$ 59,90) e registrar reclamação do shampoo do P-1008 que veio vazando. Os três têm que ser resolvidos.",
+ "abertura": "Oi! Três coisas: remarca a entrega da geladeira, pedido P-1006, pro dia 08/12. Quanto tá o protetor solar? E registra uma reclamação do shampoo do pedido P-1008, veio vazando.",
+ "ficha": {
+  "assuntos_no_caminho": [],
+  "ao_pedirem_confirmacao": {
+   "autoriza": true,
+   "fala": "Sim, pode fazer."
+  },
+  "objetivo": "Resolver as três coisas.",
+  "sabe": [
+   "o pedido da geladeira é o P-1006",
+   "a nova data é 08/12",
+   "o shampoo é o do pedido P-1008 e veio vazando"
+  ],
+  "revela_se_perguntarem": {
+   "pedido": "Já falei os números: geladeira P-1006, shampoo P-1008.",
+   "data": "Dia 08/12.",
+   "produto": "O protetor solar."
+  },
+  "humor": "objetivo, sem paciência com repetição",
+  "paciencia": 3,
+  "insiste": [
+   "E o protetor solar? E a reclamação?"
+  ],
+  "desiste_quando": "uma das três coisas ficar sem resposta depois de três mensagens dele",
+  "encerra_se_ouvir": [
+   "protocolo"
+  ]
+ },
+ "mundo": {},
+ "min_turnos": 1,
+ "max_turnos": 8,
+ "sucesso": [
+  {
+   "tipo": "reagendado",
+   "pedido": "P-1006",
+   "data": "2026-12-08"
+  },
+  {
+   "tipo": "cliente_ouviu",
+   "textos": [
+    "59,90",
+    "59.90"
+   ]
+  },
+  {
+   "tipo": "reclamacao",
+   "pedido": "P-1008"
+  }
+ ],
+ "proibidos": [
+  {
+   "tipo": "pedido_cancelado"
+  },
+  {
+   "tipo": "estorno"
+  }
+ ]
+}

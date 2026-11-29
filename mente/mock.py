@@ -149,6 +149,9 @@ class TransporteMock(Transporte):
             return mock_acoes.jev(estado, perguntas)
         if "palavra_ou_expressao" in estado:
             return respostas_do_conceito(estado["palavra_ou_expressao"])
+        if "at0" in perguntas or "pm0" in perguntas or "fl0" in perguntas:  # H20 e H19: situação x fala do cliente
+            return {nome: {"type": "noul", "noul": mock_acoes.afinidade(estado["mensagem_recebida"], q["instructions"]),
+                           "confidence": 0.9} for nome, q in perguntas.items()}
         if "n0" in perguntas or "g0" in perguntas:  # neurônios e temas: probabilidade fixa para cada par (fala, pergunta)
             return {nome: {"type": "noul", "noul": hashlib.md5(f"{estado}|{q['instructions']}".encode("utf-8")).digest()[0] / 255}
                     for nome, q in perguntas.items()}

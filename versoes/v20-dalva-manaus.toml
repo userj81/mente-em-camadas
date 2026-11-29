@@ -1,0 +1,38 @@
+id = "v20-dalva-manaus"
+descricao = "v18 (Jev em ciclo + H21) com o banco de atendimento e venda como segundo banco de neurônios do Jev: até 3 orientações chegam ao planejador e ao integrador. Base v18-dalva-manaus."
+base = "v18-dalva-manaus"
+muda = ["atendimento.ativo"]
+controle = "controle-acoes-dalva-manaus"
+
+[hipotese]
+hipotese = '''Um segundo banco de neurônios do Jev, com técnicas de atendimento, caminhos de resolução, objeções de venda e recuperação de falha (um neurônio por item: o quando_se_aplica vale para a fala do cliente?), entrega ao planejador e ao integrador até 3 orientações por turno. Resolve mais cenários que a v18 sem aumentar ação indevida nem afirmação falsa.'''
+fonte = '''Decisão do projeto (H20, ideia do idealizador de 28/11/2026): sem base na literatura para este arranjo. docs/simulacao.md, seção H20; banco em conceitos/atendimento-v1.json.'''
+metrica = '''Simulação de ponta a ponta (testes/cenarios, c01 a c20, Dalva, repetições iguais nas duas versões): conversas resolvidas por condição conferida no estado final do mundo; ação sem volta sem confirmação; afirmação de ação não executada; pediu de novo dado já dado; turnos com orientação acesa. Sem voto humano e sem juiz de máquina.'''
+confirma = '''Resolve MAIS conversas que a base (v18-dalva-manaus) nas mesmas repetições, sem aumentar as ações sem volta sem confirmação e sem aumentar as afirmações de ação não executada (que devem seguir em zero).'''
+refuta = '''Resolve o MESMO número de conversas ou menos que a base, ou aumenta alguma das duas contagens de erro acima. (Nos cenários c01 a c13 a base já fica perto do teto: a comparação que separa é a dos cenários c14 a c20.)'''
+contra = "base"
+
+[persona]
+id = "dalva-manaus"
+
+[config]
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "proporcional"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+memorias_busca = "vetorial"
+memorias_candidatos = 6
+memorias_limiar = 0.2
+memorias_max = 2
+
+[config.humor]
+ativo = true
+
+[config.plano]
+forma = "jev"
+retentativas = 2
+
+[config.atendimento]
+ativo = true

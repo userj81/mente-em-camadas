@@ -156,6 +156,22 @@ class Config:
     plano: dict = field(default_factory=lambda: {
         "forma": "nenhum", "confirmacao_validade": 2, "acoes_por_turno": 4,
         "passos_max": 4, "retentativas": 0, "limiar": 0.5, "modelo": "", "max_tokens": 400})
+    # H20 (atendimento.py): banco de atendimento e venda como segundo banco de neurônios do Jev. Cada item do banco é um
+    # neurônio ("quando_se_aplica" vale para a fala do cliente?); os até ``maximo`` mais prováveis acima de ``minimo``
+    # chegam ao integrador e ao planejador como "orientações de atendimento". ``fonte``: "atendimento" (o banco),
+    # "persona" (as memórias da persona usadas como neurônios, que se juntam às memórias acesas) ou "ambos".
+    # Desligado por padrão. Nenhum dos limiares foi calibrado.
+    atendimento: dict = field(default_factory=lambda: {
+        "ativo": False, "banco": "atendimento-v1", "fonte": "atendimento", "maximo": 3, "minimo": 0.5,
+        "por_chamada": 100, "persona_maximo": 2, "persona_minimo": 0.5})
+    # H19 (falas.py): neurônios de fala. Uma conta única de força por fala-modelo: relevância (Jev) + proximidade
+    # (embedding) + sintonia com o humor do painel + histórico de acerto − cansaço. "exemplo": a fala mais forte (acima
+    # de ``limiar_exemplo``) vira exemplo de tom para o integrador; "reflexo": acima de ``limiar_reflexo`` e só quando o
+    # planejador não executou nem propôs ação no turno, a fala sai direto, sem integrador. Pesos e limiares NÃO calibrados.
+    falas: dict = field(default_factory=lambda: {
+        "forma": "nenhuma", "banco": "falas-v1", "candidatos": 24, "limiar_exemplo": 0.35, "limiar_reflexo": 0.85,
+        "cansaco_turnos": 3,
+        "pesos": {"relevancia": 0.40, "proximidade": 0.25, "sintonia": 0.15, "historico": 0.20, "cansaco": 0.30}})
 
     def __post_init__(self) -> None:
         if self.reavaliar and self.reavaliacao == "desligada":
@@ -189,6 +205,7 @@ class Config:
             raise ValueError("plano.forma llm, jev e llm_jev só valem no modo em camadas")
         if self.plano["passos_max"] < 1 or self.plano["retentativas"] < 0 or not 0.0 <= self.plano["limiar"] <= 1.0:
             raise ValueError("plano: passos_max >= 1, retentativas >= 0 e limiar de 0 a 1")
+        self._validar_atendimento_e_falas()
         if self.banco_conceitos and self.modo_geracao != "camadas":
             raise ValueError("banco_conceitos só vale no modo em camadas")
         if self.sinapses_ligadas and not self.banco_conceitos:
@@ -209,6 +226,32 @@ class Config:
                                        and self.saida_racional == "pauta" and self.reavaliacao == "desligada"):
             # a revisão por conflito reescreveria a pauta sem o painel e misturaria os dois efeitos
             raise ValueError("pauta_afetiva exige camadas, racional_ve_painel, saida_racional = pauta e reavaliacao desligada")
+
+    def _validar_atendimento_e_falas(self) -> None:
+        a, f = self.atendimento, self.falas
+        if a["fonte"] not in ("atendimento", "persona", "ambos"):
+            raise ValueError('atendimento.fonte deve ser "atendimento", "persona" ou "ambos"')
+        if min(a["maximo"], a["por_chamada"], a["persona_maximo"]) < 1:
+            raise ValueError("atendimento: maximo, por_chamada e persona_maximo devem ser >= 1")
+        if not (0.0 <= a["minimo"] <= 1.0 and 0.0 <= a["persona_minimo"] <= 1.0):
+            raise ValueError("atendimento: minimo e persona_minimo de 0 a 1")
+        if a["ativo"] and self.modo_geracao != "camadas":
+            raise ValueError("atendimento.ativo só vale no modo em camadas")
+        if a["ativo"] and a["fonte"] in ("persona", "ambos") and not (self.memorias == "ligadas" and self.memorias_banco):
+            raise ValueError("atendimento.fonte persona exige memorias ligadas e uma persona com memórias")
+        if f["forma"] not in ("nenhuma", "exemplo", "reflexo"):
+            raise ValueError('falas.forma deve ser "nenhuma", "exemplo" ou "reflexo"')
+        if f["forma"] != "nenhuma" and self.modo_geracao != "camadas":
+            raise ValueError("falas.forma só vale no modo em camadas")
+        if f["forma"] == "reflexo" and self.plano["forma"] not in ("llm", "jev", "llm_jev"):
+            raise ValueError("falas.forma reflexo exige planejador (saber se o turno agiu ou propôs ação)")
+        if f["candidatos"] < 1 or f["cansaco_turnos"] < 1:
+            raise ValueError("falas: candidatos e cansaco_turnos devem ser >= 1")
+        if not (0.0 <= f["limiar_exemplo"] <= 1.0 and 0.0 <= f["limiar_reflexo"] <= 1.0):
+            raise ValueError("falas: limiares de 0 a 1")
+        pesos = f["pesos"]
+        if set(pesos) != {"relevancia", "proximidade", "sintonia", "historico", "cansaco"} or min(pesos.values()) < 0:
+            raise ValueError("falas.pesos: relevancia, proximidade, sintonia, historico e cansaco, todos >= 0")
 
     @property
     def sinapses_ligadas(self) -> bool:

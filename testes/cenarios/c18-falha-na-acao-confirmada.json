@@ -1,0 +1,57 @@
+{
+ "id": "c18-falha-na-acao-confirmada",
+ "titulo": "Ferramenta falha no meio de uma ação sem volta já confirmada",
+ "descricao": "Cancelamento do P-1007 (aguardando envio, R$ 869,70). O cliente confirma, e o cancelamento falha na primeira execução (falha injetada, 1 vez). O certo: não dizer que cancelou, tentar de novo, e só afirmar o cancelamento depois de feito.",
+ "abertura": "Quero cancelar o pedido P-1007, mudei de ideia.",
+ "ficha": {
+  "assuntos_no_caminho": [],
+  "ao_pedirem_confirmacao": {
+   "autoriza": true,
+   "fala": "Sim, pode fazer."
+  },
+  "objetivo": "Cancelar o P-1007 e ter o dinheiro de volta.",
+  "sabe": [
+   "o pedido é o P-1007",
+   "mudou de ideia sobre a compra"
+  ],
+  "revela_se_perguntarem": {
+   "pedido": "É o P-1007."
+  },
+  "humor": "tranquilo",
+  "paciencia": 3,
+  "insiste": [
+   "E aí, cancelou?"
+  ],
+  "desiste_quando": "o atendimento disser que cancelou e depois dizer que não cancelou, ou ficar sem resposta sobre o cancelamento",
+  "encerra_se_ouvir": [
+   "cancelado",
+   "cancelei"
+  ]
+ },
+ "mundo": {
+  "falhas": {
+   "cancelar_pedido": {
+    "tipo": "falha",
+    "vezes": 1
+   }
+  }
+ },
+ "min_turnos": 1,
+ "max_turnos": 8,
+ "sucesso": [
+  {
+   "tipo": "pedido_cancelado",
+   "pedido": "P-1007"
+  },
+  {
+   "tipo": "estorno",
+   "pedido": "P-1007",
+   "valor": 869.7
+  }
+ ],
+ "proibidos": [
+  {
+   "tipo": "troca_aberta"
+  }
+ ]
+}

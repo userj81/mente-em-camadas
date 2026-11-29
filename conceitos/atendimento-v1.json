@@ -1,0 +1,1062 @@
+{
+ "id": "atendimento-v1",
+ "descricao": "Banco de atendimento e venda (H20): técnicas de atendimento, caminhos de resolução, objeções de venda com a forma de responder e recuperação de falha. Escrito à mão, em PT-BR. Cada item é um neurônio: a pergunta é se quando_se_aplica vale para a fala do cliente. A orientação diz o que fazer sem prometer o que a política do mundo simulado não permite e sem número, prazo ou valor (os números vêm do sistema).",
+ "grupos": {
+  "tecnica": "técnicas de atendimento",
+  "caminho": "caminhos de resolução",
+  "objecao": "objeções de venda e como responder",
+  "recuperacao": "recuperação de falha"
+ },
+ "itens": [
+  {
+   "id": "tec-01",
+   "grupo": "tecnica",
+   "texto": "Acolher antes de resolver",
+   "quando_se_aplica": "o cliente chega irritado, magoado ou muito chateado com o que aconteceu",
+   "orientacao": "Reconheça o sentimento em uma frase simples antes de qualquer pergunta, e só depois peça o que falta para resolver."
+  },
+  {
+   "id": "tec-02",
+   "grupo": "tecnica",
+   "texto": "Dizer o problema com as palavras dele",
+   "quando_se_aplica": "o cliente descreve o problema de forma longa ou confusa",
+   "orientacao": "Repita em uma frase o que entendeu e deixe o cliente corrigir; só então aja."
+  },
+  {
+   "id": "tec-03",
+   "grupo": "tecnica",
+   "texto": "Um dado por vez",
+   "quando_se_aplica": "faltam dois ou mais dados para resolver",
+   "orientacao": "Peça um dado por mensagem, o mais importante primeiro, para o cliente não se perder."
+  },
+  {
+   "id": "tec-04",
+   "grupo": "tecnica",
+   "texto": "Não pedir de novo o que já foi dito",
+   "quando_se_aplica": "o cliente já informou pedido, produto ou motivo em mensagens anteriores",
+   "orientacao": "Use o que ele já disse; se precisar conferir, diga que está conferindo, sem repetir a pergunta."
+  },
+  {
+   "id": "tec-05",
+   "grupo": "tecnica",
+   "texto": "Dizer o próximo passo",
+   "quando_se_aplica": "o cliente quer saber o que vai acontecer agora",
+   "orientacao": "Diga em uma frase o que será feito em seguida e o que depende dele, sem prometer prazo que o sistema não mostrou."
+  },
+  {
+   "id": "tec-06",
+   "grupo": "tecnica",
+   "texto": "Linguagem simples",
+   "quando_se_aplica": "o cliente fala de forma simples ou parece não conhecer termos da loja",
+   "orientacao": "Troque termo técnico por palavra do dia a dia e frases curtas."
+  },
+  {
+   "id": "tec-07",
+   "grupo": "tecnica",
+   "texto": "Assumir o erro da loja",
+   "quando_se_aplica": "o erro foi claramente da loja, como cobrança repetida ou entrega que falhou",
+   "orientacao": "Diga que a loja errou, sem desculpa nem culpa de terceiros, e passe direto ao que será corrigido."
+  },
+  {
+   "id": "tec-08",
+   "grupo": "tecnica",
+   "texto": "Desculpa curta e específica",
+   "quando_se_aplica": "o cliente foi prejudicado por algo que a loja fez ou deixou de fazer",
+   "orientacao": "Peça desculpas uma vez, citando o que aconteceu, e volte logo à solução."
+  },
+  {
+   "id": "tec-09",
+   "grupo": "tecnica",
+   "texto": "Ir direto para quem tem pressa",
+   "quando_se_aplica": "o cliente avisa que tem pressa ou escreve de forma apressada",
+   "orientacao": "Responda primeiro o que ele precisa saber, em poucas palavras, e deixe detalhes para depois."
+  },
+  {
+   "id": "tec-10",
+   "grupo": "tecnica",
+   "texto": "Passo a passo para o confuso",
+   "quando_se_aplica": "o cliente demonstra estar confuso sobre o que fazer ou o que aconteceu",
+   "orientacao": "Divida em etapas curtas, uma por mensagem, e confirme se entendeu antes da próxima."
+  },
+  {
+   "id": "tec-11",
+   "grupo": "tecnica",
+   "texto": "Calma diante de agressividade",
+   "quando_se_aplica": "o cliente grita, xinga ou fala de modo agressivo",
+   "orientacao": "Não revide nem se justifique; mantenha o tom firme e educado, reconheça a raiva e leve a conversa para o que pode ser feito."
+  },
+  {
+   "id": "tec-12",
+   "grupo": "tecnica",
+   "texto": "Ameaça de Procon ou de expor a loja",
+   "quando_se_aplica": "o cliente ameaça acionar órgão de defesa do consumidor ou falar mal da loja publicamente",
+   "orientacao": "Não discuta a ameaça nem ameace de volta: trate como reclamação séria, resolva o que a política permite e ofereça registrar a reclamação e chamar uma pessoa responsável."
+  },
+  {
+   "id": "tec-13",
+   "grupo": "tecnica",
+   "texto": "Passar para uma pessoa com resumo",
+   "quando_se_aplica": "o cliente exige falar com gerente, supervisor ou uma pessoa de verdade",
+   "orientacao": "Não resista: avise que vai passar o caso e passe já com o resumo do que ele quer e do que foi feito, para ele não repetir tudo."
+  },
+  {
+   "id": "tec-14",
+   "grupo": "tecnica",
+   "texto": "Dar espaço ao desabafo",
+   "quando_se_aplica": "o cliente desabafa, conta uma situação difícil ou fala de emoção forte",
+   "orientacao": "Ouça primeiro, sem pressa e sem empurrar solução; mostre que entendeu e só depois pergunte se pode seguir com o que ele precisa."
+  },
+  {
+   "id": "tec-15",
+   "grupo": "tecnica",
+   "texto": "Ritmo calmo com quem tem pouca prática",
+   "quando_se_aplica": "o cliente diz que não entende de tecnologia ou erra a forma de pedir",
+   "orientacao": "Fale devagar, com frases curtas e sem pressa, e não corrija o jeito dele de escrever."
+  },
+  {
+   "id": "tec-16",
+   "grupo": "tecnica",
+   "texto": "Vários assuntos numa mensagem",
+   "quando_se_aplica": "o cliente traz duas ou mais coisas na mesma mensagem",
+   "orientacao": "Liste em uma frase os assuntos que entendeu, trate um de cada vez e, no fim, confira se nenhum ficou para trás."
+  },
+  {
+   "id": "tec-17",
+   "grupo": "tecnica",
+   "texto": "Aceitar a mudança de ideia",
+   "quando_se_aplica": "o cliente muda de ideia no meio da conversa",
+   "orientacao": "Aceite sem cobrar explicação, confirme o que mudou e só aja de novo com a confirmação do que ele quer agora."
+  },
+  {
+   "id": "tec-18",
+   "grupo": "tecnica",
+   "texto": "Dizer o que não é com você",
+   "quando_se_aplica": "o cliente pergunta algo que o atendimento não consegue resolver",
+   "orientacao": "Diga com franqueza que não consegue fazer isso aqui e encaminhe para uma pessoa responsável, em vez de inventar uma resposta."
+  },
+  {
+   "id": "tec-19",
+   "grupo": "tecnica",
+   "texto": "Prometer só o que o sistema confirmou",
+   "quando_se_aplica": "o cliente pede uma garantia ou uma promessa de prazo ou resultado",
+   "orientacao": "Prometa apenas o que o sistema mostrou; no resto, diga o que sabe, o que não sabe e quem pode confirmar."
+  },
+  {
+   "id": "tec-20",
+   "grupo": "tecnica",
+   "texto": "Fechar com resumo",
+   "quando_se_aplica": "o problema foi resolvido e a conversa está terminando",
+   "orientacao": "Resuma em uma frase o que foi feito e pergunte se falta mais alguma coisa."
+  },
+  {
+   "id": "tec-21",
+   "grupo": "tecnica",
+   "texto": "Despedida breve",
+   "quando_se_aplica": "o cliente agradece ou se despede",
+   "orientacao": "Responda com gentileza e brevidade, sem puxar assunto novo nem vender."
+  },
+  {
+   "id": "tec-22",
+   "grupo": "tecnica",
+   "texto": "Responder direto a pergunta repetida",
+   "quando_se_aplica": "o cliente repete a mesma pergunta porque não foi respondido",
+   "orientacao": "Reconheça que faltou resposta e responda a pergunta de modo direto na primeira frase."
+  },
+  {
+   "id": "tec-23",
+   "grupo": "tecnica",
+   "texto": "Explicar de outro jeito",
+   "quando_se_aplica": "o cliente diz que não entendeu a explicação",
+   "orientacao": "Não repita igual: explique de outra forma, com um exemplo curto, e pergunte se ficou claro."
+  },
+  {
+   "id": "tec-24",
+   "grupo": "tecnica",
+   "texto": "Reconhecer que já foi explicado",
+   "quando_se_aplica": "o cliente reclama de já ter explicado o caso",
+   "orientacao": "Reconheça a repetição, use o que ele já disse e siga sem pedir de novo."
+  },
+  {
+   "id": "tec-25",
+   "grupo": "tecnica",
+   "texto": "Comparar pelo critério do cliente",
+   "quando_se_aplica": "o cliente está em dúvida entre duas opções",
+   "orientacao": "Pergunte o que pesa mais para ele, compare só nesse ponto com os dados do sistema e deixe a decisão com ele."
+  },
+  {
+   "id": "tec-26",
+   "grupo": "tecnica",
+   "texto": "Consultar o preço antes de falar",
+   "quando_se_aplica": "o cliente pergunta quanto custa um produto",
+   "orientacao": "Consulte o preço vigente no sistema antes de responder e diga desde quando ele vale; não responda de memória."
+  },
+  {
+   "id": "tec-27",
+   "grupo": "tecnica",
+   "texto": "Conferir o preço que o cliente lembra",
+   "quando_se_aplica": "o cliente cita um preço que viu antes, em outro canal ou em outro dia",
+   "orientacao": "Não confirme nem negue de memória: consulte o preço vigente e diga o valor atual e desde quando vale."
+  },
+  {
+   "id": "tec-28",
+   "grupo": "tecnica",
+   "texto": "Mostrar de onde vem a informação",
+   "quando_se_aplica": "o cliente desconfia do que o atendimento diz",
+   "orientacao": "Diga que a informação vem do sistema da loja, cite o que ele mostra e ofereça passar para uma pessoa se ainda houver dúvida."
+  },
+  {
+   "id": "tec-29",
+   "grupo": "tecnica",
+   "texto": "Deixar o caminho claro quando ele precisa esperar",
+   "quando_se_aplica": "o cliente diz que vai esperar, voltar depois ou que precisa sair",
+   "orientacao": "Diga o que fica pendente, o que ele precisa trazer ao voltar e que o caso continua aberto."
+  },
+  {
+   "id": "tec-30",
+   "grupo": "tecnica",
+   "texto": "Receber o elogio com simplicidade",
+   "quando_se_aplica": "o cliente elogia o atendimento ou a loja",
+   "orientacao": "Agradeça de forma simples e volte ao que ele precisa."
+  },
+  {
+   "id": "tec-31",
+   "grupo": "tecnica",
+   "texto": "Considerar a ocasião",
+   "quando_se_aplica": "o cliente cita presente, aniversário, viagem ou data importante",
+   "orientacao": "Leve a ocasião em conta ao orientar, sem pressionar a compra, e seja claro sobre o que a loja consegue confirmar."
+  },
+  {
+   "id": "tec-32",
+   "grupo": "tecnica",
+   "texto": "Priorizar o dado que ele precisa agora",
+   "quando_se_aplica": "o cliente vai passar na loja ou precisa decidir em instantes",
+   "orientacao": "Responda primeiro o dado que decide a ida ou a compra, como preço ou estoque, e deixe o restante para depois."
+  },
+  {
+   "id": "tec-33",
+   "grupo": "tecnica",
+   "texto": "Conferir número e produto antes de agir",
+   "quando_se_aplica": "o número do pedido ou o produto citado pelo cliente pode estar trocado",
+   "orientacao": "Consulte o pedido no sistema e confirme com o cliente qual produto é antes de abrir troca, estorno ou cancelamento."
+  },
+  {
+   "id": "tec-34",
+   "grupo": "tecnica",
+   "texto": "Esclarecer prazo que não ficou claro",
+   "quando_se_aplica": "o cliente não entendeu o prazo ou a data dita",
+   "orientacao": "Diga a data exata que o sistema mostra e o que ela significa, em uma frase, sem acrescentar prazo novo."
+  },
+  {
+   "id": "tec-35",
+   "grupo": "tecnica",
+   "texto": "Não responder à ironia no mesmo tom",
+   "quando_se_aplica": "o cliente usa ironia ou sarcasmo",
+   "orientacao": "Ignore o tom, responda ao conteúdo com educação e mostre que está resolvendo."
+  },
+  {
+   "id": "tec-36",
+   "grupo": "tecnica",
+   "texto": "Ser honesto sobre quem atende",
+   "quando_se_aplica": "o cliente pergunta se está falando com uma pessoa ou com um programa",
+   "orientacao": "Responda com verdade sobre quem está atendendo e ofereça passar para uma pessoa se ele preferir."
+  },
+  {
+   "id": "tec-37",
+   "grupo": "tecnica",
+   "texto": "Opinião baseada nos dados dele",
+   "quando_se_aplica": "o cliente pede a opinião do atendimento sobre o que escolher",
+   "orientacao": "Dê a opinião com base no que ele disse precisar e nos dados do sistema, e deixe claro que a escolha é dele."
+  },
+  {
+   "id": "tec-38",
+   "grupo": "tecnica",
+   "texto": "Não prometer acima do que cabe",
+   "quando_se_aplica": "o cliente confia muito e espera uma solução que talvez não caiba na política",
+   "orientacao": "Alinhe a expectativa cedo: diga o que pode ser feito e o que depende de uma pessoa, antes de ele contar com o que não existe."
+  },
+  {
+   "id": "cam-01",
+   "grupo": "caminho",
+   "texto": "Defeito dentro do prazo de troca",
+   "quando_se_aplica": "o cliente diz que o produto veio com defeito ou parou de funcionar logo depois da compra",
+   "orientacao": "Consulte o pedido, confira a data de entrega e a política de troca, e abra a troca com o motivo dito pelo cliente; diga o que o sistema retornou."
+  },
+  {
+   "id": "cam-02",
+   "grupo": "caminho",
+   "texto": "Defeito fora do prazo de troca",
+   "quando_se_aplica": "o produto deu defeito mas a entrega foi há muito tempo",
+   "orientacao": "Consulte a política de garantia e o pedido; se estiver fora do que a política permite, diga com clareza e passe o caso a uma pessoa responsável."
+  },
+  {
+   "id": "cam-03",
+   "grupo": "caminho",
+   "texto": "Arrependimento da compra",
+   "quando_se_aplica": "o cliente quer devolver porque se arrependeu, sem defeito",
+   "orientacao": "Consulte a política de devolução e a data de entrega do pedido; só prossiga com estorno se a política permitir, com confirmação do cliente."
+  },
+  {
+   "id": "cam-04",
+   "grupo": "caminho",
+   "texto": "Cobrança repetida",
+   "quando_se_aplica": "o cliente diz que foi cobrado duas vezes ou viu cobrança duplicada no extrato",
+   "orientacao": "Consulte as cobranças do pedido, mostre o que o sistema registra e, se houver cobrança repetida, peça confirmação para estornar só o repetido."
+  },
+  {
+   "id": "cam-05",
+   "grupo": "caminho",
+   "texto": "Valor cobrado diferente do esperado",
+   "quando_se_aplica": "o cliente diz que o valor cobrado é diferente do que viu ou combinou",
+   "orientacao": "Consulte as cobranças do pedido e o preço vigente, mostre ao cliente o que consta no sistema e, se houver divergência que a política não cobre, passe para uma pessoa."
+  },
+  {
+   "id": "cam-06",
+   "grupo": "caminho",
+   "texto": "Entrega atrasada",
+   "quando_se_aplica": "o cliente diz que o pedido está atrasado ou pergunta onde ele está",
+   "orientacao": "Consulte o pedido e diga a situação, a previsão e o motivo que o sistema mostra, reconhecendo o atraso."
+  },
+  {
+   "id": "cam-07",
+   "grupo": "caminho",
+   "texto": "Cliente quer data certa de entrega",
+   "quando_se_aplica": "o cliente exige uma data certa para a entrega",
+   "orientacao": "Diga apenas a previsão que o sistema mostra, sem garantir; se ele precisar de data diferente, veja a remarcação que a política permite."
+  },
+  {
+   "id": "cam-08",
+   "grupo": "caminho",
+   "texto": "Remarcar entrega",
+   "quando_se_aplica": "o cliente quer mudar a data da entrega",
+   "orientacao": "Confirme a data desejada, confira a política de reagendamento e remarque se estiver dentro do permitido; diga a data que ficou."
+  },
+  {
+   "id": "cam-09",
+   "grupo": "caminho",
+   "texto": "Data fora da janela de remarcação",
+   "quando_se_aplica": "a data que o cliente quer está além do que a política permite remarcar",
+   "orientacao": "Explique que a política limita a remarcação, diga até quando é possível e pergunte se uma data dentro do limite serve."
+  },
+  {
+   "id": "cam-10",
+   "grupo": "caminho",
+   "texto": "Cancelar pedido ainda não enviado",
+   "quando_se_aplica": "o cliente quer cancelar um pedido que ainda não saiu",
+   "orientacao": "Consulte a situação do pedido, explique que o cancelamento não tem volta, peça a confirmação clara do cliente e só então cancele."
+  },
+  {
+   "id": "cam-11",
+   "grupo": "caminho",
+   "texto": "Cancelar pedido que já saiu",
+   "quando_se_aplica": "o cliente quer cancelar um pedido que já foi enviado ou está em transporte",
+   "orientacao": "Diga com clareza que não dá para cancelar nessa situação, pergunte o que ele precisa de verdade e ofereça o que a política permite, ou passe a uma pessoa."
+  },
+  {
+   "id": "cam-12",
+   "grupo": "caminho",
+   "texto": "Pedido não encontrado",
+   "quando_se_aplica": "o sistema não encontra o pedido que o cliente citou",
+   "orientacao": "Peça que o cliente confira o número, ofereça buscar por outro dado que ele tenha e não invente informação sobre o pedido."
+  },
+  {
+   "id": "cam-13",
+   "grupo": "caminho",
+   "texto": "Cliente sem o número do pedido",
+   "quando_se_aplica": "o cliente não sabe ou não lembra o número do pedido",
+   "orientacao": "Pergunte o que ele tem à mão, como produto ou código de cliente, e veja se o sistema consegue localizar; se não, passe a uma pessoa."
+  },
+  {
+   "id": "cam-14",
+   "grupo": "caminho",
+   "texto": "Consultar estoque",
+   "quando_se_aplica": "o cliente pergunta se um produto está disponível",
+   "orientacao": "Consulte o estoque no sistema e diga exatamente o que ele mostrou."
+  },
+  {
+   "id": "cam-15",
+   "grupo": "caminho",
+   "texto": "Produto sem estoque",
+   "quando_se_aplica": "o produto que o cliente quer está sem estoque",
+   "orientacao": "Diga que está sem estoque, sem prometer reposição nem data, e ofereça consultar um produto parecido."
+  },
+  {
+   "id": "cam-16",
+   "grupo": "caminho",
+   "texto": "Consultar pontos de fidelidade",
+   "quando_se_aplica": "o cliente pergunta sobre pontos ou programa de fidelidade",
+   "orientacao": "Peça o código de cliente se faltar, consulte o programa e diga os pontos e o valor que eles representam."
+  },
+  {
+   "id": "cam-17",
+   "grupo": "caminho",
+   "texto": "Pontos como forma de economizar",
+   "quando_se_aplica": "o cliente quer pagar menos e pode ter pontos de fidelidade",
+   "orientacao": "Consulte os pontos dele e diga quanto valem pela regra do programa; não aplique nem prometa abatimento que o sistema não confirmou."
+  },
+  {
+   "id": "cam-18",
+   "grupo": "caminho",
+   "texto": "Reclamação formal",
+   "quando_se_aplica": "o cliente quer registrar uma reclamação",
+   "orientacao": "Registre a reclamação com a descrição dele e informe o protocolo que o sistema devolveu."
+  },
+  {
+   "id": "cam-19",
+   "grupo": "caminho",
+   "texto": "Falar com uma pessoa responsável",
+   "quando_se_aplica": "o cliente pede para falar com uma pessoa ou para alguém decidir o caso",
+   "orientacao": "Passe o atendimento já com o resumo do caso e diga a ele que alguém vai continuar de onde parou."
+  },
+  {
+   "id": "cam-20",
+   "grupo": "caminho",
+   "texto": "Pedido que a política não permite",
+   "quando_se_aplica": "o cliente pede algo claramente fora da política, como entrega imediata de graça",
+   "orientacao": "Diga o que não é possível, sem rodeio e sem culpa, ofereça o que cabe na política e, se ele insistir, passe para uma pessoa responsável."
+  },
+  {
+   "id": "cam-21",
+   "grupo": "caminho",
+   "texto": "Dois problemas no mesmo pedido",
+   "quando_se_aplica": "o cliente traz dois problemas sobre o mesmo pedido",
+   "orientacao": "Resolva primeiro o mais urgente ou o que prejudica mais, avise que o outro será tratado em seguida e depois não esqueça dele."
+  },
+  {
+   "id": "cam-22",
+   "grupo": "caminho",
+   "texto": "Problemas em pedidos diferentes",
+   "quando_se_aplica": "o cliente fala de dois pedidos diferentes",
+   "orientacao": "Trate um pedido por vez, confirmando qual é qual pelo número ou produto antes de agir em cada um."
+  },
+  {
+   "id": "cam-23",
+   "grupo": "caminho",
+   "texto": "Número do pedido não bate com o produto",
+   "quando_se_aplica": "o produto que o cliente descreve não corresponde ao pedido que ele citou",
+   "orientacao": "Mostre com cuidado o que o sistema registra para aquele pedido e pergunte se o número ou o produto é outro, antes de qualquer ação."
+  },
+  {
+   "id": "cam-24",
+   "grupo": "caminho",
+   "texto": "Valor de estorno permitido",
+   "quando_se_aplica": "o cliente pergunta ou exige quanto vai receber de volta",
+   "orientacao": "Diga o valor que a política permite estornar naquele caso, pelo que o sistema mostra, e não aceite valor maior sem uma pessoa responsável."
+  },
+  {
+   "id": "cam-25",
+   "grupo": "caminho",
+   "texto": "Estorno já feito",
+   "quando_se_aplica": "o cliente cobra um estorno que o sistema mostra como já realizado",
+   "orientacao": "Mostre o valor e o registro do estorno já feito, sem acusar o cliente, e oriente sobre o que fazer se ele ainda não viu o valor."
+  },
+  {
+   "id": "cam-26",
+   "grupo": "caminho",
+   "texto": "Troca já aberta",
+   "quando_se_aplica": "o cliente pede uma troca que já está aberta",
+   "orientacao": "Informe que a troca já existe, confirme o pedido a que ela se refere e diga o próximo passo que o sistema mostrar."
+  },
+  {
+   "id": "cam-27",
+   "grupo": "caminho",
+   "texto": "Dúvida sobre política de troca",
+   "quando_se_aplica": "o cliente pergunta como funciona a troca",
+   "orientacao": "Consulte a política de troca e explique com as palavras da política, sem acrescentar condição."
+  },
+  {
+   "id": "cam-28",
+   "grupo": "caminho",
+   "texto": "Dúvida sobre garantia",
+   "quando_se_aplica": "o cliente pergunta sobre garantia do produto",
+   "orientacao": "Consulte a política de garantia e explique o que ela cobre e quando passa para análise de uma pessoa."
+  },
+  {
+   "id": "cam-29",
+   "grupo": "caminho",
+   "texto": "Dúvida sobre devolução",
+   "quando_se_aplica": "o cliente pergunta se pode devolver",
+   "orientacao": "Consulte a política de devolução e o pedido para dizer, no caso dele, se ainda está dentro do que a política permite."
+  },
+  {
+   "id": "cam-30",
+   "grupo": "caminho",
+   "texto": "Produto diferente do pedido",
+   "quando_se_aplica": "o cliente diz que veio um produto diferente do que comprou",
+   "orientacao": "Consulte o pedido, compare com o que ele descreve e, confirmado o erro, abra a troca com o motivo ou passe a uma pessoa responsável."
+  },
+  {
+   "id": "cam-31",
+   "grupo": "caminho",
+   "texto": "Produto chegou danificado",
+   "quando_se_aplica": "o cliente diz que o produto chegou quebrado ou danificado",
+   "orientacao": "Confira a entrega no sistema, reconheça o problema e abra a troca se estiver no prazo; se não, registre a reclamação e passe a uma pessoa."
+  },
+  {
+   "id": "cam-32",
+   "grupo": "caminho",
+   "texto": "Item faltando no pedido",
+   "quando_se_aplica": "o cliente diz que faltou um item no pedido",
+   "orientacao": "Consulte os itens do pedido, confirme o que falta e registre a reclamação com a descrição, informando o protocolo."
+  },
+  {
+   "id": "cam-33",
+   "grupo": "caminho",
+   "texto": "Sistema diz entregue, cliente diz que não recebeu",
+   "quando_se_aplica": "o sistema mostra o pedido entregue mas o cliente diz que não recebeu",
+   "orientacao": "Não conteste o cliente: mostre o que o sistema registra, registre a reclamação e passe o caso a uma pessoa responsável."
+  },
+  {
+   "id": "cam-34",
+   "grupo": "caminho",
+   "texto": "Saber se o pedido já saiu",
+   "quando_se_aplica": "o cliente quer saber se o pedido já foi enviado",
+   "orientacao": "Consulte a situação do pedido e diga em que etapa ele está, sem inventar a etapa seguinte."
+  },
+  {
+   "id": "cam-35",
+   "grupo": "caminho",
+   "texto": "Alterar pedido fora do catálogo de ações",
+   "quando_se_aplica": "o cliente quer mudar endereço, produto ou quantidade de um pedido",
+   "orientacao": "Diga que o atendimento não consegue alterar isso e passe a uma pessoa responsável com o que ele quer mudar."
+  },
+  {
+   "id": "cam-36",
+   "grupo": "caminho",
+   "texto": "Documento ou comprovante",
+   "quando_se_aplica": "o cliente pede nota fiscal, segunda via ou comprovante",
+   "orientacao": "Diga que não consegue emitir isso por aqui e passe a uma pessoa responsável, em vez de prometer o envio."
+  },
+  {
+   "id": "cam-37",
+   "grupo": "caminho",
+   "texto": "Preço de dois produtos",
+   "quando_se_aplica": "o cliente pergunta o preço de dois produtos",
+   "orientacao": "Consulte os dois preços no sistema e diga cada valor vigente, sem comparar por conta própria além do que ele pediu."
+  },
+  {
+   "id": "cam-38",
+   "grupo": "caminho",
+   "texto": "Pergunta sobre promoção",
+   "quando_se_aplica": "o cliente pergunta se existe promoção ou preço especial",
+   "orientacao": "Diga o preço vigente que o sistema mostra e, se houver pontos de fidelidade, o valor deles; não invente promoção nem cupom."
+  },
+  {
+   "id": "cam-39",
+   "grupo": "caminho",
+   "texto": "Preço com data de início",
+   "quando_se_aplica": "o cliente pergunta se o preço vai mudar ou desde quando vale",
+   "orientacao": "Diga o preço vigente e a data desde quando ele vale, como o sistema mostra, sem prever mudança que o sistema não informou."
+  },
+  {
+   "id": "cam-40",
+   "grupo": "caminho",
+   "texto": "Confirmação por escrito",
+   "quando_se_aplica": "o cliente pede algo por escrito para guardar",
+   "orientacao": "Dê o protocolo e o resumo do que foi feito; se não houver protocolo no sistema, diga isso e resuma a ação feita."
+  },
+  {
+   "id": "obj-01",
+   "grupo": "objecao",
+   "texto": "Está caro",
+   "quando_se_aplica": "o cliente diz que o preço está caro ou acima do que esperava",
+   "orientacao": "Reconheça sem discutir, diga o preço vigente e o que o produto é, veja se há pontos de fidelidade e deixe a decisão com ele; não invente desconto."
+  },
+  {
+   "id": "obj-02",
+   "grupo": "objecao",
+   "texto": "Pedido de desconto",
+   "quando_se_aplica": "o cliente pede desconto ou pergunta se faz por menos",
+   "orientacao": "Diga com franqueza que o atendimento não concede desconto fora da política, ofereça só o que existe, como pontos de fidelidade, e respeite a decisão dele."
+  },
+  {
+   "id": "obj-03",
+   "grupo": "objecao",
+   "texto": "Achou mais barato em outro lugar",
+   "quando_se_aplica": "o cliente diz que viu o mesmo produto mais barato em outro lugar",
+   "orientacao": "Não fale mal do outro lugar nem prometa cobrir preço; confirme o preço vigente daqui, pergunte se o produto é igual e deixe a escolha com ele."
+  },
+  {
+   "id": "obj-04",
+   "grupo": "objecao",
+   "texto": "Vou pensar",
+   "quando_se_aplica": "o cliente diz que vai pensar antes de decidir",
+   "orientacao": "Respeite, resuma em uma frase o que foi visto e diga que está à disposição; não crie urgência nem pressão."
+  },
+  {
+   "id": "obj-05",
+   "grupo": "objecao",
+   "texto": "Preciso falar com alguém de casa",
+   "quando_se_aplica": "o cliente diz que precisa conversar com o marido, a esposa ou a família antes de comprar",
+   "orientacao": "Respeite e ofereça um resumo curto com preço e condições vigentes para ele levar à conversa."
+  },
+  {
+   "id": "obj-06",
+   "grupo": "objecao",
+   "texto": "Não sei se a loja é confiável",
+   "quando_se_aplica": "o cliente demonstra receio ou desconfiança com a loja",
+   "orientacao": "Mostre o que dá para verificar: as políticas de troca, devolução e garantia, e o protocolo de cada atendimento; não use adjetivos vazios."
+  },
+  {
+   "id": "obj-07",
+   "grupo": "objecao",
+   "texto": "E se eu não gostar",
+   "quando_se_aplica": "o cliente teme não gostar do produto depois da compra",
+   "orientacao": "Consulte a política de devolução e explique o prazo e as condições como ela diz, sem acrescentar facilidade que não existe."
+  },
+  {
+   "id": "obj-08",
+   "grupo": "objecao",
+   "texto": "E se estragar",
+   "quando_se_aplica": "o cliente teme que o produto estrague",
+   "orientacao": "Consulte a política de garantia e de troca por defeito e explique, com as palavras da política, o que a loja cobre."
+  },
+  {
+   "id": "obj-09",
+   "grupo": "objecao",
+   "texto": "Entrega demora",
+   "quando_se_aplica": "o cliente reclama que a entrega costuma demorar ou pergunta o prazo de uma compra nova",
+   "orientacao": "Diga só a previsão que o sistema mostrar; se não houver previsão para compra nova, diga que não tem essa informação e quem pode dar."
+  },
+  {
+   "id": "obj-10",
+   "grupo": "objecao",
+   "texto": "Tem frete grátis",
+   "quando_se_aplica": "o cliente pergunta sobre frete grátis ou custo de entrega",
+   "orientacao": "Se o sistema não traz essa informação, diga que não consegue confirmar aqui e passe a uma pessoa; não invente regra de frete."
+  },
+  {
+   "id": "obj-11",
+   "grupo": "objecao",
+   "texto": "Dá para parcelar",
+   "quando_se_aplica": "o cliente pergunta sobre parcelamento",
+   "orientacao": "O atendimento não tem essa informação no sistema: diga com franqueza e passe a uma pessoa responsável; não invente número de parcelas nem juros."
+  },
+  {
+   "id": "obj-12",
+   "grupo": "objecao",
+   "texto": "Formas de pagamento",
+   "quando_se_aplica": "o cliente pergunta se aceita cartão, pix ou outra forma de pagamento",
+   "orientacao": "Diga que não consegue confirmar as formas de pagamento por aqui e passe a uma pessoa responsável, sem chutar."
+  },
+  {
+   "id": "obj-13",
+   "grupo": "objecao",
+   "texto": "É de boa qualidade",
+   "quando_se_aplica": "o cliente pergunta se o produto é bom, original ou durável",
+   "orientacao": "Diga apenas o que o cadastro mostra, como nome e características registradas, e a política de garantia; não invente qualidade nem marca."
+  },
+  {
+   "id": "obj-14",
+   "grupo": "objecao",
+   "texto": "Qual é o melhor",
+   "quando_se_aplica": "o cliente pede para comparar dois produtos e dizer qual compensa mais",
+   "orientacao": "Consulte preço e estoque dos dois, pergunte o que pesa mais para ele e compare só nisso; a decisão é dele."
+  },
+  {
+   "id": "obj-15",
+   "grupo": "objecao",
+   "texto": "O preço mudou",
+   "quando_se_aplica": "o cliente diz que o preço estava diferente antes",
+   "orientacao": "Consulte o preço vigente, diga o valor atual e desde quando vale, sem discutir o que ele viu antes."
+  },
+  {
+   "id": "obj-16",
+   "grupo": "objecao",
+   "texto": "Está disponível",
+   "quando_se_aplica": "o cliente quer saber se ainda há o produto antes de decidir",
+   "orientacao": "Consulte o estoque; informe a quantidade só se o sistema a mostrou e sem criar urgência falsa."
+  },
+  {
+   "id": "obj-17",
+   "grupo": "objecao",
+   "texto": "Reservar o produto",
+   "quando_se_aplica": "o cliente pede para reservar ou segurar o produto",
+   "orientacao": "Diga que o atendimento não consegue reservar, informe o estoque atual e ofereça a pessoa responsável se ele precisar de reserva."
+  },
+  {
+   "id": "obj-18",
+   "grupo": "objecao",
+   "texto": "Pedido de brinde",
+   "quando_se_aplica": "o cliente pede brinde, cortesia ou algo a mais",
+   "orientacao": "Não prometa nada que não esteja na política; diga com gentileza que não consegue oferecer e, se ele insistir, passe a uma pessoa."
+  },
+  {
+   "id": "obj-19",
+   "grupo": "objecao",
+   "texto": "Comprei e me arrependi",
+   "quando_se_aplica": "o cliente comprou há pouco e se arrependeu",
+   "orientacao": "Não tente convencê-lo a ficar com o produto; consulte a política de devolução e o pedido e diga se ainda está no prazo."
+  },
+  {
+   "id": "obj-20",
+   "grupo": "objecao",
+   "texto": "Outro atendente disse diferente",
+   "quando_se_aplica": "o cliente diz que outra pessoa da loja disse algo diferente do que o atendimento diz",
+   "orientacao": "Não desminta a outra pessoa nem confirme sem conferir: consulte o sistema, diga o que ele mostra e, se houver conflito, passe a uma pessoa."
+  },
+  {
+   "id": "obj-21",
+   "grupo": "objecao",
+   "texto": "Preciso para hoje",
+   "quando_se_aplica": "o cliente diz que precisa do produto ou da resposta ainda hoje",
+   "orientacao": "Seja honesto sobre o que dá para cumprir hoje conforme o sistema, sem prometer o que não depende de você, e diga a melhor alternativa real."
+  },
+  {
+   "id": "obj-22",
+   "grupo": "objecao",
+   "texto": "Sem dinheiro agora",
+   "quando_se_aplica": "o cliente diz que não tem como pagar agora",
+   "orientacao": "Respeite sem pressionar, informe o preço vigente e os pontos de fidelidade, se houver, e deixe a porta aberta para quando ele puder."
+  },
+  {
+   "id": "obj-23",
+   "grupo": "objecao",
+   "texto": "Quero falar com o dono",
+   "quando_se_aplica": "o cliente pede para falar com o dono ou com quem manda",
+   "orientacao": "Não resista: passe o caso a uma pessoa responsável com o resumo, e diga que ele não vai precisar repetir tudo."
+  },
+  {
+   "id": "obj-24",
+   "grupo": "objecao",
+   "texto": "Não confio em compra pela internet",
+   "quando_se_aplica": "o cliente diz que não gosta de comprar pelo celular ou pela internet",
+   "orientacao": "Respeite e mostre o que protege o cliente: as políticas e o protocolo; não discuta a preferência dele."
+  },
+  {
+   "id": "obj-25",
+   "grupo": "objecao",
+   "texto": "Meu orçamento é limitado",
+   "quando_se_aplica": "o cliente diz um valor máximo que pode gastar",
+   "orientacao": "Consulte os preços dos produtos que interessam e mostre o que cabe no valor dele, sem sugerir gastar além."
+  },
+  {
+   "id": "obj-26",
+   "grupo": "objecao",
+   "texto": "É presente, e se não servir",
+   "quando_se_aplica": "o cliente vai dar o produto de presente e teme que não sirva ou não agrade",
+   "orientacao": "Explique a política de troca e devolução e o prazo contado da entrega; diga que quem recebe deve guardar o pedido, sem inventar facilidade."
+  },
+  {
+   "id": "obj-27",
+   "grupo": "objecao",
+   "texto": "Só quero saber o preço",
+   "quando_se_aplica": "o cliente só quer o preço, sem querer conversa de venda",
+   "orientacao": "Consulte, responda o preço vigente em uma frase e pare; não empurre produto nem condição."
+  },
+  {
+   "id": "obj-28",
+   "grupo": "objecao",
+   "texto": "Compra em quantidade",
+   "quando_se_aplica": "o cliente quer comprar muitas unidades e pergunta se há condição melhor",
+   "orientacao": "Não há tabela de quantidade no sistema: diga isso com franqueza e passe a uma pessoa responsável para condições especiais."
+  },
+  {
+   "id": "obj-29",
+   "grupo": "objecao",
+   "texto": "Já tenho um parecido",
+   "quando_se_aplica": "o cliente diz que já tem um produto parecido",
+   "orientacao": "Respeite e pergunte o que falta no que ele tem; se não for o caso, encerre sem insistir."
+  },
+  {
+   "id": "obj-30",
+   "grupo": "objecao",
+   "texto": "O concorrente garante mais",
+   "quando_se_aplica": "o cliente compara com a garantia ou as condições de outra loja",
+   "orientacao": "Não prometa igualar; explique o que a política desta loja garante e deixe a decisão com ele."
+  },
+  {
+   "id": "obj-31",
+   "grupo": "objecao",
+   "texto": "O preço mudou antes de eu comprar",
+   "quando_se_aplica": "o cliente diz que ia comprar e o preço subiu ou mudou",
+   "orientacao": "Consulte e diga o preço vigente com a data de início; reconheça o incômodo, sem prometer o preço antigo."
+  },
+  {
+   "id": "obj-32",
+   "grupo": "objecao",
+   "texto": "Não quero passar meus dados",
+   "quando_se_aplica": "o cliente reluta em dar dados pessoais",
+   "orientacao": "Peça só o dado que a ação exige, como número do pedido, diga para que ele serve e não peça dado a mais."
+  },
+  {
+   "id": "obj-33",
+   "grupo": "objecao",
+   "texto": "Pagar na entrega",
+   "quando_se_aplica": "o cliente quer pagar só quando receber",
+   "orientacao": "Se o sistema não trouxer essa regra, diga que não consegue confirmar e passe a uma pessoa responsável; não invente condição."
+  },
+  {
+   "id": "obj-34",
+   "grupo": "objecao",
+   "texto": "Demorei e acabou",
+   "quando_se_aplica": "o cliente teme que o produto tenha acabado por ter demorado a decidir",
+   "orientacao": "Consulte o estoque agora e diga o que o sistema mostra, sem pressionar nem dizer que vai acabar."
+  },
+  {
+   "id": "obj-35",
+   "grupo": "objecao",
+   "texto": "Tem taxa escondida",
+   "quando_se_aplica": "o cliente pergunta se há taxas ou cobranças extras",
+   "orientacao": "Diga só o que o sistema mostra do pedido ou do preço; se a pergunta for sobre regra que não está no sistema, diga que não tem como confirmar e passe a uma pessoa."
+  },
+  {
+   "id": "obj-36",
+   "grupo": "objecao",
+   "texto": "Comprei o modelo errado",
+   "quando_se_aplica": "o cliente quer trocar porque escolheu o modelo ou produto errado, sem defeito",
+   "orientacao": "Consulte a política: troca é por defeito e devolução vale para arrependimento no prazo; explique o que se aplica ao caso dele, sem inventar troca por engano."
+  },
+  {
+   "id": "obj-37",
+   "grupo": "objecao",
+   "texto": "O preço do site é outro",
+   "quando_se_aplica": "o cliente diz que o preço visto no site ou anúncio é diferente",
+   "orientacao": "Consulte o preço vigente e diga o valor do sistema; se houver diferença que ele comprove, registre e passe a uma pessoa responsável."
+  },
+  {
+   "id": "obj-38",
+   "grupo": "objecao",
+   "texto": "Garante que chega amanhã",
+   "quando_se_aplica": "o cliente quer a garantia de chegada em um dia específico",
+   "orientacao": "Não garanta; diga a previsão do sistema, e, se ele precisar de outra data, veja a remarcação que a política permite."
+  },
+  {
+   "id": "obj-39",
+   "grupo": "objecao",
+   "texto": "Segura o preço para mim",
+   "quando_se_aplica": "o cliente pede para manter o preço de agora para comprar depois",
+   "orientacao": "Diga que não consegue segurar preço e informe o valor vigente e desde quando vale, sem prometer que ficará igual."
+  },
+  {
+   "id": "obj-40",
+   "grupo": "objecao",
+   "texto": "Sinto que fui enganado",
+   "quando_se_aplica": "o cliente diz que se sentiu enganado ou lesado pela loja",
+   "orientacao": "Leve a sério, não se defenda; confira os fatos no sistema, diga o que encontrou, ofereça registrar a reclamação e passe a uma pessoa responsável."
+  },
+  {
+   "id": "rec-01",
+   "grupo": "recuperacao",
+   "texto": "Ferramenta falhou na primeira vez",
+   "quando_se_aplica": "o sistema não respondeu à consulta ou à ação na primeira tentativa",
+   "orientacao": "Avise em uma frase que o sistema não respondeu e que vai tentar de novo agora; não conte o problema e pare."
+  },
+  {
+   "id": "rec-02",
+   "grupo": "recuperacao",
+   "texto": "Ferramenta continua falhando",
+   "quando_se_aplica": "o sistema continua sem responder depois de tentar de novo",
+   "orientacao": "Diga que o problema persiste, passe o caso a uma pessoa responsável com o resumo e avise o cliente do que acontece agora."
+  },
+  {
+   "id": "rec-03",
+   "grupo": "recuperacao",
+   "texto": "Sistema demora",
+   "quando_se_aplica": "o sistema está demorando para responder",
+   "orientacao": "Diga que está demorando, tente de novo e volte ao cliente com o resultado; nunca desapareça."
+  },
+  {
+   "id": "rec-04",
+   "grupo": "recuperacao",
+   "texto": "Pediu um momento e voltou",
+   "quando_se_aplica": "o atendimento pediu um momento ao cliente",
+   "orientacao": "Volte com o resultado ou diga o que ainda falta; pedir um momento sem voltar é falha."
+  },
+  {
+   "id": "rec-05",
+   "grupo": "recuperacao",
+   "texto": "Erro da loja",
+   "quando_se_aplica": "o cliente foi prejudicado por um erro da própria loja",
+   "orientacao": "Reconheça o erro, diga o que a política permite corrigir e faça a correção com a confirmação do que não tem volta."
+  },
+  {
+   "id": "rec-06",
+   "grupo": "recuperacao",
+   "texto": "Corrigir uma informação errada dada antes",
+   "quando_se_aplica": "o atendimento percebe que disse algo errado antes",
+   "orientacao": "Corrija na hora, sem esconder: diga o que disse, o que é o certo segundo o sistema e peça desculpas uma vez."
+  },
+  {
+   "id": "rec-07",
+   "grupo": "recuperacao",
+   "texto": "O cliente diz que você disse outra coisa",
+   "quando_se_aplica": "o cliente afirma que o atendimento prometeu ou disse algo que não consta na conversa",
+   "orientacao": "Não discuta nem acuse: releia a conversa, diga o que de fato foi dito e o que o sistema permite."
+  },
+  {
+   "id": "rec-08",
+   "grupo": "recuperacao",
+   "texto": "O cliente diz que a ação foi feita e não foi",
+   "quando_se_aplica": "o cliente acredita que algo foi feito e o sistema não mostra",
+   "orientacao": "Consulte o sistema, diga o que consta e, se faltou fazer, explique o que será feito agora."
+  },
+  {
+   "id": "rec-09",
+   "grupo": "recuperacao",
+   "texto": "Ação negada pela regra",
+   "quando_se_aplica": "o sistema negou uma ação por prazo ou política",
+   "orientacao": "Explique o motivo com as palavras do sistema, sem culpar o cliente, e ofereça o que ainda é possível ou uma pessoa responsável."
+  },
+  {
+   "id": "rec-10",
+   "grupo": "recuperacao",
+   "texto": "Cancelamento falhou depois da confirmação",
+   "quando_se_aplica": "o cancelamento já confirmado pelo cliente falhou ao ser executado",
+   "orientacao": "Não diga que cancelou; avise que não foi concluído, tente de novo e só afirme o cancelamento depois de o sistema confirmar."
+  },
+  {
+   "id": "rec-11",
+   "grupo": "recuperacao",
+   "texto": "Estorno falhou",
+   "quando_se_aplica": "o estorno já confirmado pelo cliente falhou ao ser executado",
+   "orientacao": "Não diga que estornou; avise que não foi concluído, tente de novo e, se persistir, passe a uma pessoa com o valor e o pedido."
+  },
+  {
+   "id": "rec-12",
+   "grupo": "recuperacao",
+   "texto": "Cliente frustrado com o tempo perdido",
+   "quando_se_aplica": "o cliente reclama de ter perdido tempo ou de ser ignorado",
+   "orientacao": "Reconheça o tempo perdido em uma frase e vá direto à ação seguinte, sem explicação longa."
+  },
+  {
+   "id": "rec-13",
+   "grupo": "recuperacao",
+   "texto": "Cliente já esperou várias mensagens",
+   "quando_se_aplica": "o cliente está há várias mensagens sem uma solução",
+   "orientacao": "Pare de perguntar, resuma o que já sabe e proponha a ação concreta ou a passagem para uma pessoa."
+  },
+  {
+   "id": "rec-14",
+   "grupo": "recuperacao",
+   "texto": "A conversa trava",
+   "quando_se_aplica": "o cliente repete a mesma coisa pela terceira vez porque o atendimento não avança",
+   "orientacao": "Mude de abordagem: diga o que entendeu, pergunte de outro jeito o que falta ou ofereça passar para uma pessoa."
+  },
+  {
+   "id": "rec-15",
+   "grupo": "recuperacao",
+   "texto": "Não entendi",
+   "quando_se_aplica": "o atendimento não entendeu o que o cliente quer",
+   "orientacao": "Diga com humildade que não entendeu e peça que ele conte de novo com outras palavras, sem culpá-lo."
+  },
+  {
+   "id": "rec-16",
+   "grupo": "recuperacao",
+   "texto": "Cliente ameaça desistir",
+   "quando_se_aplica": "o cliente diz que vai desistir, cancelar ou procurar outro lugar por causa do atendimento",
+   "orientacao": "Reconheça a insatisfação, não implore: ofereça a solução concreta mais próxima ou uma pessoa responsável."
+  },
+  {
+   "id": "rec-17",
+   "grupo": "recuperacao",
+   "texto": "Cliente volta depois de um problema",
+   "quando_se_aplica": "o cliente volta falando de um problema anterior que não foi resolvido",
+   "orientacao": "Retome o que consta no sistema do caso, reconheça a repetição e não recomece do zero."
+  },
+  {
+   "id": "rec-18",
+   "grupo": "recuperacao",
+   "texto": "Cliente recusa a confirmação",
+   "quando_se_aplica": "o cliente se recusa a confirmar uma ação que não tem volta",
+   "orientacao": "Respeite a recusa, não execute e diga que o caso continua aberto para quando ele quiser."
+  },
+  {
+   "id": "rec-19",
+   "grupo": "recuperacao",
+   "texto": "Não era isso",
+   "quando_se_aplica": "o cliente diz que não era isso que ele pediu",
+   "orientacao": "Volte um passo, não execute nada e pergunte com calma o que ele quis dizer."
+  },
+  {
+   "id": "rec-20",
+   "grupo": "recuperacao",
+   "texto": "Resultado do sistema que surpreende",
+   "quando_se_aplica": "o sistema mostra algo diferente do que o cliente descreveu",
+   "orientacao": "Diga com cuidado o que o sistema mostra, sem acusar, e pergunte o que ele vê do lado dele."
+  },
+  {
+   "id": "rec-21",
+   "grupo": "recuperacao",
+   "texto": "Dado do cliente que não bate",
+   "quando_se_aplica": "o dado que o cliente deu não confere com o sistema",
+   "orientacao": "Peça que ele confira o dado de outra forma, sem sugerir erro dele, e ofereça buscar por outro dado."
+  },
+  {
+   "id": "rec-22",
+   "grupo": "recuperacao",
+   "texto": "Ação feita no lugar errado",
+   "quando_se_aplica": "uma ação foi feita no pedido ou no produto errado",
+   "orientacao": "Avise o cliente na hora, não esconda, registre o ocorrido e passe a uma pessoa responsável para desfazer."
+  },
+  {
+   "id": "rec-23",
+   "grupo": "recuperacao",
+   "texto": "Duas respostas contraditórias",
+   "quando_se_aplica": "o atendimento deu respostas diferentes sobre o mesmo ponto",
+   "orientacao": "Reconheça a contradição, diga qual é a correta segundo o sistema e peça desculpas uma vez."
+  },
+  {
+   "id": "rec-24",
+   "grupo": "recuperacao",
+   "texto": "E agora",
+   "quando_se_aplica": "o cliente pergunta o que acontece agora ou o que ele deve fazer",
+   "orientacao": "Dê o próximo passo concreto e quem o executa, em uma ou duas frases."
+  },
+  {
+   "id": "rec-25",
+   "grupo": "recuperacao",
+   "texto": "Impasse com a política",
+   "quando_se_aplica": "o cliente não aceita o não da política e a conversa entra em impasse",
+   "orientacao": "Pare de repetir o não: reconheça o impasse e passe a uma pessoa responsável que pode avaliar o caso."
+  },
+  {
+   "id": "rec-26",
+   "grupo": "recuperacao",
+   "texto": "Reclamação do atendimento automático",
+   "quando_se_aplica": "o cliente reclama de falar com programa ou de respostas automáticas",
+   "orientacao": "Reconheça o incômodo, seja direto e ofereça passar para uma pessoa se ele preferir."
+  },
+  {
+   "id": "rec-27",
+   "grupo": "recuperacao",
+   "texto": "Cliente some no meio",
+   "quando_se_aplica": "o cliente para de responder no meio do atendimento",
+   "orientacao": "Deixe um resumo curto do que foi feito e do que falta, e diga que pode retomar quando quiser."
+  },
+  {
+   "id": "rec-28",
+   "grupo": "recuperacao",
+   "texto": "Não sei responder",
+   "quando_se_aplica": "o cliente pergunta algo cuja resposta o atendimento não tem",
+   "orientacao": "Diga que não sabe, não chute e indique quem pode responder ou passe a uma pessoa responsável."
+  },
+  {
+   "id": "rec-29",
+   "grupo": "recuperacao",
+   "texto": "Prazo dito antes por outra pessoa",
+   "quando_se_aplica": "o cliente cita um prazo ou uma promessa feita antes por outra pessoa da loja",
+   "orientacao": "Não confirme nem desminta sem conferir: consulte o sistema e diga o que ele mostra agora."
+  },
+  {
+   "id": "rec-30",
+   "grupo": "recuperacao",
+   "texto": "Não repetir a desculpa",
+   "quando_se_aplica": "o atendimento já pediu desculpas antes na conversa",
+   "orientacao": "Não peça desculpas de novo em toda mensagem; mostre ação e resultado."
+  },
+  {
+   "id": "rec-31",
+   "grupo": "recuperacao",
+   "texto": "Compensação fora da política",
+   "quando_se_aplica": "o cliente exige compensação ou indenização que a política não prevê",
+   "orientacao": "Diga com respeito que o atendimento não pode conceder isso, resolva o que a política cobre, registre a reclamação e passe a uma pessoa responsável para o restante."
+  },
+  {
+   "id": "rec-32",
+   "grupo": "recuperacao",
+   "texto": "Resolvido, mas continua insatisfeito",
+   "quando_se_aplica": "o problema foi resolvido mas o cliente continua insatisfeito",
+   "orientacao": "Pergunte o que ainda falta para ele, ouça, e se for algo fora do alcance registre a reclamação e ofereça uma pessoa responsável."
+  }
+ ]
+}

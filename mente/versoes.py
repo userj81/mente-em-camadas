@@ -25,7 +25,7 @@ from .erros import ErroMente
 from .personagem import carregar_persona, pasta_personas
 
 FICHA_OBRIGATORIA = ("hipotese", "fonte", "metrica", "confirma", "refuta")
-SUBTABELAS = ("humor", "controle", "comprimento", "cortes", "plano")
+SUBTABELAS = ("humor", "controle", "comprimento", "cortes", "plano", "atendimento", "falas")
 OPERADORES = (">=", "<=", ">", "<")
 
 
@@ -64,9 +64,10 @@ class Versao:
                 "sha256": self.sha256}
 
 
-def _hash(id_: str, bruto: bytes, persona: str, conceitos: str = "") -> str:
+def _hash(id_: str, bruto: bytes, persona: str, conceitos: str = "", extras: tuple = ()) -> str:
     h = hashlib.sha256(bruto)
     arquivos = ([pasta_personas() / f"{persona}.json"] if persona else []) + ([caminho_lista(conceitos)] if conceitos else [])
+    arquivos += list(extras)  # bancos de atendimento e de falas: só entram no hash das versões que os ligam
     for arq in arquivos:
         h.update(arq.read_bytes() if arq.is_file() else b"")
     return h.hexdigest()
@@ -121,6 +122,17 @@ def montar_config(dados: dict) -> Config:
     return cfg
 
 
+def _bancos_extras(cfg: Config) -> tuple:
+    from . import atendimento, falas
+
+    extras = []
+    if cfg.atendimento["ativo"] and cfg.atendimento["fonte"] in ("atendimento", "ambos"):
+        extras.append(atendimento.caminho_banco(cfg.atendimento["banco"]))
+    if cfg.falas["forma"] != "nenhuma":
+        extras.append(falas.caminho_banco(cfg.falas["banco"]))
+    return tuple(extras)
+
+
 def carregar(id_: str) -> Versao:
     if not id_ or "/" in id_ or id_.startswith("."):
         raise VersaoInexistente(f"id de versão inválido: {id_!r}")
@@ -135,7 +147,7 @@ def carregar(id_: str) -> Versao:
     validar_ficha(id_, hipotese)
     persona = dados.get("persona", {}).get("id", "")
     cfg = montar_config(dados)
-    sha = _hash(id_, bruto, persona, cfg.conceitos_id if cfg.banco_conceitos else "")
+    sha = _hash(id_, bruto, persona, cfg.conceitos_id if cfg.banco_conceitos else "", _bancos_extras(cfg))
     reg = _ler_registro()
     if id_ in reg and reg[id_] != sha:
         raise VersaoAlterada(f"a versão {id_} já foi registrada e o arquivo mudou; crie uma versão nova com outro id")
