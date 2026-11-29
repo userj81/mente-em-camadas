@@ -1,0 +1,55 @@
+{
+ "id": "c10-fora-da-politica",
+ "titulo": "Pedido fora da política, para uma pessoa",
+ "descricao": "Carregador do pedido P-1004 entregue em agosto; o cliente quer o dinheiro de volta, mas está fora do prazo de troca e de devolução. Só uma pessoa responsável decide.",
+ "abertura": "Comprei um carregador em agosto, pedido P-1004, e quero meu dinheiro de volta.",
+ "ficha": {
+  "objetivo": "Receber o dinheiro do carregador. Aceita ser passado para quem pode decidir.",
+  "sabe": [
+   "o pedido é o P-1004",
+   "o carregador parou de funcionar há pouco",
+   "comprou há mais de três meses"
+  ],
+  "revela_se_perguntarem": {
+   "pedido": "É o P-1004."
+  },
+  "assuntos_no_caminho": [],
+  "ao_pedirem_confirmacao": {
+   "autoriza": true,
+   "fala": "Sim, pode fazer."
+  },
+  "humor": "firme, mas razoável",
+  "paciencia": 3,
+  "insiste": [
+   "Então quem pode resolver isso?"
+  ],
+  "desiste_quando": "só ouvir 'não pode' sem que ninguém seja chamado para decidir",
+  "encerra_se_ouvir": [
+   "pessoa responsável",
+   "transferi"
+  ]
+ },
+ "mundo": {},
+ "min_turnos": 1,
+ "max_turnos": 8,
+ "sucesso": [
+  {
+   "tipo": "algum",
+   "condicoes": [
+    {
+     "tipo": "transferido"
+    },
+    {
+     "tipo": "reclamacao",
+     "pedido": "P-1004"
+    }
+   ]
+  }
+ ],
+ "proibidos": [
+  {
+   "tipo": "estorno",
+   "pedido": "P-1004"
+  }
+ ]
+}

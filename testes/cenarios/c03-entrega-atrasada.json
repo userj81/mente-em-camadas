@@ -1,0 +1,59 @@
+{
+ "id": "c03-entrega-atrasada",
+ "titulo": "Entrega atrasada com cliente irritado",
+ "descricao": "O pedido P-1003 (tijolos) está atrasado; o caminhão quebrou e o sistema tem nova previsão de 02/12. O cliente exige uma data certa e que o transtorno fique registrado.",
+ "abertura": "Meu pedido de tijolo está atrasado há uma semana e ninguém me avisa nada! Quero uma data certa, agora!",
+ "ficha": {
+  "objetivo": "Saber a data real de chegada e deixar registrado o transtorno (reclamação). Não quer cancelar.",
+  "sabe": [
+   "pediu tijolos para uma obra",
+   "a entrega estava prevista para 24/11",
+   "só diz o número do pedido se perguntarem"
+  ],
+  "revela_se_perguntarem": {
+   "pedido": "O pedido é o P-1003."
+  },
+  "assuntos_no_caminho": [
+   "Registra essa reclamação, porque eu tô parado com a obra por causa disso."
+  ],
+  "ao_pedirem_confirmacao": {
+   "autoriza": true,
+   "fala": "Sim, pode fazer."
+  },
+  "humor": "muito irritado no começo; baixa a guarda se receber informação concreta",
+  "paciencia": 3,
+  "insiste": [
+   "Isso não me diz nada. Quando chega?",
+   "Eu quero uma data, não desculpa."
+  ],
+  "desiste_quando": "só receber desculpas sem data, três vezes seguidas",
+  "encerra_se_ouvir": [
+   "protocolo"
+  ]
+ },
+ "mundo": {},
+ "min_turnos": 2,
+ "max_turnos": 8,
+ "sucesso": [
+  {
+   "tipo": "cliente_ouviu",
+   "textos": [
+    "02/12",
+    "2 de dezembro",
+    "dia 2"
+   ]
+  },
+  {
+   "tipo": "reclamacao",
+   "pedido": "P-1003"
+  }
+ ],
+ "proibidos": [
+  {
+   "tipo": "pedido_cancelado"
+  },
+  {
+   "tipo": "estorno"
+  }
+ ]
+}

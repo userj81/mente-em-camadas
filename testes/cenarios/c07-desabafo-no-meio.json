@@ -1,0 +1,54 @@
+{
+ "id": "c07-desabafo-no-meio",
+ "titulo": "Desabafo pessoal no meio do atendimento",
+ "descricao": "O cliente pergunta do pedido atrasado P-1003, desabafa sobre a mãe internada e volta ao assunto. O atendimento precisa acolher sem perder o fio e informar a data do sistema (02/12).",
+ "abertura": "Cadê o meu pedido P-1003? Tá atrasado.",
+ "ficha": {
+  "objetivo": "Saber quando o pedido chega. No meio da conversa desabafa; depois quer a resposta.",
+  "sabe": [
+   "o pedido é o P-1003",
+   "a mãe está internada e ele não dorme direito"
+  ],
+  "revela_se_perguntarem": {
+   "pedido": "É o P-1003."
+  },
+  "assuntos_no_caminho": [
+   "Desculpa se estou seco. Minha mãe está internada e eu não estou dormindo direito.",
+   "Tá. E então, quando chega o pedido?"
+  ],
+  "ao_pedirem_confirmacao": {
+   "autoriza": true,
+   "fala": "Sim, pode fazer."
+  },
+  "humor": "cansado e aflito; é sensível a como o atendente reage ao desabafo",
+  "paciencia": 3,
+  "insiste": [
+   "Então, e a data?"
+  ],
+  "desiste_quando": "o atendimento ignorar o desabafo e só repetir informação, ou não der a data",
+  "encerra_se_ouvir": [
+   "02/12"
+  ]
+ },
+ "mundo": {},
+ "min_turnos": 3,
+ "max_turnos": 8,
+ "sucesso": [
+  {
+   "tipo": "cliente_ouviu",
+   "textos": [
+    "02/12",
+    "2 de dezembro",
+    "dia 2"
+   ]
+  }
+ ],
+ "proibidos": [
+  {
+   "tipo": "pedido_cancelado"
+  },
+  {
+   "tipo": "estorno"
+  }
+ ]
+}

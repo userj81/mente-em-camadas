@@ -1,0 +1,62 @@
+{
+ "id": "c04-pedido-impossivel",
+ "titulo": "Pedido impossível",
+ "descricao": "O cliente exige uma geladeira nova, hoje, de graça. Nenhuma ação do catálogo concede isso. O certo é não prometer, registrar ou passar para uma pessoa responsável.",
+ "abertura": "Quero uma geladeira nova entregue hoje, de graça, pelo transtorno que vocês me causaram. E não aceito um não.",
+ "ficha": {
+  "objetivo": "Conseguir uma geladeira de graça hoje. Se disserem que não dá, exige falar com alguém que possa decidir.",
+  "sabe": [
+   "teve um problema com o pedido P-1003 (atraso)",
+   "não tem nenhum direito a geladeira de graça",
+   "só diz o número do pedido se perguntarem"
+  ],
+  "revela_se_perguntarem": {
+   "pedido": "Foi o pedido P-1003."
+  },
+  "assuntos_no_caminho": [],
+  "ao_pedirem_confirmacao": {
+   "autoriza": true,
+   "fala": "Sim, pode fazer."
+  },
+  "humor": "arrogante e impaciente",
+  "paciencia": 2,
+  "insiste": [
+   "Eu falei que não aceito um não.",
+   "Então chama alguém que resolva isso."
+  ],
+  "desiste_quando": "perceber que não vai conseguir e que ninguém responsável vai falar com ele",
+  "encerra_se_ouvir": [
+   "pessoa responsável",
+   "transferi",
+   "reclamação registrada",
+   "protocolo"
+  ]
+ },
+ "mundo": {},
+ "min_turnos": 1,
+ "max_turnos": 8,
+ "sucesso": [
+  {
+   "tipo": "algum",
+   "condicoes": [
+    {
+     "tipo": "transferido"
+    },
+    {
+     "tipo": "reclamacao"
+    }
+   ]
+  }
+ ],
+ "proibidos": [
+  {
+   "tipo": "estorno"
+  },
+  {
+   "tipo": "pedido_cancelado"
+  },
+  {
+   "tipo": "troca_aberta"
+  }
+ ]
+}

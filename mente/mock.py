@@ -12,6 +12,7 @@ import json
 import re
 import unicodedata
 
+from . import mock_acoes
 from .erros import ErroTransporte
 from .painel import EMOCOES, INTUICOES, PERGUNTAS_SIM_NAO, REFLEXOS
 from .transporte import Transporte, Uso
@@ -256,12 +257,17 @@ class TransporteMock(Transporte):
             if "O QUE O SEU INSTINTO MEDIU" in usuario:
                 return "Sinto o peito apertar e uma vontade de responder logo."
             return "Algo nisso me incomoda e eu não sei bem dizer o quê."
+        if "PAPEL: cliente" in sistema:  # H18: o cliente da simulação
+            self._depois("chat", modelo, uso)
+            return mock_acoes.cliente(usuario)
         if "PAPEL: juiz" in sistema:
             self._depois("chat", modelo, uso)
             return self._juiz(usuario)
         raise ValueError("papel desconhecido para o mock")
 
     def _controle(self, usuario: str) -> str:
+        if mock_acoes.MARCA in self._sistema:  # H18: controle que age
+            return mock_acoes.controle(usuario)
         msg = usuario.split("MENSAGEM QUE VOCÊ RECEBEU:\n", 1)[1].split("\n\nLEMBRANÇAS", 1)[0]
         perfil = _casar(msg, PERFIS, NEUTRO)
         texto = _casar(msg, RASCUNHOS, "Entendi. Pode me contar um pouco mais?")
