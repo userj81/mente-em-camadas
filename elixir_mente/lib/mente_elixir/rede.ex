@@ -17,13 +17,13 @@ defmodule MenteElixir.Rede do
   use GenServer
 
   @cfg_padrao %{
-    persistencia_decaimento: 0.50,
+    persistencia_decaimento: 0.15,
     persistencia_minimo: 0.05,
     persistencia_max: 64,
     hebb_taxa: 0.50,
     hebb_teto: 0.80,
     hebb_esquecimento: 0.05,
-    hebb_ganho: 1.0,
+    hebb_ganho: 0.50,
     hebb_minimo: 0.02,
     hebb_conjunto: 8,
     inibicao_forca: 0.25,

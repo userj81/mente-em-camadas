@@ -1,8 +1,8 @@
 # Estado Atual do Projeto — Mente em Camadas
 
-> **Data de corte:** 29/11/2026 · **Branch pública:** `main` (`userj81/mente-em-camadas`)  
-> **Suíte de testes:** `1.139` testes Python (`pytest`) + `6` testes Elixir/OTP (`mix test`) passando (`0` falhas) · `gitleaks` limpo.  
-> **Orçamento:** ~**US$ 3,86** gastos de **US$ 5,00** (~**US$ 1,14** disponíveis no teto do projeto).
+> **Data de corte:** 29/11/2026 (atualizado pós-bateria de rigor `v32` + `12B×12B` + `H14`) · **Branch pública:** `main` (`userj81/mente-em-camadas`)  
+> **Suíte de testes:** `1.140+` testes Python (`pytest`) + `6` testes Elixir/OTP (`mix test`) passando (`0` falhas) · `gitleaks` limpo.  
+> **Orçamento:** ~**US$ 3,96** gastos de **US$ 5,00** (~**US$ 1,04** disponíveis no teto do projeto).
 
 ---
 

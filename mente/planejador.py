@@ -332,7 +332,7 @@ async def jev_proximo(transporte: Transporte, cfg: Config, mensagem: str, histor
             break
         args, falta = argumentos_do_contexto(nome, mensagem, historico, ex.mundo, ex=ex, fatos_acumulados=acum)
         if falta:
-            if acum and (comp := _acao_complementar(mensagem, historico, ex)):
+            if acum and not cfg.plano.get("sem_complemento") and (comp := _acao_complementar(mensagem, historico, ex)):
                 rastro["decisao"] = comp["acao"]
                 return [comp], rastro
             rastro["decisao"] = f"falta {falta} para {nome}"
@@ -349,7 +349,7 @@ async def jev_proximo(transporte: Transporte, cfg: Config, mensagem: str, histor
         rastro["decisao"] = nome
         return [{"acao": nome, "argumentos": args}], rastro
     if acum:
-        if comp := _acao_complementar(mensagem, historico, ex):
+        if not cfg.plano.get("sem_complemento") and (comp := _acao_complementar(mensagem, historico, ex)):
             rastro["decisao"] = comp["acao"]
             return [comp], rastro
         if _p(resp, "plano_humano") >= lim and not any(f["acao"] == "transferir_para_humano" for f in ex.feitas):

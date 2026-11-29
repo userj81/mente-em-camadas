@@ -66,8 +66,8 @@ class PonteElixir:
         self._carregado = cam
         return int(resp["total"])
 
-    def pulso(self, sementes: dict[str, float], top_k: int = 24) -> dict:
-        resp = self._pedir({"cmd": "pulso", "sementes": sementes, "top_k": top_k})
+    def pulso(self, sementes: dict[str, float], top_k: int = 24, sinapses: bool = True) -> dict:
+        resp = self._pedir({"cmd": "pulso", "sementes": sementes, "top_k": top_k, "sinapses": sinapses})
         if not resp.get("ok"):
             raise RuntimeError(f"erro no pulso Elixir: {resp}")
         return resp

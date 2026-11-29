@@ -39,12 +39,16 @@ defmodule MenteElixir.Servidor do
         end
 
       {:ok, %{"cmd" => "pulso", "sementes" => sem} = req} when is_map(sem) ->
-        if Map.get(req, "reset", false) do
-          # reinicia restos/pesos mantendo os conceitos carregados se pedido
-          :ok
-        end
+        opts =
+          [top_k: Map.get(req, "top_k", 24)]
+          |> then(fn o ->
+            if Map.get(req, "sinapses", true) do
+              o
+            else
+              o ++ [persistencia_decaimento: 0.0, hebb_taxa: 0.0, hebb_ganho: 0.0]
+            end
+          end)
 
-        opts = [top_k: Map.get(req, "top_k", 24)]
         sementes_f = Map.new(sem, fn {k, v} -> {to_string(k), v * 1.0} end)
         r = Rede.pulso(sementes_f, opts)
 

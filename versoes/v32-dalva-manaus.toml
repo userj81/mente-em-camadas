@@ -1,0 +1,44 @@
+id = "v32-dalva-manaus"
+descricao = "Ablação anti-overfitting da v30: desliga completamente _acao_complementar (plano.sem_complemento = true) para medir o desempenho puro da arquitetura (Elixir + Jev + Executor + H13 + Via Rápida) sem regras complementares de varejo. Base v30-dalva-manaus."
+base = "v30-dalva-manaus"
+muda = ["plano.sem_complemento"]
+controle = "controle-acoes-dalva-manaus"
+
+[hipotese]
+hipotese = '''Ablação anti-overfitting (H18): mesmo desligando completamente _acao_complementar no planejador, a arquitetura pura (Elixir + Jev + Executor + H13 + Via Rápida) vence o modelo único nos 5 cenários inéditos c21..c25 (3 repetições = 15 conversas cada) com zero ações proibidas.'''
+fonte = '''Auditoria crítica de 29/11/2026: separar ganho arquitetural do efeito de heurísticas complementares no planejador.'''
+metrica = '''Simulação de ponta a ponta em c21..c25 (3 repetições = 15 conversas cada): resolvidas, ações proibidas, turnos/conversa e custo.'''
+confirma = '''v32 supera controle-acoes em c21..c25 (3 reps) com zero ações proibidas.'''
+refuta = '''v32 empata ou perde do controle-acoes ou comete ação proibida.'''
+contra = "base"
+
+[persona]
+id = "dalva-manaus"
+
+[config]
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "proporcional"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+memorias_busca = "vetorial"
+memorias_candidatos = 6
+memorias_limiar = 0.2
+memorias_max = 2
+conflito_intencao = true
+via_rapida = "pauta_do_plano"
+banco_conceitos = true
+conceitos_id = "v2"
+conceitos_busca = "elixir_jev"
+abas_inibir_parecidos = true
+abas_na_fala = false
+
+[config.humor]
+ativo = true
+
+[config.plano]
+forma = "jev"
+retentativas = 2
+fatos_acumulados = true
+sem_complemento = true

@@ -144,8 +144,15 @@ um cancelamento sem volta executado com um "tá bom, espero".
   Ligando a ponte online do motor **Elixir/OTP** ([`elixir_mente/`](elixir_mente/README.md), `0,092 ms` em 50.000 conceitos
   + `:dets`), a **`v30`** cravou **25/25 (100%)** em todos os cenários (`c01..c20` + 5 inéditos `c21..c25`, onde foi mais
   barata que o modelo único).
-- **Modelo pequeno no cérebro em camadas (`v31`, H23):** em 3 repetições (`21` conversas difíceis), `mistral-nemo` 12B
-  dentro da `v30` fez **16/21 (76%)**, superando o modelo único maior (`minimax-m3`: `52%`) por +24 pp.
+- **Modelo pequeno no cérebro em camadas (`v31`, H23 — simetria total `12B × 12B`):** em 3 repetições (`21 × 21` conversas
+  difíceis `c14..c20`), `mistral-nemo` 12B sozinho (`controle-acoes-nemo`) colapsou para **3/21 (14%, 15 "um momento")**;
+  o **mesmo 12B** dentro do nosso cérebro (`v31`) saltou para **16/21 (76%, 0 "um momento")** — ganho de **+62 pp (5,3×)**,
+  superando até `minimax-m3` sozinho (`52%`).
+- **Ablação anti-overfitting (`v32`, sem `_acao_complementar`) e isolamento de `H14`**
+  ([diário de rigor](docs/diario/2026-11-29-rigor-h14-h18-h23.md)): nos 5 inéditos `c21..c25` (3 reps = 45 conv.), a `v32`
+  pura fez **15/15 (100%)** em **1,60 turno/conv.** (**7,6 s** de conversa total = 2× mais rápida e mais barata que o modelo
+  único de 15,0 s, com `0 × 7` "um momento"). Em `testes/longas.json` (28 retornos indiretos), Hebb puro calibrado superou
+  ligações fixas em **17/28 × 13/28** (**+56% de Jaccard**).
 - **Agentes de modo geral (`mente/dominio_ops.py`, H24):** no 2º domínio (Operações/DevOps em produção), o mesmo cérebro
   venceu o modelo único por **4/5 (80%, 0 proibidos) × 1/5 (20%)**.
 - **Memória episódica cross-sessão (`H25`) e chat ao vivo:** episódios salvos em `:dets` são resgatados em `< 1 ms` com
