@@ -18,11 +18,18 @@ DEGRAUS: dict[str, list[tuple[float, str]]] = {
               (0.65, "[angry]"),  # +5,5
               (0.40, "[annoyed]"),  # +4,6
               (0.15, "[slightly annoyed]")],  # +3,9
-    "tristeza": [(0.50, "[sad]"),  # −1,7, melodia × 0,65
+    "ameaca": [(0.85, "[panicked, speaking fast]"),  # +6,4, ritmo × 1,27
+               (0.65, "[terrified]"),  # +5,2
+               (0.40, "[anxious]"),  # +2,8
+               (0.20, "[nervous, voice trembling]")],  # +2,6, volume −1,1 dB
+    "tristeza": [(0.60, "[sad, speaking slowly]"),  # −2,8, melodia × 0,74, ritmo × 0,94
+                 (0.35, "[sad]"),  # −1,7, melodia × 0,65
                  (0.20, "[a little sad]")],  # volume −3,1 dB
-    "ameaca": [(0.50, "[scared]")],  # +1,3
     "afeto": [(0.75, "[happy]"),  # +1,1, melodia × 1,42
               (0.40, "[warm, affectionate]")],  # melodia × 1,26
+    "curiosidade": [(0.50, "[curious]")],  # +3,5, melodia × 1,46
+    "vergonha": [(0.50, "[embarrassed]")],  # +0,6, volume −1,6 dB (efeito fraco)
+    "provocar": [(0.50, "[mischievously]")],  # −1,3, melodia × 1,38
 }
 CONTIDA = "[angry but holding it back, polite]"  # +3,8: a raiva que vaza por baixo da fala educada
 

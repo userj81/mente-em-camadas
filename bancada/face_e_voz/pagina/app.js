@@ -136,19 +136,48 @@ function numeros() {
     ['Melodia pedida', vezes(p.amplitude_f0)],
     ['Ritmo pedido', vezes(p.ritmo)],
     ['Volume pedido', sinal(p.intensidade_db, ' dB')],
-    ['Voz', turno.audio ? 'ElevenLabs, gravada' : 'sem áudio neste estado'],
+    ['Voz', turno.audio ? 'ElevenLabs' : 'sem áudio'],
   ];
   $('numeros').innerHTML = linhas.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
 }
 
-async function tocar(estado) {
-  $('erro').textContent = '';
-  let r;
-  try {
-    r = await fetch(`/api/turno?estado=${encodeURIComponent(estado)}`);
-    if (!r.ok) throw new Error(r.status);
-    turno = await r.json();
-  } catch (e) { $('erro').textContent = 'O servidor local não respondeu. Rode servidor.py.'; return; }
+const AJUSTES = [['raiva', 'Raiva', 0, 1], ['ameaca', 'Medo', 0, 1], ['afeto', 'Afeto', 0, 1], ['curiosidade', 'Curiosidade', 0, 1],
+  ['vergonha', 'Vergonha', 0, 1], ['provocar', 'Provocação', 0, 1], ['valencia', 'Valência', 1, 5], ['excitacao', 'Excitação', 1, 5],
+  ['controle', 'Controle', 0, 1]];
+const virgula = (x) => Number(x).toFixed(2).replace('.', ',');
+
+function montarAjustes() {
+  $('ajustes').innerHTML = AJUSTES.map(([k, nome, lo, hi]) =>
+    `<div class="ajuste"><label for="aj-${k}">${nome}</label><input type="range" id="aj-${k}" min="${lo}" max="${hi}" step="0.05" value="${lo ? 3 : (k === 'controle' ? 0.5 : 0)}"><output id="ajv-${k}"></output></div>`).join('');
+  mostrarAjustes();
+  let espera = null;
+  const mudou = () => { mostrarAjustes(); clearTimeout(espera); espera = setTimeout(previa, 250); };
+  $('ajustes').addEventListener('input', mudou);
+  $('educada').addEventListener('change', mudou);
+}
+function mostrarAjustes() { for (const [k] of AJUSTES) $(`ajv-${k}`).textContent = virgula($(`aj-${k}`).value); }
+function lerAjustes() {
+  const painel = { responder_ja: 0 };
+  for (const [k] of AJUSTES) if (k !== 'controle') painel[k] = parseFloat($(`aj-${k}`).value);
+  painel.responder_ja = Math.max(painel.raiva, painel.ameaca);
+  return { painel, controle: parseFloat($('aj-controle').value), educada: $('educada').checked };
+}
+function porAjustes(t) {
+  for (const [k] of AJUSTES) if (k !== 'controle' && t.painel[k] !== undefined) $(`aj-${k}`).value = t.painel[k];
+  $('aj-controle').value = t.controle;
+  $('educada').checked = !!t.educada;
+  mostrarAjustes();
+}
+
+async function pedir(rota, corpo) {
+  const r = await fetch(rota, corpo ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) } : undefined);
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.erro || 'O servidor local não respondeu. Rode servidor.py.');
+  return d;
+}
+
+function comecar(novo, estado) {
+  turno = novo;
   for (const b of document.querySelectorAll('#estados button')) b.setAttribute('aria-pressed', b.dataset.estado === estado);
   $('legenda').textContent = turno.texto;
   numeros();
@@ -163,12 +192,43 @@ async function tocar(estado) {
   }
 }
 
+async function tocar(estado) {
+  $('erro').textContent = '';
+  try { const t = await pedir(`/api/turno?estado=${encodeURIComponent(estado)}`); porAjustes(t); comecar(t, estado); }
+  catch (e) { $('erro').textContent = e.message; }
+}
+
+async function previa() {
+  $('erro').textContent = '';
+  try { comecar(await pedir('/api/previa', lerAjustes()), null); } catch (e) { $('erro').textContent = e.message; }
+}
+
+function mostrarSaldo(s) {
+  $('saldo').textContent = s.ligada
+    ? `Voz ao vivo: ${s.usados} de ${s.teto} caracteres usados (US$ ${String(s.usd_gasto).replace('.', ',')}). Frase repetida não é cobrada.`
+    : 'Voz ao vivo desligada neste servidor. Os estados gravados e o ajuste da face funcionam sem ela.';
+  $('falar').disabled = !s.ligada;
+}
+
+async function falar() {
+  const texto = $('frase').value.trim();
+  $('erro').textContent = '';
+  if (!texto) { $('erro').textContent = 'Escreva a frase que o rosto vai dizer.'; return; }
+  $('falar').disabled = true; $('falar').textContent = 'Gerando a voz…';
+  try { const t = await pedir('/api/falar', { ...lerAjustes(), texto }); mostrarSaldo(t.saldo); comecar(t, null); }
+  catch (e) { $('erro').textContent = e.message; }
+  $('falar').textContent = 'Falar'; $('falar').disabled = false;
+}
+
 async function iniciar() {
+  montarAjustes();
+  $('falar').addEventListener('click', falar);
   try {
-    const estados = await (await fetch('/api/estados')).json();
+    const estados = await pedir('/api/estados');
     $('estados').innerHTML = estados.map((e) => `<button data-estado="${e.estado}" aria-pressed="false">${e.rotulo}</button>`).join('');
     $('estados').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) tocar(b.dataset.estado); });
-  } catch (e) { $('erro').textContent = 'O servidor local não respondeu. Rode servidor.py.'; }
+    mostrarSaldo(await pedir('/api/saldo'));
+  } catch (e) { $('erro').textContent = e.message; }
   if (param.get('estado')) await tocar(param.get('estado'));
   renderer.setAnimationLoop(quadro);
 }
@@ -182,7 +242,7 @@ function quadro() {
     if (congelar !== null) t = congelar;
     else if (audio && !audio.paused && audio.currentTime > 0) t = turno.tempos.fala + audio.currentTime;
     else t = agora - t0;
-    if (t > turno.tempos.fim && congelar === null) tocando = false;
+    if (t > turno.tempos.fim && congelar === null) { if (turno.segurar) t = turno.tempos.fim; else tocando = false; }
   }
   const q = aplicar(turno && (tocando || congelar !== null) ? t : 0, agora);
   if (turno) { $('fase').innerHTML = tocando || congelar !== null ? fase(t) : 'fim do turno'; barras(tocando || congelar !== null ? q : { blendshapes: {} }); }

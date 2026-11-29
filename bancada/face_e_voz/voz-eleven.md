@@ -1,6 +1,6 @@
 # ElevenLabs: o que a voz obedece
 
-29/11/2026 · bancada face e voz · medição 2 · teto dado pelo idealizador: US$ 2 · gasto: US$ 0,19 (2.324 caracteres)
+29/11/2026 · bancada face e voz · medição 2 · teto dado pelo idealizador: US$ 2 · gasto: US$ 0,28 (3.472 caracteres)
 
 Mesma régua da [voz do Mac](voz-do-mac.md): a mesma frase gerada em cada condição e o áudio medido (tom, variação da
 melodia, duração da fala, volume). Uma voz brasileira feminina, uma amostra por condição, semente fixa.
@@ -52,6 +52,28 @@ Neutro: multilingual v2 em 225 Hz, variação 6,3 st, 5,40 s; v4 em 209 Hz, vari
 
 `[scared]` e as etiquetas compostas não estão na lista da documentação, que se declara não exaustiva.
 
+### Rodada 3: medo, tristeza e os outros sinais do painel
+
+| Etiqueta | Tom | Variação da melodia | Ritmo | Volume |
+| --- | --- | --- | --- | --- |
+| `[nervous, voice trembling]` | +2,6 st | × 1,12 | × 1,06 | −1,1 dB |
+| `[anxious]` | +2,8 st | × 1,23 | × 1,11 | +0,8 dB |
+| `[terrified]` | +5,2 st | × 1,39 | × 1,10 | +4,3 dB |
+| `[panicked, speaking fast]` | +6,4 st | × 1,26 | × 1,27 | +3,3 dB |
+| `[sad, speaking slowly]` | −2,8 st | × 0,74 | × 0,94 | −3,1 dB |
+| `[sad]` com reticências no texto | −2,4 st | × 0,68 | × 0,97 | −2,0 dB |
+| `[sighs] [sad]` | −0,9 st | × 0,78 | × 0,87 | −3,4 dB |
+| `[tired, defeated]` | −0,4 st | × 0,92 | × 1,02 | −0,2 dB |
+| `[curious]` | +3,5 st | × 1,46 | × 1,05 | −1,5 dB |
+| `[embarrassed]` | +0,6 st | × 0,96 | × 1,01 | −1,6 dB |
+| `[mischievously]` | −1,3 st | × 1,38 | × 1,03 | −1,8 dB |
+
+- **Medo ganhou degraus:** de ansiosa (+2,8 st) a em pânico (+6,4 st, ritmo × 1,27). O `[scared]` da rodada 2 era o
+  ponto fraco e saiu da tabela de degraus.
+- **Tristeza:** "falando devagar" baixa mais o tom (−2,8 st) e desacelera um pouco (× 0,94); o suspiro desacelera mais
+  (× 0,87). Ainda longe do × 0,69 que o modelo pede.
+- **Curiosidade** sobe o tom e alarga a melodia; **vergonha** quase não muda o que se mede.
+
 ## Modelo × motor
 
 O que `expressao.py` pede para cada estado e o que a etiqueta mais próxima entregou:
@@ -73,6 +95,6 @@ O que `expressao.py` pede para cada estado e o que a etiqueta mais próxima entr
 ## Limites
 
 - Uma voz, uma frase, uma amostra por condição: a ordem dos degraus pode mudar com outra voz ou outra semente.
-- Ritmo lento e medo ainda sem controle bom. Caminhos a testar: pontuação e reticências no texto, etiqueta de pausa, e o
-  modelo anterior com velocidade numérica para a fala triste.
+- Ritmo lento continua sem controle bom: o melhor resultado foi × 0,87. Falta testar o modelo anterior, com velocidade
+  numérica, para a fala triste.
 - A resposta do motor traz o tempo de cada letra, que serve para mover a boca do rosto 3D. Ainda não usado.

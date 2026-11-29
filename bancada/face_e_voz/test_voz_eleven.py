@@ -31,10 +31,14 @@ def test_mascara_baixa_o_degrau_e_raiva_forte_segurada_vira_contida():
 
 
 def test_tristeza_afeto_e_medo_tem_etiqueta_propria():
-    assert ve.etiqueta(painel(valencia=1.0, excitacao=1.0)) == "[sad]"
+    assert ve.etiqueta(painel(valencia=1.0, excitacao=1.0)) == "[sad, speaking slowly]"
+    assert ve.etiqueta(painel(valencia=1.6, excitacao=2.2)) == "[sad]"
     assert ve.etiqueta(painel(afeto=0.5, valencia=4.0)) == "[warm, affectionate]"
     assert ve.etiqueta(painel(afeto=0.9, valencia=5.0)) == "[happy]"
-    assert ve.etiqueta(painel(ameaca=0.8, valencia=1.5, excitacao=4.5)) == "[scared]"
+    assert [ve.etiqueta(painel(ameaca=a, valencia=1.5, excitacao=4.5)) for a in (0.3, 0.5, 0.7, 0.9)] == [
+        "[nervous, voice trembling]", "[anxious]", "[terrified]", "[panicked, speaking fast]"]
+    assert ve.etiqueta(painel(curiosidade=0.7)) == "[curious]"
+    assert ve.etiqueta(painel(provocar=0.6)) == "[mischievously]"
 
 
 def test_etiqueta_vai_na_frente_do_texto():

@@ -35,7 +35,16 @@
   .barra i b { position: absolute; inset: 0 auto 0 0; background: var(--acento); border-radius: 3px; }
   .barra i u { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--frio); }
   .barra em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
-  #aviso { margin-top: 14px; font-size: 12.5px; color: var(--fraco); }
+  .ajuste { display: grid; grid-template-columns: 96px 1fr 34px; gap: 8px; align-items: center; font-size: 12.5px; margin: 2px 0; }
+  .ajuste label { color: var(--fraco); } .ajuste output { text-align: right; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--acento); }
+  .marca { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 12.5px; color: var(--fraco); }
+  textarea { width: 100%; font: inherit; color: var(--texto); background: #16181b; border: 1px solid var(--linha);
+    border-radius: 6px; padding: 8px 10px; resize: vertical; }
+  textarea:focus-visible { outline: 2px solid var(--frio); outline-offset: 1px; }
+  button.principal { margin-top: 8px; width: 100%; text-align: center; background: #3a2f1c; border-color: var(--acento); font-weight: 600; }
+  button:disabled { opacity: .5; cursor: default; }
+  #aviso { margin-top: 10px; font-size: 12.5px; color: var(--fraco); }
   #erro { color: #e58a7b; }
   .chave { font-size: 12px; color: var(--fraco); margin-top: 8px; }
   .chave b { color: var(--acento); } .chave u { color: var(--frio); text-decoration: none; }
@@ -54,11 +63,20 @@
   </section>
   <aside>
     <h1>Rosto e voz</h1>
-    <p class="sub">O painel do instinto vira músculo e entonação. Escolha um estado.</p>
+    <p class="sub">O painel do instinto vira músculo e entonação.</p>
 
-    <h2>Estado</h2>
+    <h2>Estados gravados</h2>
     <div id="estados"></div>
-    <div id="aviso"><span id="erro"></span></div>
+
+    <h2>Ajuste do sentimento</h2>
+    <div id="ajustes"></div>
+    <label class="marca"><input type="checkbox" id="educada"> Sorriso educado por cima</label>
+
+    <h2>Fala ao vivo</h2>
+    <textarea id="frase" rows="3" maxlength="300" aria-label="Frase que o rosto vai dizer">Tudo bem, eu resolvo isso para você agora.</textarea>
+    <button id="falar" class="principal">Falar</button>
+    <div id="saldo" class="chave"></div>
+    <div id="aviso"><span id="erro" role="alert"></span></div>
 
     <h2>Este turno</h2>
     <dl id="numeros"><dt>Sem turno ainda</dt><dd></dd></dl>

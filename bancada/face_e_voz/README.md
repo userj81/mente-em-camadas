@@ -33,7 +33,8 @@ Duas frentes trabalham neste repositório ao mesmo tempo. Para não haver confli
 - [`boca.py`](boca.py): tempo de cada letra para formas de boca.
 - [`servidor.py`](servidor.py) e [`pagina/`](pagina/): o rosto 3D no navegador. `sh pagina/baixar.sh` uma vez, depois `python servidor.py` e abrir http://127.0.0.1:8791
 - [`contrato-de-eventos.md`](contrato-de-eventos.md): proposta do formato que a mente publica a cada turno.
-- Testes: 38. `pytest bancada/face_e_voz`
+- [`falar.py`](falar.py): voz gerada na hora, com teto de caracteres e sem cobrar frase repetida. Desligada por padrão; liga com as variáveis do backend `gateway` do projeto mais `MENTE_VOZ_ID` e `MENTE_VOZ_TETO_CARACTERES`.
+- Testes: 43. `pytest bancada/face_e_voz`
 
 ## Estado
 
@@ -43,7 +44,8 @@ Fase 1, rosto 3D e voz em tempo real:
 
 - Feito: estudo, modelo de expressão, ponte para os 52 blendshapes, voz do sistema com tom, ritmo, melodia e volume; ElevenLabs por etiquetas em degraus.
 - Feito também: página com o rosto 3D, 9 estados de teste, boca movendo com o áudio gravado.
-- Falta: ligação com o cérebro a cada mensagem (depende do contrato de eventos); voz gerada na hora; mapa de sons do português para a boca.
+- Feito também: controles de sentimento na página e fala ao vivo (frase digitada, voz gerada na hora).
+- Falta: ligação com o cérebro a cada mensagem (depende do contrato de eventos); mapa de sons do português para a boca; fala lenta.
 - Nada calibrado na face ainda; na voz, o laço pedido × medido está em `voz-do-mac.md`.
 
 Fase 2, a mente lê o rosto de quem fala: registrada em `fase-2-ver-o-rosto.md`, começa depois da fase 1.
