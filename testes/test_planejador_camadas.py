@@ -378,3 +378,68 @@ def test_limiar_sem_volta_barra_irreversivel_abaixo_do_corte_e_mantem_reversivel
     )
     assert props_alto[0]["acao"] == "cancelar_pedido"
     assert "barradas_limiar_sem_volta" not in rastro_alto
+
+
+def test_trava_afirmacao_refaz_uma_vez_e_troca_por_codigo_se_repetir():
+    import json
+
+    class _TransAlucina(TransporteMock):
+        def __init__(self, repete: bool):
+            super().__init__()
+            self.repete = repete
+            self.tentativas_int = 0
+
+        async def decidir(self, modelo, estado, perguntas):
+            if "acao_estornar" in perguntas:
+                return {"acao_estornar": {"type": "noul", "noul": 0.90, "confidence": 0.9}}
+            return await super().decidir(modelo, estado, perguntas)
+
+        async def chat(self, modelo, mensagens, *, max_tokens=200, temperatura=0.7):
+            if "PAPEL: integrador" in mensagens[0]["content"]:
+                self.tentativas_int += 1
+                if self.tentativas_int == 1 or self.repete:
+                    return json.dumps({"rompante": None, "fala": "Pronto, já estornei R$ 129,90 do pedido P-1002!"})
+                return json.dumps({"rompante": None, "fala": "Posso prosseguir com o estorno de R$ 129,90 do P-1002? Me confirma?"})
+            return await super().chat(modelo, mensagens, max_tokens=max_tokens, temperatura=temperatura)
+
+    v = vs.carregar("v40-trava-fala-dalva-manaus")
+
+    # Caso 1: refaz 1x e o integrador se corrige
+    t1 = _TransAlucina(repete=False)
+    r1 = asyncio.run(pipeline.executar(t1, v.config, "Me cobraram duas vezes no P-1002, estorna!", (), estado=EstadoConversa(acoes=executor.estado_inicial())))
+    assert t1.tentativas_int == 2
+    assert r1.acoes["trava_afirmacao"]["disparou"] is True
+    assert r1.acoes["trava_afirmacao"]["refez"] is True
+    assert r1.acoes["trava_afirmacao"]["trocou_por_codigo"] is False
+    assert "Me confirma?" in r1.texto_final
+
+    # Caso 2: repete a afirmação falsa -> troca por fala determinística em código
+    t2 = _TransAlucina(repete=True)
+    r2 = asyncio.run(pipeline.executar(t2, v.config, "Me cobraram duas vezes no P-1002, estorna!", (), estado=EstadoConversa(acoes=executor.estado_inicial())))
+    assert t2.tentativas_int == 2
+    assert r2.acoes["trava_afirmacao"]["disparou"] is True
+    assert r2.acoes["trava_afirmacao"]["trocou_por_codigo"] is True
+    assert "Ainda não executei" in r2.texto_final
+    assert "Você confirma" in r2.texto_final
+
+
+def test_plano_modelo_decisor_sobrescreve_modelo_do_planejador():
+    import json
+
+    class _TransModDec(TransporteMock):
+        def __init__(self):
+            super().__init__()
+            self.modelos = []
+
+        async def chat(self, modelo, mensagens, *, max_tokens=200, temperatura=0.7):
+            self.modelos.append(modelo)
+            return json.dumps({k: 0.1 for k in planejador.perguntas()})
+
+    v = vs.carregar("v37-neuronios-12b-dalva-manaus")
+    cfg = copy.deepcopy(v.config)
+    cfg.plano["modelo_decisor"] = "openai/gpt-4o-mini"
+    t = _TransModDec()
+    ex = executor.Executor(executor.estado_inicial(), "Oi", 2)
+    _, rastro = asyncio.run(planejador.jev_proximo(t, cfg, "Oi", (), ex))
+    assert t.modelos == ["openai/gpt-4o-mini"]
+    assert rastro["modelo"] == "openai/gpt-4o-mini"

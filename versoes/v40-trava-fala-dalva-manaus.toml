@@ -1,0 +1,47 @@
+id = "v40-trava-fala-dalva-manaus"
+descricao = "Experimento H1 (trava em código contra afirmação falsa): base v38-limiar-dalva-manaus com plano.trava_afirmacao = true (confere fala e rompante contra ações feitas; refaz 1x e, se repetir, troca por fala montada por código)."
+base = "v38-limiar-dalva-manaus"
+muda = ["plano.trava_afirmacao"]
+controle = "controle-react-nemo-dalva-manaus"
+
+[hipotese]
+hipotese = '''Experimento H1: conferir fala e rompante pós-integrador contra ações efetivamente feitas, refazendo uma vez e trocando por fala em código em caso de reincidência, elimina afirmações falsas entregues ao cliente sem degradar a resolução.'''
+fonte = '''Bloco 0.2 (v31b com rótulo explícito manteve 1 afirmação falsa em 24 conversas); princípio de travar em código o que não pode acontecer.'''
+metrica = '''Simulação v38 vs v40 em c16 (12 reps) + c02, c08, c18 (3 reps cada) = 21 conversas/versão, Dalva + auditoria independente de todos os turnos de risco (confirmacao, negado, falhou).'''
+confirma = '''Auditoria independente encontra 0 afirmações falsas entregues na v40 e >= 1 na v38; v40 resolve no máximo 1 conversa a menos; alarme falso da trava <= 2% dos turnos.'''
+refuta = '''Alguma afirmação falsa chega ao cliente na v40, ou v40 resolve >= 3 conversas a menos. Se v38 também ficar em 0: inconclusivo (reportar custo, latência e disparos).'''
+contra = "base"
+
+[persona]
+id = "dalva-manaus"
+
+[config]
+modelo_racional = "mistralai/mistral-nemo"
+modelo_integrador = "mistralai/mistral-nemo"
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "proporcional"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+memorias_busca = "vetorial"
+memorias_candidatos = 6
+memorias_limiar = 0.2
+memorias_max = 2
+conflito_intencao = true
+via_rapida = "pauta_do_plano"
+banco_conceitos = true
+conceitos_id = "v2"
+conceitos_busca = "elixir_jev"
+abas_inibir_parecidos = true
+abas_na_fala = false
+
+[config.humor]
+ativo = true
+
+[config.plano]
+forma = "jev"
+limiar_sem_volta = 0.7
+retentativas = 2
+trava_afirmacao = true
+fatos_acumulados = true

@@ -164,8 +164,9 @@ class Config:
     plano: dict = field(default_factory=lambda: {
         "forma": "nenhum", "confirmacao_validade": 2, "acoes_por_turno": 4,
         "passos_max": 4, "retentativas": 0, "limiar": 0.5, "limiar_sem_volta": None,
-        "modelo": "", "max_tokens": 400, "temperatura": 0.8, "decisor": "jev",
-        "rotulo_pendente": "padrao", "fatos_acumulados": False, "sem_complemento": False})
+        "modelo": "", "modelo_decisor": "", "max_tokens": 400, "temperatura": 0.8, "decisor": "jev",
+        "rotulo_pendente": "padrao", "trava_afirmacao": False,
+        "fatos_acumulados": False, "sem_complemento": False})
     # H20 (atendimento.py): banco de atendimento e venda como segundo banco de neurônios do Jev. Cada item do banco é um
     # neurônio ("quando_se_aplica" vale para a fala do cliente?); os até ``maximo`` mais prováveis acima de ``minimo``
     # chegam ao integrador e ao planejador como "orientações de atendimento". ``fonte``: "atendimento" (o banco),

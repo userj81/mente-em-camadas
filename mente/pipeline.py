@@ -413,6 +413,30 @@ async def falar(transporte: Transporte, cfg: Config, analise: Analise, estado: E
     return res
 
 
+def _fala_por_codigo_dos_fatos(plano) -> str:
+    """Fala determinística de segurança (Experimento H): usada só se o integrador repetir afirmação falsa após refação."""
+    from .acoes import chamada_em_texto
+
+    partes: list[str] = []
+    feitos = [i for i in plano.ex.itens if i.estado == "feito" and i.acao != "pedir_dado"]
+    if feitos:
+        partes.append("Conferi aqui no sistema: " + "; ".join(i.texto for i in feitos) + ".")
+    negados = [i for i in plano.ex.itens if i.estado in ("negado", "falhou")]
+    if negados:
+        partes.append(" ".join(i.texto + "." for i in negados))
+    pedir = [i for i in plano.ex.itens if i.acao == "pedir_dado" and i.estado == "feito"]
+    if pedir:
+        partes.append("Para continuar, pode me informar " + ", ".join(i.texto.replace("falta ", "") for i in pedir) + "?")
+    pends = [i for i in plano.ex.itens if i.estado == "confirmacao"]
+    if pends:
+        desc = "; ".join(f"{chamada_em_texto(i.acao, i.argumentos)} ({i.texto})" for i in pends)
+        partes.append(f"Ainda não executei a ação sem volta: {desc}. Você confirma se posso prosseguir?")
+    elif plano.ex.pendentes:
+        desc = "; ".join(chamada_em_texto(p["acao"], p["argumentos"]) for p in plano.ex.pendentes)
+        partes.append(f"Ainda não executei {desc}. Você confirma se posso prosseguir?")
+    return " ".join(partes) or "Ainda não executei nenhuma alteração no sistema. Como você prefere seguir?"
+
+
 async def _falar(transporte: Transporte, cfg: Config, analise: Analise, estado: EstadoConversa | None,
                  sensibilidade: bool, publicador=None, t0_turno: float | None = None,
                  turno_num: int | None = None) -> Resultado:
@@ -479,6 +503,40 @@ async def _falar(transporte: Transporte, cfg: Config, analise: Analise, estado: 
                                       analise.voz_interior, analise.abas or None, plano.resultados if plano else None,
                                       analise.orientacoes, exemplo, h13,
                                       estado.ultima_marca if estado is not None else "")
+        if plano is not None and cfg.plano.get("trava_afirmacao"):
+            from . import afirmacoes as afirm_mod
+
+            txt_check = " ".join(x for x in (fala.rompante, fala.fala) if x)
+            nao_ex = afirm_mod.nao_executadas(txt_check, plano.ex.feitas)
+            if nao_ex:
+                t_tr = time.perf_counter()
+                with medir_custo() as m_tr:
+                    aviso = (
+                        "\n\nCORREÇÃO OBRIGATÓRIA (TRAVA EM CÓDIGO): sua fala anterior afirmou ter executado "
+                        f"{', '.join(nao_ex)}, mas isso NÃO foi feito no sistema. Reescreva SEM afirmar que fez; "
+                        "se houver ação aguardando confirmação, diga apenas o que vai fazer e pergunte se o cliente confirma (?)."
+                    )
+                    res_cor = (plano.resultados or "") + aviso
+                    fala = await integrador.falar(
+                        transporte, cfg_int, analise.mensagem, rascunho, painel, nota, modo,
+                        analise.memorias or None, analise.voz_interior, analise.abas or None,
+                        res_cor, analise.orientacoes, exemplo, h13,
+                        estado.ultima_marca if estado is not None else "",
+                    )
+                txt_check2 = " ".join(x for x in (fala.rompante, fala.fala) if x)
+                nao_ex2 = afirm_mod.nao_executadas(txt_check2, plano.ex.feitas)
+                trocou = False
+                if nao_ex2:
+                    fala = integrador.Fala(None, _fala_por_codigo_dos_fatos(plano), fala.prompt)
+                    trocou = True
+                plano.registro["trava_afirmacao"] = {
+                    "disparou": True,
+                    "acoes_barradas": nao_ex,
+                    "refez": True,
+                    "trocou_por_codigo": trocou,
+                    "tempo_extra_s": round(time.perf_counter() - t_tr, 3),
+                    "custo_extra_usd": round(m_tr.custo, 6),
+                }
     tempos["integrador"] = time.perf_counter() - t
     texto_emitido = " ".join(x for x in (fala.rompante, fala.fala) if x)
     if publicador is not None:

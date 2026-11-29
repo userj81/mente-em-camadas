@@ -320,7 +320,7 @@ async def jev_proximo(transporte: Transporte, cfg: Config, mensagem: str, histor
     if episodios_texto:
         est_jev["atendimento_anterior"] = " | ".join(episodios_texto[:2])
     por_llm = cfg.plano.get("decisor", "jev") == "llm"
-    mod_fb = cfg.modelo_do_planejador if por_llm else cfg.modelo_fallback
+    mod_fb = (cfg.plano.get("modelo_decisor") or cfg.modelo_do_planejador) if por_llm else cfg.modelo_fallback
     try:
         resp, origem = await consultar(transporte, cfg.modelo_instinto, est_jev, perguntas(),
                                        fallback_llm=cfg.fallback_llm, modelo_fallback=mod_fb,
