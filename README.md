@@ -126,7 +126,8 @@ São poucos votos, de uma pessoa ligada ao projeto, somando versões diferentes:
 **Memória e neurônios** ([diário](docs/diario/2026-11-28-bateria-sinapses.md)): buscar a memória pelo sentido, com o Jev
 escolhendo, levou o acerto da memória certa de **35% para 81%**. Com cada conceito virando um neurônio do Jev, **4.000
 neurônios responderam em 0,91 s** ([medição](docs/diario/2026-11-28-neuronios-simultaneos.md)). O efeito dos neurônios
-na fala está em votação.
+na fala foi votado: **a versão atual venceu os neurônios por 8 × 2**
+([voto](docs/diario/2026-11-28-voto-neuronios.md)).
 
 **Juízes de máquina: reprovados.** Os dois primeiros concordaram com o voto humano em 39% e 35% dos pares. O terceiro,
 escrito com o critério humano, concordou em 65% nos votos usados para escrevê-lo e em **40% (4 de 10)** em votos novos
