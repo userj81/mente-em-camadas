@@ -135,6 +135,10 @@ resolveu **0 de 13**. Com o Jev decidindo as ações em ciclo, **13 de 13**, em 
 único com as mesmas ações (que também fez 13). O preço: 11 s por turno, contra 2,3 s. A simulação pegou e levou a corrigir
 um cancelamento sem volta executado com um "tá bom, espero".
 
+**Casos difíceis** ([diário](docs/diario/2026-11-28-casos-dificeis.md)): em 7 situações mais duras, três repetições,
+o Jev em ciclo resolveu **12 de 21** e o modelo único **11 de 21**: empate. A mente em camadas não fez nenhuma ação errada
+no sistema (o modelo único fez 2) e não deixou "um momento" sem voltar, mas foi 3 a 5 vezes mais lenta.
+
 **Juízes de máquina: reprovados.** Os dois primeiros concordaram com o voto humano em 39% e 35% dos pares. O terceiro,
 escrito com o critério humano, concordou em 65% nos votos usados para escrevê-lo e em **40% (4 de 10)** em votos novos
 ([calibração](docs/diario/2026-11-28-calibracao-dos-juizes.md)). Pela regra definida antes do teste, quem decide agora é
