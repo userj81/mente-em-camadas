@@ -3,6 +3,7 @@
 Interface única, usada por todos os papéis:
   - ``decidir``: chamada de decisão (Jev): estado + perguntas -> respostas com probabilidades.
   - ``chat``: chamada de LLM comum -> texto.
+  - ``embedar``: textos -> vetores, em lotes e com cache em disco (cada texto é embedado uma vez só).
 Cada transporte soma o custo informado em ``usage.cost`` e respeita um teto opcional.
 """
 
@@ -17,7 +18,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import jev
+from . import jev, vetores
 from .erros import ErroTransporte, JevIndisponivel, TetoExcedido
 
 BASE_OPENROUTER = "https://openrouter.ai/api/v1"
@@ -31,12 +32,17 @@ class Uso:
 
 
 class Transporte:
-    """Base: contabiliza custo e aplica o teto."""
+    """Base: contabiliza custo, aplica o teto e guarda os embeddings em cache."""
+
+    arquivo_cache_embeddings = "embeddings.db"  # em saidas/; o mock usa outro arquivo
+    sintetico = False  # True só no mock: nada do que ele devolve é medida de modelo
 
     def __init__(self, teto_usd: float | None = None) -> None:
         self.teto_usd = teto_usd
         self.custo_total = 0.0
         self.chamadas: list[dict] = []
+        self.memo: dict = {}  # estruturas que valem enquanto o transporte vive (ex.: o banco de conceitos vetorizado)
+        self._trava: tuple | None = None  # (laço, trava): evita embedar o mesmo texto duas vezes em paralelo
 
     def _antes(self) -> None:
         if self.teto_usd is not None and self.custo_total >= self.teto_usd:
@@ -53,6 +59,34 @@ class Transporte:
         raise NotImplementedError
 
     async def chat(self, modelo: str, mensagens: list[dict], max_tokens: int = 600, temperatura: float = 0.7) -> str:
+        raise NotImplementedError
+
+    async def embedar(self, modelo: str, textos: list[str]) -> list[list[float]]:
+        """Um vetor por texto, na ordem pedida. Só o que não está no cache vai ao provedor, em lotes de
+        ``LOTE_EMBEDDINGS``; cada lote é gravado assim que chega (uma falha no meio não perde o que já veio)."""
+        textos = list(textos)
+        if not textos:
+            return []
+        laco = asyncio.get_running_loop()
+        if self._trava is None or self._trava[0] is not laco:
+            self._trava = (laco, asyncio.Lock())
+        async with self._trava[1]:
+            unicos = list(dict.fromkeys(textos))
+            tem = vetores.ler_cache(self.arquivo_cache_embeddings, modelo, unicos)
+            faltam = [x for x in unicos if x not in tem]
+            for i in range(0, len(faltam), LOTE_EMBEDDINGS):
+                lote = faltam[i : i + LOTE_EMBEDDINGS]
+                self._antes()
+                novos, uso = await self._embedar_lote(modelo, lote)
+                self._depois("embedding", modelo, uso)
+                if len(novos) != len(lote):
+                    raise ErroTransporte(f"o provedor devolveu {len(novos)} vetores para {len(lote)} textos")
+                par = dict(zip(lote, novos))
+                vetores.gravar_cache(self.arquivo_cache_embeddings, modelo, par)
+                tem.update(par)
+            return [tem[x] for x in textos]
+
+    async def _embedar_lote(self, modelo: str, textos: list[str]) -> tuple[list[list[float]], Uso]:
         raise NotImplementedError
 
     async def uso_da_chave(self) -> dict:
@@ -107,6 +141,27 @@ class _TransporteHttp(Transporte):
         except (KeyError, IndexError, TypeError) as e:
             raise ErroTransporte(f"resposta de chat inesperada: {str(resp)[:200]}") from e
 
+    async def _embedar_lote(self, modelo: str, textos: list[str]) -> tuple[list[list[float]], Uso]:
+        corpo = {"model": modelo, "input": textos, "encoding_format": "float"}
+        for tentativa in range(TENTATIVAS_REDE):
+            resp = await self._chamar("POST", "/embeddings", corpo)
+            erro = resp.get("error")
+            if not erro:
+                break
+            # o limite de taxa pode vir dentro do corpo, com status 200: mesma regra de espera
+            codigo = erro.get("code") if isinstance(erro, dict) else None
+            if not (isinstance(codigo, int) and _transitorio(codigo)) or tentativa == TENTATIVAS_REDE - 1:
+                raise ErroTransporte(f"embeddings: {str(erro)[:300]}")
+            await asyncio.sleep(_espera(tentativa + 1))
+        try:
+            itens = sorted(resp["data"], key=lambda d: d.get("index", 0))
+            saida = [[float(x) for x in d["embedding"]] for d in itens]
+        except (KeyError, TypeError, ValueError, AttributeError) as e:
+            raise ErroTransporte(f"resposta de embeddings inesperada: {str(resp)[:200]}") from e
+        if any(not v for v in saida):
+            raise ErroTransporte("o provedor devolveu um vetor vazio")
+        return saida, self._uso(resp)
+
     async def uso_da_chave(self) -> dict:
         resp = await self._chamar("GET", "/key")
         return resp.get("data", resp)
@@ -114,11 +169,22 @@ class _TransporteHttp(Transporte):
 
 TENTATIVAS_REDE = int(os.environ.get("MENTE_TENTATIVAS_REDE", "6"))
 ESPERA_BASE_S = float(os.environ.get("MENTE_ESPERA_BASE_S", "2"))
+ESPERA_MAXIMA_S = 90.0  # teto para o Retry-After pedido pelo provedor
+LOTE_EMBEDDINGS = int(os.environ.get("MENTE_LOTE_EMBEDDINGS", "64"))
 
 
 def _transitorio(codigo: int | None) -> bool:
     """Erros que passam sozinhos: limite de taxa, falha do servidor ou do gateway, queda de rede (codigo None)."""
     return codigo is None or codigo == 429 or codigo >= 500
+
+
+def _espera(tentativa: int, pedido: str | None = None) -> float:
+    """Segundos antes da tentativa ``tentativa`` (1, 2, ...): dobra a cada vez; um ``Retry-After`` maior prevalece."""
+    base = ESPERA_BASE_S * 2 ** (tentativa - 1)
+    try:
+        return max(base, min(float(pedido), ESPERA_MAXIMA_S)) if pedido else base
+    except ValueError:  # Retry-After em formato de data: fica a espera crescente
+        return base
 
 
 def _http(url: str, metodo: str, corpo: dict | None, cabecalhos: dict) -> dict:
@@ -129,9 +195,11 @@ def _http(url: str, metodo: str, corpo: dict | None, cabecalhos: dict) -> dict:
     """
     dados = json.dumps(corpo).encode() if corpo is not None else None
     ultimo: ErroTransporte | None = None
+    pedido: str | None = None  # Retry-After da última resposta
     for tentativa in range(TENTATIVAS_REDE):
         if tentativa:
-            time.sleep(ESPERA_BASE_S * 2 ** (tentativa - 1))
+            time.sleep(_espera(tentativa, pedido))
+        pedido = None
         req = urllib.request.Request(url, data=dados, headers=cabecalhos, method=metodo)
         try:
             with urllib.request.urlopen(req, timeout=120) as r:
@@ -139,6 +207,7 @@ def _http(url: str, metodo: str, corpo: dict | None, cabecalhos: dict) -> dict:
         except urllib.error.HTTPError as e:
             detalhe = e.read()[:300].decode("utf-8", "replace")
             ultimo = ErroTransporte(f"HTTP {e.code}: {detalhe}")
+            pedido = e.headers.get("Retry-After") if e.headers else None
             if not _transitorio(e.code):
                 raise ultimo from e
         except (urllib.error.URLError, TimeoutError) as e:
@@ -195,9 +264,15 @@ class TransporteGateway(_TransporteHttp):
     def _enviar(self, metodo, caminho, corpo):
         envelope = {"service": "openrouter", "method": metodo, "endpoint": caminho, "body": corpo or {}}
         cab = {"Content-Type": "application/json", "X-Proxy-Auth": self._token}
-        resp = _http(self._url + "/proxy", "POST", envelope, cab)
-        if isinstance(resp, dict) and resp.get("success") is False:
-            raise ErroTransporte(f"gateway: status {resp.get('status')}: {str(resp.get('data'))[:300]}")
+        for tentativa in range(TENTATIVAS_REDE):
+            resp = _http(self._url + "/proxy", "POST", envelope, cab)
+            if not (isinstance(resp, dict) and resp.get("success") is False):
+                break
+            # o gateway pode embrulhar um limite de taxa do provedor numa resposta 200: mesma regra de espera
+            status = resp.get("status")
+            if not (isinstance(status, int) and _transitorio(status)) or tentativa == TENTATIVAS_REDE - 1:
+                raise ErroTransporte(f"gateway: status {status}: {str(resp.get('data'))[:300]}")
+            time.sleep(_espera(tentativa + 1))
         dados = resp.get("data", resp) if isinstance(resp, dict) else resp
         if not isinstance(dados, dict):
             raise ErroTransporte("gateway devolveu corpo inesperado")

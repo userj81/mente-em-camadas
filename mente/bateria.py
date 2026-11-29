@@ -1,10 +1,17 @@
-"""Baterias de teste: frases soltas (``testes/frases.txt``) e conversas curtas (``testes/conversas.json``)."""
+"""Baterias de teste: frases soltas (``testes/frases.txt``), conversas curtas (``testes/conversas.json``) e o catálogo de
+situações (``testes/catalogo.json``, famílias de ``docs/catalogo-de-situacoes.md``).
+
+O catálogo anota, por turno e por persona, as memórias que um leitor marcaria como relevantes (``memorias``). É o
+gabarito da taxa de memória relevante: foi escrito junto com a bateria, antes de qualquer rodada com modelo, e não foi
+conferido por uma segunda pessoa. Persona ausente no turno = turno sem anotação para ela; lista vazia = nenhuma
+lembrança deveria acender.
+"""
 
 from __future__ import annotations
 
 import json
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from .avaliacao import ler_frases
@@ -18,6 +25,14 @@ class Item:
     turnos: list[str]  # mensagens da outra pessoa, em ordem; as respostas quem gera é a mente
     sonda: int | None = None  # índice do turno cuja frase também é lida isolada (sem histórico nem humor)
     fora_do_mundo: bool = False  # pergunta fora do mundo da persona (mede onisciência, H8)
+    familia: str = ""  # família do catálogo de situações
+    memorias: list = field(default_factory=list)  # por turno: {persona: [ids das memórias relevantes]}
+
+    def esperadas(self, turno: int, persona: str) -> list[str] | None:
+        """O gabarito do turno para a persona; None quando não há anotação."""
+        if not persona or turno >= len(self.memorias) or persona not in self.memorias[turno]:
+            return None
+        return list(self.memorias[turno][persona])
 
 
 def pasta_testes() -> Path:
@@ -43,8 +58,22 @@ def conversas() -> list[Item]:
     return out
 
 
+def catalogo() -> list[Item]:
+    dados = json.loads((pasta_testes() / "catalogo.json").read_text(encoding="utf-8"))
+    out = []
+    for c in dados:
+        if not c.get("turnos") or not c.get("familia"):
+            raise ErroMente(f"item do catálogo sem turnos ou sem família: {c.get('id')}")
+        if len(c.get("memorias", c["turnos"])) != len(c["turnos"]):
+            raise ErroMente(f"item do catálogo com gabarito de tamanho diferente dos turnos: {c.get('id')}")
+        out.append(Item(c["id"], c.get("descricao", ""), list(c["turnos"]), c.get("sonda"), bool(c.get("fora_do_mundo")),
+                        c["familia"], list(c.get("memorias", []))))
+    return out
+
+
 def carregar(nome: str) -> list[Item]:
-    """``nome``: "frases", "conversas", "fora-do-mundo" ou "todas" (todas as três; várias, separadas por vírgula)."""
+    """``nome``: "frases", "conversas", "fora-do-mundo", "todas" (essas três) ou "catalogo" (fora de "todas"); várias,
+    separadas por vírgula."""
     itens: list[Item] = []
     for parte in nome.split(","):
         parte = parte.strip()
@@ -54,8 +83,10 @@ def carregar(nome: str) -> list[Item]:
             itens += conversas()
         if parte in ("fora-do-mundo", "todas"):
             itens += fora_do_mundo()
-        if parte not in ("frases", "conversas", "fora-do-mundo", "todas"):
-            raise ErroMente(f"bateria desconhecida: {parte!r} (use frases, conversas, fora-do-mundo ou todas)")
+        if parte == "catalogo":
+            itens += catalogo()
+        if parte not in ("frases", "conversas", "fora-do-mundo", "todas", "catalogo"):
+            raise ErroMente(f"bateria desconhecida: {parte!r} (use frases, conversas, fora-do-mundo, todas ou catalogo)")
     vistos = set()
     return [i for i in itens if not (i.id in vistos or vistos.add(i.id))]
 

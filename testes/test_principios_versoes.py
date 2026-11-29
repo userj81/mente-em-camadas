@@ -86,7 +86,8 @@ def test_instinto_e_detector_nao_veem_o_rascunho_nem_o_painel(id_):
     dec = [r for r in t.registro if r["tipo"] == "decidir"]
     permitidas_instinto = {"mensagem_recebida", "turnos_anteriores", "fala_anterior_do_interlocutor", "fala_anterior_propria",
                            "releitura_da_mensagem", "memorias_acesas", "carga_emocional_das_memorias"}
-    rascunho_inicial = None
+    if v.config.banco_conceitos:  # o painel de cada aba leva a mensagem e a ideia em foco, e nada mais
+        permitidas_instinto.add("ideia_em_foco")
     for d in dec:
         if "resposta_candidata" in d["estado"]:
             # detector: SÓ a mensagem e o rascunho, nunca painel nem memórias

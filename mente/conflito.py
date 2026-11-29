@@ -74,6 +74,19 @@ def direcao(instinto: Painel, rascunho: Painel) -> str:
     return "diferente"
 
 
+def contra_outro_painel(nota: Nota, painel: Painel, cfg: Config) -> Nota:
+    """A mesma leitura do rascunho comparada com outro painel do instinto (só cálculo, nenhuma chamada)."""
+    p_rascunho = nota.painel_rascunho
+    dist = distancia(painel, p_rascunho)
+    dirc = direcao(painel, p_rascunho) if dist >= cfg.limiar_conflito else "sem_conflito"
+    precoce = painel.dispersao()
+    alto = precoce >= cfg.limiar_precoce
+    if nota.precoce_ativo and alto and dirc == "sem_conflito":
+        dirc = "diferente"
+    diverge = painel.intuicao != p_rascunho.intuicao if painel.intuicao and p_rascunho.intuicao else None
+    return Nota(dist, dirc, nota.origem, p_rascunho, precoce, nota.precoce_ativo, alto, diverge)
+
+
 async def detectar(transporte: Transporte, cfg: Config, mensagem: str, rascunho: str, painel: Painel) -> Nota:
     """``painel`` (do instinto) fica só no cálculo local: nunca é enviado ao Jev.
 

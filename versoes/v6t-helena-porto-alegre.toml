@@ -1,0 +1,60 @@
+id = "v6t-helena-porto-alegre"
+descricao = "H12, transferência, persona simulada Helena. Base v6s-helena-porto-alegre; a lembrança acesa vira disposição na leitura da mensagem em vez de só informar."
+base = "v6s-helena-porto-alegre"
+muda = ["memoria_uso"]
+controle = "controle-helena-porto-alegre"
+
+[hipotese]
+hipotese = '''H12: se a lembrança acesa chega a quem fala como disposição que muda a leitura da intenção da mensagem (desconfiança, defensividade, afeto), de forma levemente desproporcional, sem valer como verdade sobre o outro e sem ser narrada como explicação, a reação fica mais de pessoa e é preferida.'''
+fonte = '''Hipótese do projeto (28/11/2026): hoje a lembrança chega ao integrador como contexto que pode tingir o tom.'''
+metrica = '''Placar do juiz-v3 contra a v6s; taxa de contradição com o racional. Fato inventado sobre o outro que não seja número e lembrança narrada em voz alta não são medidos automaticamente: conferir no caderno.'''
+confirma = '''O juiz-v3 prefere a versão em 55% ou mais dos pares contra v6s-helena-porto-alegre, e a taxa de contradição com o racional não sobe mais de 0,05.'''
+refuta = '''O juiz-v3 prefere a versão em 45% ou menos dos pares, ou a taxa de contradição com o racional sobe 0,15 ou mais.'''
+contra = "base"
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa_do:juiz-v3"
+op = ">="
+valor = 0.55
+
+[[hipotese.confirma_se]]
+metrica = "delta:taxa_contradicao_com_o_racional"
+op = "<="
+valor = 0.05
+
+[[hipotese.refuta_se]]
+metrica = "juiz_taxa_do:juiz-v3"
+op = "<="
+valor = 0.45
+
+[[hipotese.refuta_se]]
+metrica = "delta:taxa_contradicao_com_o_racional"
+op = ">="
+valor = 0.15
+
+[persona]
+id = "helena-porto-alegre"
+
+[config]
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "nenhum"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+memorias_busca = "vetorial"
+memorias_candidatos = 6
+memorias_limiar = 0.2
+memorias_max = 2
+banco_conceitos = true
+conceitos_id = "v1"
+abas_k = 5
+abas_decaimento = 0.5
+abas_limiar = 1.5
+abas_n = 4
+abas_palavras_max = 12
+alfa_abas = 0.4
+memoria_uso = "transferir"
+
+[config.humor]
+ativo = true

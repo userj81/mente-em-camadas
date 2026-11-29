@@ -16,7 +16,7 @@ import sys
 import time
 import uuid
 
-from . import bateria as bat, db, juiz as juiz_mod, pipeline, versoes as vs
+from . import ativacao, bateria as bat, conceitos as conceitos_mod, db, juiz as juiz_mod, pipeline, versoes as vs
 from .erros import ErroMente, TetoExcedido
 from .estado import EstadoConversa
 from .transporte import Transporte, criar_transporte
@@ -78,6 +78,10 @@ def criar_rodada(versoes: list[str], bateria: str = "frases", repeticoes: int = 
         raise ErroMente("informe ao menos uma versão")
     carregadas = {i: vs.carregar(i) for i in versoes}  # VersaoInexistente / VersaoAlterada aqui
     bat.carregar(bateria)
+    if backend != "mock":  # banco de conceitos sem rótulo: melhor falhar antes de gastar
+        for v in carregadas.values():
+            if v.config.banco_conceitos:
+                conceitos_mod.carregar_banco(v.config.conceitos_id)
     if repeticoes < 1:
         raise ErroMente("repeticoes deve ser >= 1")
     if backend != "mock" and not teto_usd:
@@ -127,6 +131,12 @@ async def _gerar(con, rid, r: dict, transporte: Transporte) -> None:
         cfg.backend, cfg.teto_usd = r["backend"], r["teto_usd"]
         erros_seguidos = 0
         sens = r["sensibilidade"] is True or (isinstance(r["sensibilidade"], list) and vid in r["sensibilidade"])
+        try:  # embeddings de uma vez, em lotes: depois, cada turno só lê o cache
+            await ativacao.aquecer(transporte, cfg, [m for i in itens for m in i.turnos])
+        except TetoExcedido:
+            raise
+        except ErroMente as e:  # cada turno tenta de novo e registra o próprio erro
+            print(f"aviso: {vid}: embeddings não aquecidos: {e}", file=sys.stderr)
         for rep, item in itertools.product(range(r["repeticoes"]), itens):
             if vid in pulados:
                 break
@@ -136,6 +146,8 @@ async def _gerar(con, rid, r: dict, transporte: Transporte) -> None:
                     res = await pipeline.executar(transporte, cfg, msg, historico, estado=estado, sensibilidade=sens)
                     res.versao = vid
                     res.fora_do_mundo = item.fora_do_mundo
+                    res.familia = item.familia
+                    res.memorias_esperadas = item.esperadas(t, v.persona_id)
                     if item.sonda == t and res.analise is not None:
                         pa = await pipeline.sondar(transporte, cfg, msg)
                         extra = res.para_dict()
@@ -251,7 +263,7 @@ async def rodar(rid: str, transporte: Transporte | None = None) -> dict:
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="python -m mente.rodada", description="Roda uma bateria contra versões da mente.")
     p.add_argument("--versoes", required=True, help="ids separados por vírgula (arquivos em versoes/)")
-    p.add_argument("--bateria", default="frases", help="frases, conversas, fora-do-mundo ou todas")
+    p.add_argument("--bateria", default="frases", help="frases, conversas, fora-do-mundo, todas ou catalogo")
     p.add_argument("--repeticoes", type=int, default=1)
     p.add_argument("--teto", type=float, default=None, help="teto de custo da rodada em US$ (obrigatório fora do mock)")
     p.add_argument("--backend", choices=["mock", "openrouter", "gateway"], default="mock")

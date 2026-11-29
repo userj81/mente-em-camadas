@@ -1,0 +1,273 @@
+"""Ativação e foco (``banco_conceitos = true``): o que a mensagem acende, e o que disso fica em foco.
+
+1. A mensagem e cada palavra relevante dela viram vetores e acendem os conceitos vizinhos (``abas_k`` por consulta).
+   Vizinho = similaridade pelo menos ``abas_limiar`` desvios-padrão acima da média daquela consulta contra o banco
+   inteiro: o limiar é relativo porque a escala do cosseno muda de um modelo de embedding para outro.
+2. A ativação se propaga UM passo: cada conceito aceso direto passa ``ativação × similaridade × abas_decaimento`` aos
+   seus vizinhos. Memórias da persona acendem do mesmo jeito (direto pelas consultas, ou pelos conceitos acesos).
+3. Competição: ficam em foco as ``abas_n`` (4) com maior ativação × intensidade afetiva.
+4. O Jev roda o painel para cada aba (mensagem + aba), em paralelo; o painel final mistura o da mensagem com a média
+   dos das abas, ponderada pela pontuação, com peso ``alfa_abas``.
+
+A ativação não lê rascunho, pauta nem painel; o racional nunca recebe nada daqui.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import math
+import re
+import unicodedata
+from dataclasses import dataclass, field
+
+from . import conceitos as banco_mod, memoria
+from .config import Config
+from .instinto import estado_da_mensagem
+from .jev import consultar
+from .painel import REFLEXOS, Painel, painel_de_respostas, perguntas_do_painel
+from .transporte import Transporte
+from .vetores import normalizar, produto
+
+# Palavras de função e muito genéricas (sem acento): não acendem conceitos por conta própria.
+PARADAS = set(
+    "a ai ainda ao aos aquela aquele aqueles aquilo as ate com como da das de dela dele deles demais depois do dos e ela "
+    "elas ele eles em entao entre era eram essa essas esse esses esta estao estava estavam estou eu foi foram ha isso isto "
+    "ja la lhe lhes mais mas me mesmo meu meus minha minhas muito muita na nao nas nem no nos nossa nosso num numa o os ou "
+    "para pela pelas pelo pelos por porque pra pro qual quais quando que quem se sem sempre ser sera seu seus so sobre sou "
+    "sua suas tambem tem tenho ter teu teus ti tinha to toda todas todo todos tu tua tuas um uma umas uns vai vao voce "
+    "voces vou ne ta tava vc coisa coisas gente aqui ali agora hoje ontem amanha fazer faz fez feito dizer diz disse sei "
+    "sabe pode posso consigo quer quero vez vezes dia dias bem bom boa tipo tao nada tudo algo alguem ninguem".split()
+)
+_PALAVRA = re.compile(r"[^\W\d_]+(?:-[^\W\d_]+)*", re.UNICODE)
+
+
+def _sem_acento(t: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", t) if unicodedata.category(c) != "Mn")
+
+
+def palavras_relevantes(mensagem: str, maximo: int = 12) -> list[str]:
+    """Palavras com conteúdo, em minúsculas, com acento, sem repetição, na ordem da mensagem."""
+    saida: list[str] = []
+    for p in _PALAVRA.findall(mensagem.lower()):
+        if len(p) >= 3 and _sem_acento(p) not in PARADAS and p not in saida:
+            saida.append(p)
+    return saida[:maximo]
+
+
+@dataclass
+class Espaco:
+    """Itens (conceitos ou memórias) com os seus vetores normalizados; os vizinhos de cada item ficam guardados."""
+
+    itens: list[dict]
+    vetores: list[list[float]]
+    _guardados: dict = field(default_factory=dict)
+
+    def vizinhos(self, vetor: list[float], k: int, limiar: float, fora: int | None = None) -> list[tuple[int, float]]:
+        """``(índice, similaridade)`` dos até ``k`` itens com similaridade >= média + ``limiar`` desvios (e > 0).
+        ``vetor`` normalizado. Sem dispersão (todos iguais, ou um item só) nada se destaca e nada acende."""
+        sims = [(i, produto(vetor, v)) for i, v in enumerate(self.vetores) if i != fora]
+        if not sims:
+            return []
+        media = sum(s for _, s in sims) / len(sims)
+        desvio = math.sqrt(sum((s - media) ** 2 for _, s in sims) / len(sims))
+        if desvio < 1e-9:
+            return []
+        corte = media + limiar * desvio
+        perto = [(i, s) for i, s in sims if s >= corte and s > 0]
+        perto.sort(key=lambda x: (-x[1], x[0]))
+        return perto[:k]
+
+    def vizinhos_do_item(self, indice: int, k: int, limiar: float) -> list[tuple[int, float]]:
+        chave = (indice, k, limiar)
+        if chave not in self._guardados:
+            self._guardados[chave] = self.vizinhos(self.vetores[indice], k, limiar, fora=indice)
+        return self._guardados[chave]
+
+
+async def espaco_de_conceitos(transporte: Transporte, cfg: Config) -> tuple[Espaco, str]:
+    """O banco vetorizado (uma vez por transporte) e o hash do arquivo de cargas usado."""
+    chave = ("conceitos", cfg.conceitos_id, cfg.modelo_embedding)
+    if chave not in transporte.memo:
+        banco = banco_mod.carregar_banco(cfg.conceitos_id, sintetico_permitido=transporte.sintetico)
+        vet = await transporte.embedar(cfg.modelo_embedding, [i["palavra"] for i in banco.itens])
+        transporte.memo[chave] = (Espaco(banco.itens, [normalizar(v) for v in vet]), banco.sha256)
+    return transporte.memo[chave]
+
+
+async def espaco_de_memorias(transporte: Transporte, cfg: Config) -> Espaco | None:
+    if cfg.memorias != "ligadas" or not cfg.memorias_banco:
+        return None
+    vet = await transporte.embedar(cfg.modelo_embedding, [memoria.texto_para_embedar(m) for m in cfg.memorias_banco])
+    return Espaco(cfg.memorias_banco, [normalizar(v) for v in vet])
+
+
+def textos_das_consultas(cfg: Config, mensagem: str) -> list[str]:
+    return list(dict.fromkeys([mensagem] + palavras_relevantes(mensagem, cfg.abas_palavras_max)))
+
+
+async def consultas(transporte: Transporte, cfg: Config, mensagem: str) -> list[tuple[str, list[float]]]:
+    """``(rótulo, vetor normalizado)`` da mensagem inteira e de cada palavra relevante, num pedido só."""
+    textos = textos_das_consultas(cfg, mensagem)
+    vet = await transporte.embedar(cfg.modelo_embedding, textos)
+    return [("mensagem" if i == 0 else f"palavra: {t}", normalizar(v)) for i, (t, v) in enumerate(zip(textos, vet))]
+
+
+def polaridade(valencia: float) -> str:
+    return "agradável" if valencia > 0.25 else "pesado" if valencia < -0.25 else "morno"
+
+
+def _sentimento(emocao: str | None, valencia: float) -> str:
+    return f"{emocao}, {polaridade(valencia)}" if emocao and emocao != "neutro" else polaridade(valencia)
+
+
+def ativar(cfg: Config, consultas_: list[tuple[str, list[float]]], conceitos: Espaco, memorias: Espaco | None = None) -> list[dict]:
+    """Tudo o que acendeu, com ``ativacao``, ``intensidade`` e ``via`` (de onde veio a maior ativação)."""
+    k, lim, dec = cfg.abas_k, cfg.abas_limiar, cfg.abas_decaimento
+    ac: dict[int, tuple[float, str]] = {}
+    am: dict[int, tuple[float, str]] = {}
+
+    def acender(onde: dict, i: int, a: float, via: str) -> None:
+        if a > onde.get(i, (0.0, ""))[0]:
+            onde[i] = (a, via)
+
+    for rotulo, v in consultas_:
+        for i, s in conceitos.vizinhos(v, k, lim):
+            acender(ac, i, s, rotulo)
+        if memorias:
+            for i, s in memorias.vizinhos(v, k, lim):
+                acender(am, i, s, rotulo)
+    diretos = dict(ac)  # um passo só: quem acendeu pela propagação não propaga
+    for i, (a, _) in sorted(diretos.items()):
+        via = f"vizinho de: {conceitos.itens[i]['palavra']}"
+        for j, s in conceitos.vizinhos_do_item(i, k, lim):
+            acender(ac, j, a * s * dec, via)
+        if memorias:
+            for j, s in memorias.vizinhos(conceitos.vetores[i], k, lim):
+                acender(am, j, a * s * dec, via)
+
+    saida = []
+    for i, (a, via) in ac.items():
+        item = conceitos.itens[i]
+        c = item["carga"]
+        saida.append({"tipo": "conceito", "id": item["palavra"], "texto": item["palavra"], "ativacao": a,
+                      "intensidade": float(c["intensidade"]), "valencia": float(c["valencia"]),
+                      "sentimento": _sentimento(c.get("emocao"), float(c["valencia"])), "via": via})
+    for i, (a, via) in am.items():
+        m = memorias.itens[i]
+        emocoes = m.get("emocoes") or {}
+        saida.append({"tipo": "memoria", "id": m["id"], "texto": m["texto"], "quando": m.get("quando", ""), "ativacao": a,
+                      "intensidade": float(m["intensidade"]), "valencia": float(m["valencia"]),
+                      "sentimento": _sentimento(max(emocoes, key=emocoes.get) if emocoes else None, float(m["valencia"])),
+                      "via": via})
+    return saida
+
+
+def competir(cands: list[dict], n: int = 4) -> list[dict]:
+    """As ``n`` com maior ativação × intensidade afetiva (as de pontuação zero não entram)."""
+    com = [{**c, "pontuacao": c["ativacao"] * c["intensidade"]} for c in cands]
+    com = [c for c in com if c["pontuacao"] > 0]
+    com.sort(key=lambda c: (-c["pontuacao"], c["tipo"], c["id"]))
+    return [{**c, "ativacao": round(c["ativacao"], 4), "pontuacao": round(c["pontuacao"], 4)} for c in com[:n]]
+
+
+async def candidatas(transporte: Transporte, cfg: Config, consultas_: list[tuple[str, list[float]]]) -> list[dict]:
+    espaco, _ = await espaco_de_conceitos(transporte, cfg)
+    return ativar(cfg, consultas_, espaco, await espaco_de_memorias(transporte, cfg))
+
+
+async def abrir_abas(transporte: Transporte, cfg: Config, mensagem: str) -> tuple[list[dict], dict]:
+    """Devolve (abas em foco, resumo para o rastro)."""
+    cons = await consultas(transporte, cfg, mensagem)
+    cands = await candidatas(transporte, cfg, cons)
+    _, sha = await espaco_de_conceitos(transporte, cfg)
+    resumo = {"consultas": [r for r, _ in cons], "acesos": len(cands), "banco_sha256": sha}
+    return competir(cands, cfg.abas_n), resumo
+
+
+# ---------------- painel das abas ----------------
+def estado_da_aba(estado_msg: dict, aba: dict) -> dict:
+    """O mesmo estado do painel da mensagem mais a ideia em foco. Conceito vai só com o nome (o Jev julga a carga no
+    contexto); lembrança vai com texto, valência e intensidade."""
+    if aba["tipo"] == "memoria":
+        foco = {"tipo": "lembranca", "texto": aba["texto"], "valencia": aba["valencia"], "intensidade": aba["intensidade"]}
+    else:
+        foco = {"tipo": "ideia", "texto": aba["texto"]}
+    return {**estado_msg, "ideia_em_foco": foco}
+
+
+async def sentir_abas(transporte: Transporte, cfg: Config, mensagem: str, historico, memorias_resumo: dict,
+                      abas: list[dict]) -> list[tuple[Painel, str]]:
+    """Um painel por aba, todas as chamadas em paralelo."""
+    base = estado_da_mensagem(mensagem, historico, memorias=memorias_resumo)
+    perguntas = perguntas_do_painel("aba", cfg.painel_formato, cfg.instinto_conteudo)
+
+    async def uma(aba: dict) -> tuple[Painel, str]:
+        resp, origem = await consultar(transporte, cfg.modelo_instinto, estado_da_aba(base, aba), perguntas,
+                                       fallback_llm=cfg.fallback_llm, modelo_fallback=cfg.modelo_fallback)
+        return painel_de_respostas(resp), origem
+
+    tarefas = [asyncio.ensure_future(uma(a)) for a in abas]
+    try:
+        return list(await asyncio.gather(*tarefas))
+    except BaseException:
+        for t in tarefas:
+            t.cancel()
+        raise
+
+
+def misturar(painel: Painel, paineis: list[Painel], pesos: list[float], alfa: float) -> Painel:
+    """``(1 - alfa) · mensagem + alfa · média ponderada das abas``, nas escalas e nas distribuições de escolha.
+    Sem abas, devolve o próprio painel da mensagem. O ``cru`` continua sendo o da mensagem."""
+    if not paineis:
+        return painel
+    total = sum(pesos)
+    w = [p / total for p in pesos] if total > 0 else [1 / len(paineis)] * len(paineis)
+
+    def num(campo: str) -> float:
+        media = sum(wi * getattr(p, campo) for wi, p in zip(w, paineis))
+        return (1 - alfa) * getattr(painel, campo) + alfa * media
+
+    def dist(p: Painel, escolha: str, probs: str, chaves) -> dict:
+        d = {k: float(getattr(p, probs).get(k, 0.0)) for k in chaves}
+        soma = sum(d.values())
+        if soma <= 0:
+            return {k: 1.0 if getattr(p, escolha) == k else 0.0 for k in chaves}
+        return {k: v / soma for k, v in d.items()}
+
+    def escolhas(escolha: str, probs: str) -> tuple[str, dict]:
+        chaves = list(dict.fromkeys(k for p in [painel, *paineis] for k in [*getattr(p, probs), getattr(p, escolha)] if k))
+        base = dist(painel, escolha, probs, chaves)
+        das_abas = [dist(p, escolha, probs, chaves) for p in paineis]
+        final = {k: (1 - alfa) * base[k] + alfa * sum(wi * d[k] for wi, d in zip(w, das_abas)) for k in chaves}
+        return max(final, key=final.get), final
+
+    campos = ("ameaca", "raiva", "afeto", "curiosidade", "vergonha", "provocar", "responder_ja", "valencia", "excitacao")
+    mudancas = {c: num(c) for c in campos}
+    ref_chaves = list(REFLEXOS)
+    base = dist(painel, "reflexo", "reflexo_probs", ref_chaves)
+    das = [dist(p, "reflexo", "reflexo_probs", ref_chaves) for p in paineis]
+    ref = {k: (1 - alfa) * base[k] + alfa * sum(wi * d[k] for wi, d in zip(w, das)) for k in ref_chaves}
+    escolhido = max(ref, key=ref.get)
+    mudancas.update(reflexo=escolhido, reflexo_prob=ref[escolhido], reflexo_probs=ref)
+    for escolha, probs in (("emocao", "emocao_probs"), ("intuicao", "intuicao_probs")):
+        if getattr(painel, escolha):
+            mudancas[escolha], mudancas[probs] = escolhas(escolha, probs)
+    return painel.com(**mudancas)
+
+
+async def aquecer(transporte: Transporte, cfg: Config, mensagens: list[str]) -> None:
+    """Embeda de uma vez, em lotes, tudo o que uma bateria vai pedir (banco, memórias, mensagens e palavras): menos
+    pedidos a um modelo gratuito com limite de taxa. O que já está no cache não é pedido de novo."""
+    usa_memorias = cfg.memorias == "ligadas" and (cfg.memorias_busca == "vetorial" or cfg.banco_conceitos)
+    textos: list[str] = []
+    if cfg.banco_conceitos:
+        banco = banco_mod.carregar_banco(cfg.conceitos_id, sintetico_permitido=transporte.sintetico)
+        textos += [i["palavra"] for i in banco.itens]
+    if usa_memorias:
+        textos += [memoria.texto_para_embedar(m) for m in cfg.memorias_banco]
+    if cfg.banco_conceitos:
+        textos += [t for m in mensagens for t in textos_das_consultas(cfg, m)]
+    elif usa_memorias:
+        textos += mensagens
+    if textos:
+        await transporte.embedar(cfg.modelo_embedding, textos)

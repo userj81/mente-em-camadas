@@ -10,6 +10,14 @@ from .config import Config
 from .racional import PAPEL, Rascunho, _interpretar, _personagem, _historico_texto, sistema_com_personagem, sistema_do_racional, SISTEMA
 from .transporte import Transporte
 
+# H11 (pauta afetiva). Só o texto de sistema muda; a versão sem a opção recebe o prompt de antes, byte a byte.
+INSTRUCAO_AFETIVA = (
+    "\nPAUTA AFETIVA: o que você sente (a reação instintiva, em números) decide a pauta. Como uma pessoa tomada por essa "
+    "emoção, selecione, omita, priorize e dê peso aos fatos e aos pontos: o que a emoção puxa vem primeiro e ganha peso; o "
+    "que ela empurra para o fundo pode ficar de fora. A emoção muda a escolha, a ordem e o peso, nunca a verdade: "
+    "continua PROIBIDO inventar fato, aumentar ou alterar número, ou afirmar algo falso ou que você não sabe."
+)
+
 
 def montar_mensagens(mensagem: str, painel_em_texto: str, historico=(), personagem: str | None = None, sistema: str = SISTEMA) -> list[dict]:
     usuario = ""
@@ -23,8 +31,8 @@ def montar_mensagens(mensagem: str, painel_em_texto: str, historico=(), personag
 
 
 async def pensar_informado(transporte: Transporte, cfg: Config, mensagem: str, painel_em_texto: str, historico=()) -> Rascunho:
-    texto = await transporte.chat(
-        cfg.modelo_racional, montar_mensagens(mensagem, painel_em_texto, historico, _personagem(cfg), sistema_do_racional(cfg)),
-        max_tokens=cfg.max_tokens_racional, temperatura=0.4,
-    )
+    msgs = montar_mensagens(mensagem, painel_em_texto, historico, _personagem(cfg), sistema_do_racional(cfg))
+    if cfg.pauta_afetiva:
+        msgs[0]["content"] += INSTRUCAO_AFETIVA
+    texto = await transporte.chat(cfg.modelo_racional, msgs, max_tokens=cfg.max_tokens_racional, temperatura=0.4)
     return _interpretar(texto, cfg.saida_racional)

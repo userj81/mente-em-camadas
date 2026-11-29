@@ -1,0 +1,51 @@
+id = "v6ms-dalva-manaus"
+descricao = "Memória viva sem limite de comprimento, persona simulada Dalva. Base v5s-dalva-manaus; muda a busca de memórias."
+base = "v5s-dalva-manaus"
+muda = ["memorias_busca"]
+controle = "controle-dalva-manaus"
+
+[hipotese]
+hipotese = '''Sem o limite de comprimento, buscar as lembranças por sentido e deixar o Jev escolher acende mais a lembrança certa que a busca por palavra, e a fala resultante é preferida.'''
+fonte = '''docs/sinapses.md; docs/plano-direto.md, entrega 2; docs/estudos/2026-11-28-arquitetura-do-subconsciente-com-jev.md.'''
+metrica = '''Placar do juiz-v3 contra a v5s; taxa de memória relevante no catálogo (gabarito por turno).'''
+confirma = '''O juiz-v3 prefere a versão em 55% ou mais dos pares contra v5s-dalva-manaus, e a taxa de memória relevante sobe 0,10 ou mais.'''
+refuta = '''O juiz-v3 prefere a versão em 45% ou menos dos pares, ou a taxa de memória relevante cai.'''
+contra = "base"
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa_do:juiz-v3"
+op = ">="
+valor = 0.55
+
+[[hipotese.confirma_se]]
+metrica = "delta:taxa_memoria_relevante"
+op = ">="
+valor = 0.1
+
+[[hipotese.refuta_se]]
+metrica = "juiz_taxa_do:juiz-v3"
+op = "<="
+valor = 0.45
+
+[[hipotese.refuta_se]]
+metrica = "delta:taxa_memoria_relevante"
+op = "<"
+valor = 0
+
+[persona]
+id = "dalva-manaus"
+
+[config]
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "nenhum"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+memorias_busca = "vetorial"
+memorias_candidatos = 6
+memorias_limiar = 0.2
+memorias_max = 2
+
+[config.humor]
+ativo = true

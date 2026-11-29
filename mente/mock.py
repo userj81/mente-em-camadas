@@ -7,12 +7,54 @@ perfil neutro. Nada aqui diz se o instinto real vai discordar do racional: só o
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import re
+import unicodedata
 
 from .erros import ErroTransporte
 from .painel import EMOCOES, INTUICOES, PERGUNTAS_SIM_NAO, REFLEXOS
 from .transporte import Transporte, Uso
+
+DIMENSOES_EMBEDDING = 512
+_VAZIAS = set("a o as os um uma de da do das dos e em no na nos nas que com por pra para se me meu minha eu voce ele ela "
+              "foi ser ter mais nao".split())
+
+
+def _tracos(texto: str) -> dict[str, float]:
+    """Palavras (sem acento) e os seus radicais de 5 letras: textos com palavras em comum ficam próximos."""
+    t = unicodedata.normalize("NFD", texto.lower())
+    palavras = re.findall(r"[a-z0-9]+", "".join(c for c in t if unicodedata.category(c) != "Mn"))
+    out: dict[str, float] = {}
+    for p in (x for x in palavras if x not in _VAZIAS):
+        out["p:" + p] = out.get("p:" + p, 0.0) + 1.0
+        if len(p) >= 4:
+            out["r:" + p[:5]] = out.get("r:" + p[:5], 0.0) + 0.7
+    return out
+
+
+def embedding_sintetico(texto: str) -> list[float]:
+    v = [0.0] * DIMENSOES_EMBEDDING
+    for traco, peso in (_tracos(texto) or {"vazio": 1.0}).items():
+        v[int.from_bytes(hashlib.md5(traco.encode()).digest()[:4], "big") % DIMENSOES_EMBEDDING] += peso
+    n = sum(x * x for x in v) ** 0.5
+    return [x / n for x in v]
+
+
+def respostas_do_conceito(palavra: str) -> dict:
+    """Carga afetiva de mentira, determinística, no formato das respostas do Jev (usada também no banco sintético)."""
+    h = hashlib.md5(palavra.encode("utf-8")).digest()
+    chaves = list(EMOCOES)
+    pesos = {k: 1 + h[i] % 7 for i, k in enumerate(chaves)}
+    pesos[chaves[h[7] % len(chaves)]] += 20
+    total = sum(pesos.values())
+    probs = {k: v / total for k, v in pesos.items()}
+    emo = max(probs, key=probs.get)
+    return {
+        "emocao": {"type": "choice", "choice": emo, "probabilities": probs, "confidence": probs[emo]},
+        "valencia": {"type": "score", "score": 4 * h[8] / 255, "confidence": 0.8},
+        "excitacao": {"type": "score", "score": 4 * h[9] / 255, "confidence": 0.8},
+    }
 
 # (palavras-chave, sim/não, valência 1-5, excitação 1-5, reflexo)
 _P = lambda **k: k  # noqa: E731
@@ -81,6 +123,9 @@ def _casar(texto: str, tabela, padrao):
 class TransporteMock(Transporte):
     """``atrasos``: segundos simulados por tipo ("decidir", "racional", "integrador"); ``registro`` guarda as chamadas."""
 
+    arquivo_cache_embeddings = "embeddings-mock.db"  # vetor de mentira nunca vai para o cache dos modelos de verdade
+    sintetico = True
+
     def __init__(self, teto_usd=None, atrasos: dict | None = None, custo_por_chamada: float = 0.0,
                  modelos_indisponiveis: tuple = (), juiz_prefere: str | None = None) -> None:
         super().__init__(teto_usd)
@@ -97,6 +142,10 @@ class TransporteMock(Transporte):
         self.registro.append({"tipo": "decidir", "modelo": modelo, "estado": estado, "perguntas": perguntas})
         await asyncio.sleep(self.atrasos["decidir"])
         self._depois("decisao", modelo, Uso(entrada=0, custo=self.custo_por_chamada))
+        if "memoria" in perguntas:
+            return self._escolher_memoria(estado["mensagem_recebida"], perguntas["memoria"]["criteria"])
+        if "palavra_ou_expressao" in estado:
+            return respostas_do_conceito(estado["palavra_ou_expressao"])
         if "ameaca" not in perguntas:
             raise ValueError("perguntas desconhecidas para o mock")
         if "resposta_candidata" in estado:
@@ -111,7 +160,30 @@ class TransporteMock(Transporte):
                 perfil[k] *= 0.5
         if "carga_emocional_das_memorias" in estado:  # memórias acesas tingem o painel
             perfil["val"] = min(5.0, max(1.0, perfil["val"] + 0.5 * estado["carga_emocional_das_memorias"]))
+        if "ideia_em_foco" in estado:  # a ideia em foco desloca o painel (pela valência dela ou por um valor fixo do texto)
+            foco = estado["ideia_em_foco"]
+            h = hashlib.md5(foco["texto"].encode("utf-8")).digest()
+            desvio = 1.5 * foco["valencia"] if "valencia" in foco else 3 * h[0] / 255 - 1.5
+            perfil["val"] = min(5.0, max(1.0, perfil["val"] + desvio))
+            perfil["exc"] = min(5.0, max(1.0, perfil["exc"] + 2 * h[1] / 255 - 1))
         return self._montar(perfil, perguntas)
+
+    @staticmethod
+    def _escolher_memoria(mensagem: str, criterios: dict) -> dict:
+        """Nota de cada lembrança pelas palavras em comum com a mensagem; "nenhuma" tem um peso fixo."""
+        msg = set(_tracos(mensagem))
+        pesos = {k: 1.0 if k == "nenhuma" else 0.05 + 1.5 * len(msg & set(_tracos(t))) for k, t in criterios.items()}
+        total = sum(pesos.values())
+        probs = {k: v / total for k, v in pesos.items()}
+        escolha = max(probs, key=probs.get)
+        return {"memoria": {"type": "choice", "choice": escolha, "probabilities": probs, "confidence": probs[escolha]}}
+
+    async def _embedar_lote(self, modelo, textos):
+        if modelo in self.modelos_indisponiveis:
+            raise ErroTransporte(f"HTTP 404: no endpoints available for {modelo} (política de dados)")
+        self.registro.append({"tipo": "embedar", "modelo": modelo, "textos": list(textos)})
+        await asyncio.sleep(self.atrasos.get("embedar", 0.0))
+        return [embedding_sintetico(t) for t in textos], Uso(entrada=sum(len(t) for t in textos) // 4)
 
     def _painel(self, mensagem: str) -> dict:
         return self._montar(_casar(mensagem, PERFIS, NEUTRO))

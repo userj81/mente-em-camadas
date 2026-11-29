@@ -1,0 +1,48 @@
+id = "v5a-helena-porto-alegre"
+descricao = "H11, pauta afetiva com a persona simulada Helena. Base v5s-helena-porto-alegre; o que o racional sente decide o que entra na pauta."
+base = "v5s-helena-porto-alegre"
+muda = ["pauta_afetiva"]
+controle = "controle-helena-porto-alegre"
+
+[hipotese]
+hipotese = '''H11: se o que o racional sente (o painel) seleciona, omite, prioriza e pesa os fatos e os pontos da pauta, como numa pessoa sob aquela emoção, a fala nasce mais do sentimento e é preferida, sem afirmar nada falso.'''
+fonte = '''Hipótese do projeto (28/11/2026): hoje o racional recebe o painel com a instrução genérica de levá-lo em conta.'''
+metrica = '''Placar do juiz-v3 contra a v5s; taxa de contradição com o racional; itens na pauta (descritivo). O par contra a v5c (racional cego) também é julgado, sem critério. A invenção dentro da própria pauta não é medida automaticamente: conferir no caderno.'''
+confirma = '''O juiz-v3 prefere a versão em 55% ou mais dos pares contra v5s-helena-porto-alegre, e a taxa de contradição com o racional não sobe mais de 0,05.'''
+refuta = '''O juiz-v3 prefere a versão em 45% ou menos dos pares, ou a taxa de contradição com o racional sobe 0,15 ou mais.'''
+contra = "base"
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa_do:juiz-v3"
+op = ">="
+valor = 0.55
+
+[[hipotese.confirma_se]]
+metrica = "delta:taxa_contradicao_com_o_racional"
+op = "<="
+valor = 0.05
+
+[[hipotese.refuta_se]]
+metrica = "juiz_taxa_do:juiz-v3"
+op = "<="
+valor = 0.45
+
+[[hipotese.refuta_se]]
+metrica = "delta:taxa_contradicao_com_o_racional"
+op = ">="
+valor = 0.15
+
+[persona]
+id = "helena-porto-alegre"
+
+[config]
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "nenhum"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+pauta_afetiva = true
+
+[config.humor]
+ativo = true

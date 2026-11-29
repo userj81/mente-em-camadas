@@ -1,7 +1,9 @@
 """Estimativa de custo de uma rodada ANTES de gastar: tokens × preço.
 
 Os tokens de entrada saem dos prompts reais montados pelo pipeline com o backend mock (caracteres ÷ 3,5, heurística para
-português); os de saída são suposições por papel (``SAIDA``). Os preços vêm de ``precos.toml`` (com a fonte de cada um).
+português); os de saída são suposições por papel (``SAIDA``). Com banco de conceitos, o limiar de ativação é zerado na
+estimativa, para que todas as ``abas_n`` abas sejam contadas em todo turno (teto de chamadas). A rotulagem do banco é
+estimada à parte (``estimar_rotulagem``) e não entra no total da rodada. Os preços vêm de ``precos.toml`` (com a fonte de cada um).
 Modelo sem preço na tabela custa o maior preço conhecido (conservador). Nada aqui chama a rede.
 
 Uso: ``python -m mente.estimativa --versoes a,b --bateria todas --repeticoes 1 --teto 0.50``.
@@ -16,7 +18,7 @@ import json
 import tomllib
 from pathlib import Path
 
-from . import bateria as bat, juiz as juiz_mod, rodada as rod, versoes as vs
+from . import bateria as bat, conceitos, juiz as juiz_mod, rodada as rod, versoes as vs
 from .config import Config
 from .estado import EstadoConversa
 from .mock import TransporteMock
@@ -55,6 +57,8 @@ def _papel(sistema: str) -> str:
 async def _turnos_da_versao(cfg: Config, itens, tab: dict, sensibilidade: bool = False) -> dict:
     """Custo estimado de 1 repetição da bateria nesta versão (sem juiz)."""
     t = TransporteMock()
+    if cfg.banco_conceitos:
+        cfg.abas_limiar = -1e9  # teto: todas as abas em foco em todo turno
     for item in itens:
         estado, hist = EstadoConversa(), []
         for msg in item.turnos:
@@ -62,7 +66,10 @@ async def _turnos_da_versao(cfg: Config, itens, tab: dict, sensibilidade: bool =
             hist += [("outro", msg), ("eu", r.texto_final)]
     custo, sem_preco = 0.0, set()
     for c in t.registro:
-        if c["tipo"] == "decidir":
+        if c["tipo"] == "embedar":
+            e, s, ok = _preco(tab, c["modelo"])
+            custo += _tok(sum(len(x) for x in c["textos"])) * e / 1e6
+        elif c["tipo"] == "decidir":
             ent = _tok(len(json.dumps(c["estado"], ensure_ascii=False)) + len(json.dumps(c["perguntas"], ensure_ascii=False)))
             e, s, ok = _preco(tab, c["modelo"])
             custo += ent * e / 1e6
@@ -77,6 +84,18 @@ async def _turnos_da_versao(cfg: Config, itens, tab: dict, sensibilidade: bool =
         if not ok:
             sem_preco.add(c["modelo"])
     return {"custo": custo, "chamadas": len(t.registro), "sem_preco": sem_preco}
+
+
+def estimar_rotulagem(id_: str = "v1", caminho_precos: str = "precos.toml", modelo: str | None = None) -> dict:
+    """Custo de pedir ao Jev a carga de cada palavra da lista (uma chamada por palavra; só a entrada é cobrada)."""
+    tab = precos(caminho_precos)
+    modelo = modelo or Config().modelo_instinto
+    palavras = conceitos.ler_lista(id_)
+    perguntas = len(json.dumps(conceitos.perguntas(), ensure_ascii=False))
+    tokens = sum(_tok(len(json.dumps(conceitos.estado_da_palavra(p), ensure_ascii=False)) + perguntas) for p in palavras)
+    e, _, ok = _preco(tab, modelo)
+    return {"chamadas": len(palavras), "modelo": modelo, "tokens_de_entrada_estimados": round(tokens),
+            "total_usd": round(tokens * e / 1e6, 5), "modelo_sem_preco_na_tabela": not ok}
 
 
 def estimar(versoes: list[str], bateria: str, repeticoes: int, pares="ambos", juiz_id: "str | list[str] | None" = "juiz-v1", caminho_precos: str = "precos.toml",

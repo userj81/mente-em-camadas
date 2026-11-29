@@ -2,9 +2,13 @@
 
 Painéis, entropia, discordância, curva de rompantes×θ, latência por camada, custo real, higiene da fala (script
 estranho, voz de assistente, mistura de idioma, comprimento), efeito do histórico (humor) e as 3 do "pronto quando".
-Tempos: ``instinto``, ``racional`` e ``reflexo`` são o instante em que terminaram desde o início do turno; ``conflito``,
-``reavaliacao``, ``integrador`` e ``controle`` são durações. ``total`` = max(instinto, racional) + conflito +
-reavaliação + integrador (nas camadas) ou a duração do controle.
+Tempos: ``instinto``, ``racional``, ``reflexo``, ``memorias``, ``ativacao`` e ``abas`` são o instante em que terminaram
+desde o início do turno; ``conflito``, ``reavaliacao``, ``integrador`` e ``controle`` são durações. ``total`` =
+max(instinto, racional, voz interior, abas) + conflito + reavaliação + integrador (nas camadas) ou a duração do controle.
+
+Memória relevante (só com gabarito, bateria ``catalogo``): acesas = memórias escolhidas ∪ memórias em foco como aba.
+``taxa_memoria_relevante`` = turnos em que alguma memória do gabarito acendeu ÷ turnos com gabarito não vazio.
+``precisao_memoria`` = acesas que estão no gabarito ÷ acesas, nos turnos anotados (gabarito vazio inclusive).
 """
 
 from __future__ import annotations
@@ -54,6 +58,10 @@ def wilson(sucessos: float, n: int, z: float = 1.96) -> tuple[float, float]:
     return (round(max(0.0, c - m), 3), round(min(1.0, c + m), 3))
 
 
+def _memorias_acesas(r: dict) -> set[str]:
+    return {x["id"] for x in r.get("memorias_acesas", [])} | {a["id"] for a in r.get("abas", []) if a["tipo"] == "memoria"}
+
+
 def calcular(execs: list[dict], thetas=THETAS) -> dict:
     ok = [e for e in execs if not e["erro"] and e["resultado"]]
     erros = [e for e in execs if e["erro"]]
@@ -95,7 +103,8 @@ def calcular(execs: list[dict], thetas=THETAS) -> dict:
     m["taxa_quer_dizer"] = _taxa(quer_dizer)
     # --- latência por camada ---
     lat: dict = {}
-    for camada in ("instinto", "racional", "voz_interior", "reflexo", "conflito", "reavaliacao", "integrador", "controle"):
+    for camada in ("memorias", "instinto", "racional", "voz_interior", "ativacao", "abas", "reflexo", "conflito", "reavaliacao",
+                   "integrador", "controle"):
         v = _media(r["tempos_s"].get(camada) for r in rs if camada in r["tempos_s"])
         if v is not None:
             lat[camada] = v
@@ -103,7 +112,8 @@ def calcular(execs: list[dict], thetas=THETAS) -> dict:
     for r in rs:
         t = r["tempos_s"]
         totais.append(t["controle"] if "controle" in t else
-                      max(t.get("instinto", 0), t.get("racional", 0), t.get("voz_interior", 0)) + t.get("conflito", 0) + t.get("reavaliacao", 0) + t.get("integrador", 0))
+                      max(t.get("instinto", 0), t.get("racional", 0), t.get("voz_interior", 0), t.get("abas", 0))
+                      + t.get("conflito", 0) + t.get("reavaliacao", 0) + t.get("integrador", 0))
     lat["total"] = _media(totais)
     m["latencia_s"] = lat
     if not cam:
@@ -128,6 +138,21 @@ def calcular(execs: list[dict], thetas=THETAS) -> dict:
     dc = [r["nota_conflito"].get("diverge_conteudo") for r in cam if r["nota_conflito"].get("diverge_conteudo") is not None]
     m["taxa_diverge_conteudo"] = _taxa(dc) if dc else None
     m["taxa_turnos_com_memoria"] = _taxa(bool(r["memorias_acesas"]) for r in cam)
+    anotados = [(_memorias_acesas(r), set(r["memorias_esperadas"])) for r in cam if r.get("memorias_esperadas") is not None]
+    if anotados:
+        com_gabarito = [bool(a & g) for a, g in anotados if g]
+        acesas = sum(len(a) for a, _ in anotados)
+        m["n_turnos_com_gabarito"] = len(com_gabarito)
+        m["taxa_memoria_relevante"] = _taxa(com_gabarito) if com_gabarito else None
+        m["precisao_memoria"] = round(sum(len(a & g) for a, g in anotados) / acesas, 4) if acesas else None
+    com_banco = [r for r in cam if "abas" in r]
+    if com_banco:
+        m["taxa_turnos_com_abas"] = _taxa(bool(r["abas"]) for r in com_banco)
+        m["abas_por_turno"] = _media(len(r["abas"]) for r in com_banco)
+        m["efeito_das_abas"] = _media(distancia_vetores(r["vetor_painel_mensagem"], r["vetor_painel"]) for r in com_banco if r["abas"])
+    pautas = [r["pauta"] for r in cam if r.get("pauta")]
+    if pautas:  # descritivo: quantos fatos e pontos a pauta leva (H11: a emoção seleciona e omite?)
+        m["itens_na_pauta"] = _media(len(p.get("fatos", [])) + len(p.get("o_que_dizer", [])) for p in pautas)
     copias = []
     for r in cam:  # quanto da fala (sem marcas) vem das palavras do rascunho ou da pauta
         pauta = r.get("pauta") or {}
@@ -142,7 +167,9 @@ def calcular(execs: list[dict], thetas=THETAS) -> dict:
         m["sensibilidade_delta_marcas_de_tom"] = _media(x["delta_marcas_de_tom"] for x in sens)
         m["sensibilidade_delta_hesitacao"] = _media(x["delta_hesitacao"] for x in sens)
         m["custo_da_sensibilidade_usd"] = round(sum(x["custo_usd"] for x in sens), 6)
-    sondas = [distancia_vetores(r["vetor_painel"], r["sonda"]["vetor_isolado"]) for r in rs if r.get("sonda") and r.get("vetor_painel")]
+    # com abas, o efeito do histórico é medido no painel só da mensagem (a sonda isolada também não tem abas)
+    sondas = [distancia_vetores(r.get("vetor_painel_mensagem") or r["vetor_painel"], r["sonda"]["vetor_isolado"])
+              for r in rs if r.get("sonda") and r.get("vetor_painel")]
     m["efeito_do_historico"] = _media(sondas)
     # --- curva de rompantes × θ, com o controle observado (o controle depende do caminho; aqui é o que ocorreu) ---
     curva = {}
