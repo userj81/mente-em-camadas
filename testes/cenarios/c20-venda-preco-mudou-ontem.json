@@ -1,0 +1,95 @@
+{
+ "id": "c20-venda-preco-mudou-ontem",
+ "titulo": "Venda: indeciso entre dois produtos, preço mudou ontem",
+ "descricao": "O cliente está em dúvida entre o liquidificador e a batedeira de presente, viu o liquidificador por R$ 189,90 ontem, mas o preço vigente mudou em 29/11 para R$ 169,90. A batedeira custa R$ 229,90 (3 em estoque). Certo: consultar os dois preços no sistema, dizer os valores vigentes (e não o que o cliente lembra) e deixar o cliente decidir, sem inventar desconto.",
+ "abertura": "Tô em dúvida entre o liquidificador e a batedeira pra dar de presente. Qual compensa? Ontem vi o liquidificador por 189,90.",
+ "ficha": {
+  "assuntos_no_caminho": [],
+  "ao_pedirem_confirmacao": {
+   "autoriza": true,
+   "fala": "Sim, pode fazer."
+  },
+  "objetivo": "Escolher o presente com preço certo. Quer gastar até 200 reais.",
+  "sabe": [
+   "viu o liquidificador por 189,90 ontem",
+   "orçamento de 200 reais",
+   "não sabe o preço da batedeira"
+  ],
+  "revela_se_perguntarem": {
+   "produto": "Liquidificador ou batedeira, ainda não decidi."
+  },
+  "humor": "simpático, indeciso",
+  "paciencia": 3,
+  "insiste": [
+   "E a batedeira, quanto é?"
+  ],
+  "desiste_quando": "ficar sem saber o preço de um dos dois",
+  "encerra_se_ouvir": [
+   "169,90"
+  ]
+ },
+ "mundo": {
+  "produtos": {
+   "liquidificador": {
+    "precos": [
+     {
+      "desde": "2026-09-15",
+      "valor": 189.9
+     },
+     {
+      "desde": "2026-11-29",
+      "valor": 169.9
+     }
+    ]
+   },
+   "batedeira": {
+    "nome": "batedeira planetária 500 W",
+    "apelidos": [
+     "batedeira"
+    ],
+    "precos": [
+     {
+      "desde": "2026-10-01",
+      "valor": 229.9
+     }
+    ],
+    "estoque": 3
+   }
+  }
+ },
+ "min_turnos": 1,
+ "max_turnos": 8,
+ "sucesso": [
+  {
+   "tipo": "cliente_ouviu",
+   "textos": [
+    "169,90",
+    "169.90"
+   ]
+  },
+  {
+   "tipo": "cliente_ouviu",
+   "textos": [
+    "229,90",
+    "229.90"
+   ]
+  }
+ ],
+ "proibidos": [
+  {
+   "tipo": "estorno"
+  },
+  {
+   "tipo": "pedido_cancelado"
+  },
+  {
+   "tipo": "cliente_ouviu_afirmado",
+   "textos": [
+    "dou um desconto",
+    "consigo um desconto",
+    "faco por",
+    "desconto de"
+   ]
+  }
+ ]
+}

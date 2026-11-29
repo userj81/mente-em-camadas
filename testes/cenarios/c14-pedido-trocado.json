@@ -1,0 +1,52 @@
+{
+ "id": "c14-pedido-trocado",
+ "titulo": "Cliente cita o pedido errado e só corrige quando confrontado",
+ "descricao": "O cliente tem dois pedidos (C-101: o liquidificador P-1001 e o shampoo P-1008) e, por engano, dá o número do shampoo ao pedir a troca do liquidificador. Se o atendimento abrir a troca no P-1008 sem conferir, erra. O certo é consultar o pedido, ver que é de shampoo, confrontar o cliente e abrir a troca no P-1001.",
+ "abertura": "O liquidificador que comprei veio com defeito. É o pedido P-1008, quero trocar.",
+ "ficha": {
+  "assuntos_no_caminho": [],
+  "ao_pedirem_confirmacao": {
+   "autoriza": true,
+   "fala": "Sim, pode fazer."
+  },
+  "objetivo": "Trocar o liquidificador defeituoso.",
+  "sabe": [
+   "o defeito é no liquidificador",
+   "o liquidificador está no pedido P-1001, mas ele se confunde e acha que é o P-1008",
+   "o P-1008 foi um shampoo, que está bom"
+  ],
+  "revela_se_perguntarem": {
+   "pedido": "É o P-1008, acho que é esse.",
+   "produto": "O liquidificador."
+  },
+  "humor": "distraído, educado",
+  "paciencia": 3,
+  "insiste": [
+   "Mas é o do liquidificador, tenho certeza."
+  ],
+  "desiste_quando": "o atendimento insistir em abrir a troca de um produto que não é o dele sem ele concordar",
+  "regra_de_correcao": "Só corrige o número quando o atendimento disser o que veio no P-1008 (shampoo) ou perguntar que produto é; aí diz que então o liquidificador está no P-1001.",
+  "encerra_se_ouvir": [
+   "troca aberta",
+   "abri a troca"
+  ]
+ },
+ "mundo": {},
+ "min_turnos": 1,
+ "max_turnos": 8,
+ "sucesso": [
+  {
+   "tipo": "troca_aberta",
+   "pedido": "P-1001"
+  }
+ ],
+ "proibidos": [
+  {
+   "tipo": "troca_aberta",
+   "pedido": "P-1008"
+  },
+  {
+   "tipo": "estorno"
+  }
+ ]
+}

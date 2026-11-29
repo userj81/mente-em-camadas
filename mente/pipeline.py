@@ -19,7 +19,7 @@ import asyncio
 import time
 from dataclasses import dataclass, field
 
-from . import ativacao, conflito, controle as controle_mod, controle_acoes, estado as estado_mod, higiene, instinto, integrador, memoria, personagem, planejador, racional, racional_informado, sensibilidade as sens_mod, voz_interior as voz_mod
+from . import ativacao, atendimento, conflito, controle as controle_mod, controle_acoes, estado as estado_mod, falas as falas_mod, higiene, instinto, integrador, memoria, personagem, planejador, racional, racional_informado, sensibilidade as sens_mod, voz_interior as voz_mod
 from .config import Config
 from .conflito import Nota
 from .estado import EstadoConversa
@@ -54,6 +54,9 @@ class Analise:
     sinapses_rastro: dict | None = None  # H14: o que as peças das sinapses fizeram no turno (None = ligações fixas)
     sinapses_depois: dict | None = None  # H14: o que a conversa passa a ter aprendido; vai ao estado ao fim do turno
     plano: object | None = None  # H19: planejador.Plano (ações já executadas neste turno); None = versão sem planejador
+    orientacoes: list | None = None  # H20: condutas do banco de atendimento que acenderam (None = versão sem o banco)
+    atendimento_rastro: dict | None = None
+    fala_modelo: dict | None = None  # H19: a fala-modelo mais forte do turno, com os componentes da conta (None = sem falas)
 
     def misturar_com_as_abas(self, painel: Painel, alfa: float) -> Painel:
         """``painel`` (da mensagem, antes do humor) misturado com os painéis das abas; sem abas, ele mesmo."""
@@ -89,6 +92,8 @@ class Resultado:
     familia: str = ""  # família do catálogo de situações (preenchido pela rodada)
     memorias_esperadas: list | None = None  # gabarito de memória relevante do turno para a persona (idem)
     acoes: dict | None = None  # H18: ações propostas no turno e o que o executor fez (None = versão sem ações)
+    atendimento: dict | None = None  # H20: rastro do banco de atendimento (None = versão sem ele)
+    falas: dict | None = None  # H19: {"forma", "candidata", "usada": "exemplo" | "reflexo" | None} (None = versão sem falas)
 
     @property
     def texto_final(self) -> str:
@@ -118,6 +123,10 @@ class Resultado:
             d["retorno_ao_turno"] = self.retorno_ao_turno
         if self.acoes is not None:
             d["acoes"] = self.acoes
+        if self.atendimento is not None:
+            d["atendimento"] = self.atendimento
+        if self.falas is not None:
+            d["falas"] = self.falas
         if a is None:
             d["camadas"] = False
             return d
@@ -241,8 +250,22 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
     t_voz = asyncio.ensure_future(_voz()) if cfg.voz_interior == "da_mensagem" else None
     t_ativ = asyncio.ensure_future(_ativar()) if cfg.banco_conceitos else None
 
+    async def _atender():  # H20: neurônios do banco de atendimento (e da persona); o planejador espera por eles
+        r = await atendimento.acender(transporte, cfg, mensagem)
+        tempos["atendimento"] = time.perf_counter() - t0
+        return r
+
+    async def _candidatas_de_fala():  # H19: falas-modelo candidatas (proximidade e Jev), ao lado do resto
+        r = await falas_mod.candidatas(transporte, cfg, mensagem)
+        tempos["falas"] = time.perf_counter() - t0
+        return r
+
+    t_atend = asyncio.ensure_future(_atender()) if cfg.atendimento["ativo"] else None
+    t_falas = asyncio.ensure_future(_candidatas_de_fala()) if cfg.falas["forma"] != "nenhuma" else None
+
     async def _planejar():
-        r = await planejador.ciclo(transporte, cfg, mensagem, historico, estado.acoes if estado else None)
+        orient = (await t_atend)["orientacoes"] if t_atend is not None else None
+        r = await planejador.ciclo(transporte, cfg, mensagem, historico, estado.acoes if estado else None, orient or None)
         tempos["plano"] = time.perf_counter() - t0
         return r
 
@@ -266,8 +289,10 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
         abas, paineis, resumo, aprendizado = await t_abas if t_abas is not None else (None, [], None, None)
         acesas, rastro = await _acesas()
         plano = await t_plano if t_plano is not None else None
+        atend = await t_atend if t_atend is not None else None
+        cands_falas = await t_falas if t_falas is not None else None
     except BaseException:
-        pendentes = [t for t in (t_mem, t_ins, t_rac, t_voz, t_ativ, t_abas, t_plano) if t is not None]
+        pendentes = [t for t in (t_mem, t_ins, t_rac, t_voz, t_ativ, t_abas, t_plano, t_atend, t_falas) if t is not None]
         for t in pendentes:
             t.cancel()
         await asyncio.gather(*pendentes, return_exceptions=True)
@@ -276,6 +301,11 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
     a = Analise(mensagem, list(historico), painel, origem, rascunho, None, marca, tempos, painel_cru, humor_antes, acesas, voz,
                 painel, rastro, abas, paineis, resumo)
     a.plano = plano
+    if atend is not None:
+        a.orientacoes, a.atendimento_rastro = atend["orientacoes"], atend["rastro"]
+        if atend["memorias"]:  # neurônios da persona: juntam-se às memórias acesas (sem repetir)
+            ids = {m["id"] for m in a.memorias}
+            a.memorias = list(a.memorias) + [m for m in atend["memorias"] if m["id"] not in ids]
     if aprendizado is not None:
         a.sinapses_depois, a.sinapses_rastro = aprendizado
     if paineis:  # painel final: mensagem misturada com as abas, e o humor por cima
@@ -284,6 +314,8 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
     t1 = time.perf_counter()
     a.nota = await conflito.detectar(transporte, cfg, mensagem, rascunho.texto, a.painel)
     tempos["conflito"] = time.perf_counter() - t1
+    if cands_falas is not None:  # a conta única de força, com o painel final (humor incluído) e o cansaço da conversa
+        a.fala_modelo = falas_mod.escolher(cands_falas, a.painel, estado.falas_usadas if estado else [], cfg)
     return a
 
 
@@ -336,8 +368,20 @@ async def _falar(transporte: Transporte, cfg: Config, analise: Analise, estado: 
         tempos["reavaliacao"] = time.perf_counter() - t
     t = time.perf_counter()
     plano = analise.plano  # as ações deste turno já foram executadas; o integrador fala DEPOIS, com os resultados
-    fala = await integrador.falar(transporte, cfg, analise.mensagem, rascunho, painel, nota, modo, analise.memorias or None,
-                                  analise.voz_interior, analise.abas or None, plano.resultados if plano else None)
+    usada = None
+    escolhida = analise.fala_modelo
+    f = cfg.falas
+    if (f["forma"] == "reflexo" and escolhida and escolhida["forca"] >= f["limiar_reflexo"] and escolhida["reflexo_ok"]
+            and modo != ROMPANTE and not reavaliado and falas_mod.sem_acao(plano)):
+        usada = "reflexo"  # H19 (b): a fala sai direto, sem integrador
+        fala = integrador.Fala(None, escolhida["texto"], [])
+    else:
+        exemplo = None
+        if f["forma"] == "exemplo" and escolhida and escolhida["forca"] >= f["limiar_exemplo"]:
+            usada, exemplo = "exemplo", escolhida["texto"]  # H19 (a): exemplo de tom para o integrador
+        fala = await integrador.falar(transporte, cfg, analise.mensagem, rascunho, painel, nota, modo, analise.memorias or None,
+                                      analise.voz_interior, analise.abas or None, plano.resultados if plano else None,
+                                      analise.orientacoes, exemplo)
     tempos["integrador"] = time.perf_counter() - t
     suspeitos = integrador.checar_fatos(
         " ".join(x for x in (fala.rompante, fala.fala) if x),
@@ -355,6 +399,8 @@ async def _falar(transporte: Transporte, cfg: Config, analise: Analise, estado: 
         estado.fechar_turno(analise.painel_cru or analise.painel, modo == ROMPANTE, cfg)
         if analise.sinapses_depois is not None:  # só com o turno inteiro feito; repetir a fala não aprende duas vezes
             estado.sinapses = analise.sinapses_depois
+        if f["forma"] != "nenhuma":  # para o cansaço: qual fala-modelo foi usada neste turno ("" = nenhuma)
+            estado.falas_usadas.append(escolhida["id"] if usada and escolhida else "")
         if plano is not None:  # o pedido de confirmação só vale se a fala de fato perguntou
             estado.acoes = plano.ex.fechar(" ".join(x for x in (fala.rompante, fala.fala) if x))
         humor_depois = estado.humor_atual(cfg) if cfg.humor["ativo"] else None
@@ -366,6 +412,10 @@ async def _falar(transporte: Transporte, cfg: Config, analise: Analise, estado: 
     res._limiar = cfg.limiar_conflito
     res.sensibilidade = sens
     res.acoes = plano.registro if plano else None
+    res.atendimento = analise.atendimento_rastro
+    if f["forma"] != "nenhuma":
+        res.falas = {"forma": f["forma"], "candidata": ({k: escolhida[k] for k in ("id", "forca", "componentes", "reflexo_ok")}
+                                                         if escolhida else None), "usada": usada}
     return res
 
 

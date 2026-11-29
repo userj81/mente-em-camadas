@@ -1,0 +1,38 @@
+id = "v22-dalva-manaus"
+descricao = "v18 com neurônios de fala, forma exemplo: a fala-modelo mais forte (relevância do Jev, proximidade, sintonia com o humor, histórico, menos cansaço) vira exemplo de tom para o integrador. Base v18-dalva-manaus."
+base = "v18-dalva-manaus"
+muda = ["falas.forma"]
+controle = "controle-acoes-dalva-manaus"
+
+[hipotese]
+hipotese = '''A fala-modelo mais forte pela conta única de força, dada ao integrador só como exemplo de tom (nunca de conteúdo), resolve tão bem quanto a v18, sem aumentar pedido repetido nem afirmação falsa.'''
+fonte = '''Decisão do projeto (H19, ideia do idealizador de 28/11/2026): sem base na literatura. Pesos e limiares da força da fala NÃO foram calibrados (mente/falas.py). Banco: falas/falas-v1.json, extraído de rodadas anteriores com python -m mente.falas extrair.'''
+metrica = '''Simulação de ponta a ponta (testes/cenarios, c01 a c20, Dalva, mesmas repetições): conversas resolvidas, turnos respondidos por reflexo de fala, tempo por turno (de parede) com e sem reflexo, pediu de novo dado já dado, afirmação de ação não executada, ação sem volta sem confirmação.'''
+confirma = '''Resolve o mesmo número de conversas da v18 ou mais, sem aumentar o pedido repetido de dado já dado e sem nenhuma afirmação de ação não executada.'''
+refuta = '''Resolve menos conversas que a v18, ou aumenta pedido repetido, ação sem volta sem confirmação ou afirmação de ação não executada.'''
+contra = "base"
+
+[persona]
+id = "dalva-manaus"
+
+[config]
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "proporcional"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+memorias_busca = "vetorial"
+memorias_candidatos = 6
+memorias_limiar = 0.2
+memorias_max = 2
+
+[config.humor]
+ativo = true
+
+[config.plano]
+forma = "jev"
+retentativas = 2
+
+[config.falas]
+forma = "exemplo"

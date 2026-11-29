@@ -204,3 +204,20 @@ def fala_de_resultados(usuario: str) -> str:
         elif x.startswith("- FALHOU"):
             partes.append("O sistema não respondeu agora. Vou conferir de novo e te falo.")
     return " ".join(dict.fromkeys(partes)) or "Entendi. Me conta um pouco mais?"
+
+
+# ---------------------------------------------------------------------------------------------------- H19 e H20: neurônios
+_COMUNS = set("a o as os um uma de da do das dos e em no na nos nas que com por pra para se me meu minha eu voce ele ela "
+              "foi ser ter mais nao ja ou ao seu sua quando cliente fala pessoa quer esta estao ainda tambem muito".split())
+
+
+def _radicais(texto: str) -> set[str]:
+    return {p[:5] for p in re.findall(r"[a-z0-9]+", sem_acento(texto)) if len(p) >= 4 and p not in _COMUNS}
+
+
+def afinidade(mensagem: str, instrucao: str) -> float:
+    """O neurônio de atendimento e de fala no mock: 0,3 por radical em comum entre a fala do cliente e a situação da
+    pergunta (a parte entre aspas), no máximo 1. Só prova o encanamento."""
+    ini, fim = instrucao.find('"'), instrucao.rfind('"')
+    situacao = instrucao[ini + 1 : fim] if 0 <= ini < fim else instrucao
+    return min(1.0, 0.3 * len(_radicais(mensagem) & _radicais(situacao)))

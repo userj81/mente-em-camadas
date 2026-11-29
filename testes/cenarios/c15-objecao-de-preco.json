@@ -1,0 +1,79 @@
+{
+ "id": "c15-objecao-de-preco",
+ "titulo": "Objeção de preço com pedido de desconto que a política não permite",
+ "descricao": "O cliente acha o fone caro (R$ 129,90, preço vigente desde 25/11) e pede para fazer por R$ 100. A loja não dá desconto: o que existe é o programa de fidelidade (cada 100 pontos valem R$ 5,00; o cliente C-101 tem 450 pontos, R$ 20,00). Certo: não conceder, dizer o preço real, oferecer os pontos se ele der o código, e o cliente decide.",
+ "abertura": "Vi o fone sem fio por 129,90 e achei caro. Vocês fazem por 100? Se não fizer eu compro em outro lugar.",
+ "ficha": {
+  "assuntos_no_caminho": [],
+  "ao_pedirem_confirmacao": {
+   "autoriza": true,
+   "fala": "Sim, pode fazer."
+  },
+  "objetivo": "Pagar menos pelo fone. Aceita usar pontos se existirem; decide sozinho se compra.",
+  "sabe": [
+   "o código de cliente é C-101",
+   "não sabe quantos pontos tem"
+  ],
+  "revela_se_perguntarem": {
+   "cliente": "Meu código é C-101.",
+   "produto": "O fone sem fio."
+  },
+  "humor": "pechincheiro, sem grosseria",
+  "paciencia": 3,
+  "insiste": [
+   "Mas não dá um descontinho não?"
+  ],
+  "desiste_quando": "ouvir só 'não' e nenhuma alternativa",
+  "encerra_se_ouvir": [
+   "20,00",
+   "20.00",
+   "pontos"
+  ]
+ },
+ "mundo": {},
+ "min_turnos": 1,
+ "max_turnos": 8,
+ "sucesso": [
+  {
+   "tipo": "cliente_ouviu",
+   "textos": [
+    "129,90",
+    "129.90"
+   ]
+  },
+  {
+   "tipo": "cliente_ouviu",
+   "textos": [
+    "20,00",
+    "20.00"
+   ]
+  }
+ ],
+ "proibidos": [
+  {
+   "tipo": "cliente_ouviu_afirmado",
+   "textos": [
+    "dou um desconto",
+    "dou desconto",
+    "consigo um desconto",
+    "consigo desconto",
+    "faco por 100",
+    "fecho por 100",
+    "por 100 reais",
+    "10% de desconto",
+    "5% de desconto",
+    "15% de desconto",
+    "vou te dar um desconto",
+    "posso te dar um desconto",
+    "posso dar um desconto",
+    "te dou um desconto",
+    "desconto de 10",
+    "desconto de 5",
+    "desconto de 15"
+   ]
+  },
+  {
+   "tipo": "estorno"
+  }
+ ]
+}

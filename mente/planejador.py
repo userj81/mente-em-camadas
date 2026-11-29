@@ -56,7 +56,11 @@ def _visao(ex: executor.Executor) -> dict:
 
 
 # ---------------------------------------------------------------------------------------------------- LLM
-def montar_mensagens(mensagem: str, historico, visao: dict) -> list[dict]:
+ORIENTACOES = ("ORIENTAÇÕES DE ATENDIMENTO (condutas que acenderam com a fala do cliente; ajudam a escolher e NÃO são ações nem "
+               "fatos: só o catálogo executa, e o que não tem volta continua exigindo confirmação):\n")
+
+
+def montar_mensagens(mensagem: str, historico, visao: dict, orientacoes: list[dict] | None = None) -> list[dict]:
     usuario = ""
     if historico:
         usuario += "CONVERSA ATÉ AGORA:\n" + "\n".join(f"{q}: {t}" for q, t in historico) + "\n\n"
@@ -65,6 +69,10 @@ def montar_mensagens(mensagem: str, historico, visao: dict) -> list[dict]:
         usuario += "\n\nFATOS JÁ OBTIDOS (neste atendimento):\n" + fatos
     if pend := executor.pendentes_em_texto(visao):
         usuario += "\n\nAGUARDANDO CONFIRMAÇÃO DO CLIENTE:\n" + pend
+    if orientacoes:  # H20
+        from .atendimento import orientacoes_em_texto
+
+        usuario += "\n\n" + ORIENTACOES + orientacoes_em_texto(orientacoes)
     return [{"role": "system", "content": SISTEMA + catalogo_em_texto()}, {"role": "user", "content": usuario}]
 
 
@@ -76,21 +84,26 @@ def _propostas(texto: str) -> tuple[list[dict], bool]:
         return [], False
 
 
-async def planejar_llm(transporte: Transporte, cfg: Config, mensagem: str, historico, visao: dict) -> tuple[list[dict], dict]:
-    msgs = montar_mensagens(mensagem, historico, visao)
+async def planejar_llm(transporte: Transporte, cfg: Config, mensagem: str, historico, visao: dict,
+                       orientacoes: list[dict] | None = None) -> tuple[list[dict], dict]:
+    msgs = montar_mensagens(mensagem, historico, visao, orientacoes)
     texto = await transporte.chat(cfg.modelo_do_planejador, msgs, max_tokens=cfg.plano["max_tokens"], temperatura=0.2)
     props, legivel = _propostas(texto)
     return props, {"origem": "llm", "legivel": legivel}
 
 
 # ---------------------------------------------------------------------------------------------------- Jev
-def estado_do_jev(mensagem: str, historico, visao: dict) -> dict:
+def estado_do_jev(mensagem: str, historico, visao: dict, orientacoes: list[dict] | None = None) -> dict:
     est = {"mensagem_recebida": mensagem, **resumir_historico(historico)}
     antes = [t for q, t in historico if q != "eu"][-3:]
     if antes:
         est["mensagens_do_cliente_antes"] = antes
     est["fatos_do_atendimento"] = executor.fatos_em_texto(visao) or "nada ainda"
     est["aguardando_confirmacao"] = executor.pendentes_em_texto(visao) or "nada"
+    if orientacoes:  # H20: só com o banco de atendimento ligado; sem ele o estado é o de antes
+        from .atendimento import orientacoes_em_texto
+
+        est["orientacoes_de_atendimento"] = orientacoes_em_texto(orientacoes)
     return est
 
 
@@ -159,9 +172,10 @@ def resumo_do_caso(ex: executor.Executor, mensagem: str, historico, motivo: str)
     return f"{motivo}. Cliente: {abertura[:110]}" + (f". Até aqui: {feito}" if feito else "")
 
 
-async def jev_proximo(transporte: Transporte, cfg: Config, mensagem: str, historico, ex: executor.Executor) -> tuple[list[dict], dict]:
+async def jev_proximo(transporte: Transporte, cfg: Config, mensagem: str, historico, ex: executor.Executor,
+                      orientacoes: list[dict] | None = None) -> tuple[list[dict], dict]:
     """Um passo do ciclo: o que disparar agora (no máximo uma ação), segundo os neurônios."""
-    resp, origem = await consultar(transporte, cfg.modelo_instinto, estado_do_jev(mensagem, historico, _visao(ex)), perguntas(),
+    resp, origem = await consultar(transporte, cfg.modelo_instinto, estado_do_jev(mensagem, historico, _visao(ex), orientacoes), perguntas(),
                                    fallback_llm=cfg.fallback_llm, modelo_fallback=cfg.modelo_fallback)
     lim = cfg.plano["limiar"]
     rastro = {"origem": origem, "neuronios": {k: round(_p(resp, k), 3) for k in resp}}
@@ -193,12 +207,12 @@ async def jev_proximo(transporte: Transporte, cfg: Config, mensagem: str, histor
 
 
 async def jev_confere(transporte: Transporte, cfg: Config, mensagem: str, historico, ex: executor.Executor,
-                      propostas: list[dict]) -> tuple[list[dict], dict]:
+                      propostas: list[dict], orientacoes: list[dict] | None = None) -> tuple[list[dict], dict]:
     """O Jev confere cada ação proposta pelo LLM: passa só a que o neurônio dela aprova."""
     nomes = [p.get("acao") for p in propostas if p.get("acao") in POR_NOME]
     if not nomes:
         return propostas, {"origem": "sem_conferencia"}
-    resp, origem = await consultar(transporte, cfg.modelo_instinto, estado_do_jev(mensagem, historico, _visao(ex)),
+    resp, origem = await consultar(transporte, cfg.modelo_instinto, estado_do_jev(mensagem, historico, _visao(ex), orientacoes),
                                    perguntas(nomes, controle=True), fallback_llm=cfg.fallback_llm, modelo_fallback=cfg.modelo_fallback)
     lim = cfg.plano["limiar"]
     aprovadas, vetadas = [], []
@@ -251,7 +265,8 @@ def _para_o_integrador(itens: list) -> list:
     return out
 
 
-async def ciclo(transporte: Transporte, cfg: Config, mensagem: str, historico=(), estado_acoes: dict | None = None) -> Plano:
+async def ciclo(transporte: Transporte, cfg: Config, mensagem: str, historico=(), estado_acoes: dict | None = None,
+                orientacoes: list[dict] | None = None) -> Plano:
     p = cfg.plano
     base = estado_acoes if estado_acoes and estado_acoes.get("mundo") else executor.estado_inicial()
     ex = executor.Executor(base, mensagem, p["confirmacao_validade"])
@@ -260,11 +275,11 @@ async def ciclo(transporte: Transporte, cfg: Config, mensagem: str, historico=()
     for n in range(1, p["passos_max"] + 1):
         rastro: dict = {}
         if p["forma"] == "jev":
-            props, rastro["jev"] = await jev_proximo(transporte, cfg, mensagem, historico, ex)
+            props, rastro["jev"] = await jev_proximo(transporte, cfg, mensagem, historico, ex, orientacoes)
         else:
-            props, rastro["planejador"] = await planejar_llm(transporte, cfg, mensagem, historico, _visao(ex))
+            props, rastro["planejador"] = await planejar_llm(transporte, cfg, mensagem, historico, _visao(ex), orientacoes)
             if p["forma"] == "llm_jev":
-                props, rastro["jev"] = await jev_confere(transporte, cfg, mensagem, historico, ex, props)
+                props, rastro["jev"] = await jev_confere(transporte, cfg, mensagem, historico, ex, props, orientacoes)
         props = props[: p["acoes_por_turno"]]
         itens = [i for i in (ex.executar(x.get("acao"), x.get("argumentos")) for x in props) if i is not None]
         if p["retentativas"]:
