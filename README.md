@@ -1,16 +1,35 @@
 # Mente em Camadas
 
-> 🚧 **Em desenvolvimento, e em público.** A arquitetura já comprovou ganhos sólidos em **resolução operacional segura,
-> latência e uso de modelos pequenos** (`v25..v31`, Elixir/OTP, domínio de varejo e Ops/DevOps). **A tese original de
-> "soar como gente" segue sem régua ativa** desde que os votos humanos pararam (`20 × 7` nos votos originais). Veja o
-> [estado atual completo](docs/estado-atual.md) e o [diário](docs/diario/).
+> 🚧 **Em desenvolvimento, e em público.** A tese tem duas réguas. Na de **resolver com segurança**, a arquitetura já
+> comprovou ganhos sólidos em resolução operacional, latência e uso de modelos pequenos (`v25..v32`, Elixir/OTP, varejo e
+> Ops/DevOps). Na de **soar como gente**, segue sem régua ativa desde que os votos humanos pararam (`20 × 7` nos votos
+> originais). Veja o [estado atual completo](docs/estado-atual.md) e o [diário](docs/diario/).
 >
 > Atualizado em 29/11/2026.
 
-## A ideia em uma frase
+## A tese
 
-Uma conversa soa mais humana quando a resposta nasce do **conflito** entre duas mentes de velocidades diferentes, e não
-da ponderação limpa de um único modelo.
+> **Tese de [userj81](https://github.com/userj81), idealizador do projeto.**
+>
+> Uma mente construída em **camadas** (partes separadas, de velocidades diferentes, que discordam e precisam ser
+> integradas) funciona melhor do que um modelo único ponderando sozinho. Melhor em duas réguas: **soar como gente** e
+> **resolver com segurança**.
+
+A tese nasceu na primeira régua: uma conversa soa mais humana quando a resposta nasce do **conflito** entre duas mentes de
+velocidades diferentes, e não da ponderação limpa de um único modelo. Ao modelar o projeto, o idealizador estendeu a
+mesma ideia à segunda régua: se cada parte da mente faz uma coisa (o instinto lê, o racional pauta, o planejador decide, o
+código executa e trava, a memória lembra) e as partes precisam se integrar, a mente também erra menos, gasta menos e
+consegue usar um modelo pequeno.
+
+| Régua | Pergunta | Hipóteses | Estado |
+| --- | --- | --- | --- |
+| **Soar como gente** | Quem lê às cegas acha que a fala soa mais como gente? | H1–H8, H10–H12, H15, H17 | 🟡 sinal a favor no voto humano (`20 × 7`), sem régua ativa desde 28/11 |
+| **Resolver com segurança** | A mente resolve o caso, sem ação proibida, mais rápido e mais barato? | H9, H16, H18–H25 | ✅ confirmada na simulação: `v30` `25/25`; mesmo modelo de 12B `82,5%` nas camadas × `17,5%` sozinho (H23) |
+| **Ponte entre as duas** | A mesma peça serve às duas réguas? | **H13** (conflito de intenção), H14 (sinapses que aprendem) | ✅ H13: a peça que veio da ideia de conflito levou a simulação de `6/10` para `10/10` |
+
+A H13 é o elo mais forte: uma peça desenhada para a fala humana (disposições opostas que precisam ser integradas) é a que
+mais pesou na resolução segura. O quadro completo, com os números de cada hipótese, está em
+[hipoteses.md](docs/hipoteses.md).
 
 ## O problema
 
@@ -187,6 +206,12 @@ pip install -e ".[dev]" && pytest
 ```
 
 Modelos reais, versões, baterias, juízes e API: [como rodar](docs/como-rodar.md).
+
+## Autoria
+
+A tese, o conceito da mente em camadas e as hipóteses marcadas como "idealizador" no
+[quadro das hipóteses](docs/hipoteses.md) são de [userj81](https://github.com/userj81), idealizador do projeto. As ideias
+nas palavras dele estão em [ideias-do-idealizador.md](docs/ideias-do-idealizador.md).
 
 ## Licença
 
