@@ -26,14 +26,18 @@ Duas frentes trabalham neste repositório ao mesmo tempo. Para não haver confli
 - [`modelos-3d.md`](modelos-3d.md): rostos 3D prontos, o que escolher e a ordem de trabalho.
 - [`ponte_3d.py`](ponte_3d.py): unidades de ação para os 52 blendshapes do ARKit e a linha do tempo de um turno.
 - [`fase-2-ver-o-rosto.md`](fase-2-ver-o-rosto.md): fase 2, a mente lê o rosto de quem fala pela câmera (registrada, não iniciada).
-- Testes: 21. `pytest bancada/face_e_voz`
+- [`voz-do-mac.md`](voz-do-mac.md): o que a voz do sistema obedece, medido, e o laço pedido × medido.
+- [`voz_mac.py`](voz_mac.py): prosódia calculada para comandos da voz do sistema.
+- Testes: 28. `pytest bancada/face_e_voz`
 
 ## Estado
 
-29/11/2026: estudo 1 e modelo de referência prontos. Nada calibrado ainda; os números são propostas.
+29/11/2026 · **foco: fase 1.** A fase 2 está só documentada.
 
-Próximos passos, na ordem:
+Fase 1, rosto 3D e voz em tempo real:
 
-1. Passar os painéis das rodadas já gravadas pelo modelo e ver quais músculos acendem em cada situação (F1, sem custo).
-2. Renderizar a face a partir das unidades de ação e medir com detector aberto (F2, F3, sem custo).
-3. Voz: gerar, medir tom, volume e ritmo, e ajustar os pesos (F4, F6; depende de teto de gasto).
+- Feito: estudo, modelo de expressão, ponte para os 52 blendshapes, voz do sistema com tom, ritmo, melodia e volume.
+- Falta: página com o rosto 3D recebendo os quadros; boca movendo com o áudio; ligação com o cérebro a cada mensagem.
+- Nada calibrado na face ainda; na voz, o laço pedido × medido está em `voz-do-mac.md`.
+
+Fase 2, a mente lê o rosto de quem fala: registrada em `fase-2-ver-o-rosto.md`, começa depois da fase 1.
