@@ -163,10 +163,10 @@ um cancelamento sem volta executado com um "tá bom, espero".
   Ligando a ponte online do motor **Elixir/OTP** ([`elixir_mente/`](elixir_mente/README.md), `0,092 ms` em 50.000 conceitos
   + `:dets`), a **`v30`** cravou **25/25 (100%)** em todos os cenários (`c01..c20` + 5 inéditos `c21..c25`, onde foi mais
   barata que o modelo único).
-- **Modelo pequeno no cérebro em camadas (`v31`, H23 — simetria total `12B × 12B`):** em 3 repetições (`21 × 21` conversas
-  difíceis `c14..c20`), `mistral-nemo` 12B sozinho (`controle-acoes-nemo`) colapsou para **3/21 (14%, 15 "um momento")**;
-  o **mesmo 12B** dentro do nosso cérebro (`v31`) saltou para **16/21 (76%, 0 "um momento")** — ganho de **+62 pp (5,3×)**,
-  superando até `minimax-m3` sozinho (`52%`).
+- **Modelo pequeno no cérebro em camadas (`v31`, H23 — simetria total `12B × 12B`):** nas 3 personas × 3 repetições
+  (`63 × 63` conversas difíceis `c14..c20`), `mistral-nemo` 12B sozinho (`controle-acoes-nemo`) fez **11/63 (17,5%, 6
+  proibidos, 44 "um momento")**; o **mesmo 12B** dentro do nosso cérebro (`v31`) fez **52/63 (82,5%, 0 proibidos, 2 "um
+  momento")** — ganho de **+65 pp (4,7×)**. Só na Dalva, o placar foi 16/21 × 3/21.
 - **Ablação anti-overfitting (`v32`, sem `_acao_complementar`) e isolamento de `H14`**
   ([diário de rigor](docs/diario/2026-11-29-rigor-h14-h18-h23.md)): nos 5 inéditos `c21..c25` (3 reps = 45 conv.), a `v32`
   pura fez **15/15 (100%)** em **1,60 turno/conv.** (**7,6 s** de conversa total = 2× mais rápida e mais barata que o modelo
