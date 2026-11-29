@@ -45,6 +45,10 @@ PREFIXO_RASCUNHO = (
     "mensagem recebida: "
 )
 
+PREFIXO_ABA = (
+    "Considere que, ao receber a mensagem, a pessoa está com a ideia do campo 'ideia_em_foco' na cabeça: "
+)
+
 
 # Formato "choice_score" (estudo, classe 2): uma emoção dominante (Choice) e escalas contínuas (Score) no lugar de
 # sete sim/não em lote, que o Jev tende a inflar.
@@ -86,6 +90,7 @@ def perguntas_do_painel(alvo: str = "mensagem", formato: str = "sim_nao", conteu
     ``conteudo=True`` acrescenta a escolha de intuição de conteúdo (H3).
     ``alvo="mensagem"``: o estado emocional de quem RECEBE a mensagem (instinto).
     ``alvo="rascunho"``: as mesmas perguntas sobre quem ESCREVEU o rascunho (detector de conflito, cego ao painel).
+    ``alvo="aba"``: as mesmas perguntas sobre quem recebe a mensagem com uma ideia ou lembrança em foco.
     """
     if formato == "choice_score":
         q: dict = {
@@ -128,9 +133,10 @@ def perguntas_do_painel(alvo: str = "mensagem", formato: str = "sim_nao", conteu
             "instructions": "Qual é a primeira resposta intuitiva, em termos de conteúdo (o que fazer com a mensagem), de quem a recebe?",
             "criteria": dict(INTUICOES),
         }
-    if alvo == "rascunho":
+    prefixo = {"rascunho": PREFIXO_RASCUNHO, "aba": PREFIXO_ABA}.get(alvo)
+    if prefixo:
         for item in q.values():
-            item["instructions"] = PREFIXO_RASCUNHO + item["instructions"]
+            item["instructions"] = prefixo + item["instructions"]
     return q
 
 

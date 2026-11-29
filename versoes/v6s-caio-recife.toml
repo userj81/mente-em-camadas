@@ -1,0 +1,64 @@
+id = "v6s-caio-recife"
+descricao = "Sinapses sem limite de comprimento, persona simulada Caio. Base v6-caio-recife; muda o limite de comprimento. Comparada com v6ms-caio-recife, que isola o banco de conceitos."
+base = "v6-caio-recife"
+muda = ["limite_comprimento"]
+controle = "controle-caio-recife"
+
+[hipotese]
+hipotese = '''Sem o limite de comprimento, o banco de conceitos (abas em foco no painel e na fala) produz uma reação preferida à da memória viva sozinha, com o mesmo comprimento livre.'''
+fonte = '''docs/sinapses.md; docs/plano-direto.md, entrega 2; docs/estudos/2026-11-28-arquitetura-do-subconsciente-com-jev.md; docs/v2-banco-de-conceitos.md.'''
+metrica = '''Placar do juiz-v3 contra a v6ms; turnos com abas; taxa de memória relevante.'''
+confirma = '''O juiz-v3 prefere a versão em 55% ou mais dos pares contra v6ms-caio-recife, há abas em metade ou mais dos turnos e a taxa de memória relevante sobe 0,05 ou mais.'''
+refuta = '''O juiz-v3 prefere a versão em 45% ou menos dos pares contra v6ms-caio-recife.'''
+contra = "base"
+compara_com = "v6ms-caio-recife"
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa_do:juiz-v3"
+op = ">="
+valor = 0.55
+contra = "v6ms-caio-recife"
+
+[[hipotese.confirma_se]]
+metrica = "taxa_turnos_com_abas"
+op = ">="
+valor = 0.5
+contra = "v6ms-caio-recife"
+
+[[hipotese.confirma_se]]
+metrica = "delta:taxa_memoria_relevante"
+op = ">="
+valor = 0.05
+contra = "v6ms-caio-recife"
+
+[[hipotese.refuta_se]]
+metrica = "juiz_taxa_do:juiz-v3"
+op = "<="
+valor = 0.45
+contra = "v6ms-caio-recife"
+
+[persona]
+id = "caio-recife"
+
+[config]
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "nenhum"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+memorias_busca = "vetorial"
+memorias_candidatos = 6
+memorias_limiar = 0.2
+memorias_max = 2
+banco_conceitos = true
+conceitos_id = "v1"
+abas_k = 5
+abas_decaimento = 0.5
+abas_limiar = 1.5
+abas_n = 4
+abas_palavras_max = 12
+alfa_abas = 0.4
+
+[config.humor]
+ativo = true

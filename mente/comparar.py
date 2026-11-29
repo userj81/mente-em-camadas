@@ -44,6 +44,9 @@ def _valor(metrica: str, dono: str, contra: str, planos: dict, con, rid: str):
     if metrica == "juiz_taxa":
         p = metricas.placar(con, rid, dono, contra)
         return p["taxa_a"] if p else None
+    if metrica.startswith("juiz_taxa_do:"):  # só os votos de um juiz
+        p = metricas.placar(con, rid, dono, contra, juiz=metrica.split(":", 1)[1])
+        return p["taxa_a"] if p else None
     if metrica in ("juiz_taxa_consenso", "juiz_taxa_equilibrado"):  # Etapa 0: só pares em que os juízes concordam / de tamanho parecido
         p = metricas.placar(con, rid, dono, contra, filtro=metrica.rsplit("_", 1)[1])
         return p["taxa_a"] if p else None
@@ -70,8 +73,9 @@ def veredito(con, rid: str, dono: str, contra: str, planos: dict) -> dict:
     def avaliar(crits):
         out = []
         for c in crits:
-            # critério com ``contra = "base" | "controle"`` vale contra essa versão; sem a chave, vale contra o par comparado
-            alvo = {"base": v_.base, "controle": v_.controle}.get(c.get("contra"), contra)
+            # critério com ``contra = "base" | "controle" | <id de versão>`` vale contra essa versão; sem a chave, contra o par
+            pedido = c.get("contra")
+            alvo = {"base": v_.base, "controle": v_.controle}.get(pedido, pedido or contra)
             if alvo not in planos and alvo in na_rodada:
                 planos[alvo] = _achatar(metricas.metricas_da_rodada(con, rid, alvo))
             obs = _valor(c["metrica"], dono, alvo, planos, con, rid) if alvo in na_rodada else None
@@ -111,8 +115,9 @@ def comparar(a: str, b: str, rodada: str | None = None, con=None) -> dict:
         ver = None
         for dono, contra in ((a, b), (b, a)):
             v_ = vs.carregar(dono)
-            # a ficha diz contra quem vale: padrão a base; ``contra = "controle"`` na [hipotese] manda comparar com o controle
-            alvo = v_.controle if v_.hipotese.get("contra") == "controle" else v_.base
+            # a ficha diz contra quem vale: padrão a base; ``contra = "controle"`` na [hipotese] manda comparar com o
+            # controle, e ``compara_com = <id>`` com outra versão (quando a base não é quem isola o efeito)
+            alvo = v_.hipotese.get("compara_com") or (v_.controle if v_.hipotese.get("contra") == "controle" else v_.base)
             if alvo == contra:
                 ver = veredito(con, rid, dono, contra, {a: pa, b: pb})
                 break

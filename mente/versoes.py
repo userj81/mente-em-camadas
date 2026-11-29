@@ -3,8 +3,9 @@
 Uma versão fecha modelos, θ, cortes, formato do painel, fórmula de urgência, reavaliação, humor, cegueira do racional,
 persona e o que mais houver em ``Config``, e traz a ficha de hipótese (escrita ANTES de rodar). Regras:
 
-- versão existente nunca é sobrescrita: o hash de cada arquivo (mais o da persona que ele usa) fica em
-  ``versoes/REGISTRO.json``; mudar um arquivo registrado dá ``VersaoAlterada``. Mudança = versão nova (outro id);
+- versão existente nunca é sobrescrita: o hash de cada arquivo (mais o da persona que ele usa e, com banco de
+  conceitos, o da lista de conceitos) fica em ``versoes/REGISTRO.json``; mudar um arquivo registrado dá
+  ``VersaoAlterada``. Mudança = versão nova (outro id);
 - a ficha de hipótese é obrigatória (hipótese, fonte, métrica, confirma, refuta, contra, muda);
 - a API só roda versões que existem; criar versão é escrever o arquivo.
 """
@@ -18,6 +19,7 @@ import tomllib
 from dataclasses import dataclass, field, fields
 from pathlib import Path
 
+from .conceitos import caminho_lista
 from .config import Config
 from .erros import ErroMente
 from .personagem import carregar_persona, pasta_personas
@@ -62,10 +64,10 @@ class Versao:
                 "sha256": self.sha256}
 
 
-def _hash(id_: str, bruto: bytes, persona: str) -> str:
+def _hash(id_: str, bruto: bytes, persona: str, conceitos: str = "") -> str:
     h = hashlib.sha256(bruto)
-    if persona:
-        arq = pasta_personas() / f"{persona}.json"
+    arquivos = ([pasta_personas() / f"{persona}.json"] if persona else []) + ([caminho_lista(conceitos)] if conceitos else [])
+    for arq in arquivos:
         h.update(arq.read_bytes() if arq.is_file() else b"")
     return h.hexdigest()
 
@@ -133,7 +135,7 @@ def carregar(id_: str) -> Versao:
     validar_ficha(id_, hipotese)
     persona = dados.get("persona", {}).get("id", "")
     cfg = montar_config(dados)
-    sha = _hash(id_, bruto, persona)
+    sha = _hash(id_, bruto, persona, cfg.conceitos_id if cfg.banco_conceitos else "")
     reg = _ler_registro()
     if id_ in reg and reg[id_] != sha:
         raise VersaoAlterada(f"a versão {id_} já foi registrada e o arquivo mudou; crie uma versão nova com outro id")

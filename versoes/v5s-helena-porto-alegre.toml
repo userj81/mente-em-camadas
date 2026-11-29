@@ -1,0 +1,45 @@
+id = "v5s-helena-porto-alegre"
+descricao = "Pauta com a persona simulada Helena, sem limite de comprimento. Base v5-helena-porto-alegre; muda o limite de comprimento."
+base = "v5-helena-porto-alegre"
+muda = ["limite_comprimento"]
+controle = "controle-helena-porto-alegre"
+
+[hipotese]
+hipotese = '''Sem o limite proporcional de palavras, a versão em camadas com pauta deixa de falar curto demais: o juiz a prefere à v5-helena-porto-alegre e ela empata ou vence o controle com a mesma persona.'''
+fonte = '''Suspeita levantada em 28/11/2026, depois das rodadas com o juiz-v3: nas personas as camadas perdem do controle, e o limite_comprimento = proporcional é uma causa candidata.'''
+metrica = '''Placar do juiz-v3 contra a v5 e contra o controle; comprimento médio da fala.'''
+confirma = '''O juiz-v3 prefere a versão em 55% ou mais dos pares contra v5-helena-porto-alegre e em 50% ou mais contra controle-helena-porto-alegre.'''
+refuta = '''O juiz-v3 prefere a versão em 45% ou menos dos pares contra v5-helena-porto-alegre.'''
+contra = "base"
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa_do:juiz-v3"
+op = ">="
+valor = 0.55
+contra = "base"
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa_do:juiz-v3"
+op = ">="
+valor = 0.5
+contra = "controle"
+
+[[hipotese.refuta_se]]
+metrica = "juiz_taxa_do:juiz-v3"
+op = "<="
+valor = 0.45
+contra = "base"
+
+[persona]
+id = "helena-porto-alegre"
+
+[config]
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "nenhum"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+
+[config.humor]
+ativo = true

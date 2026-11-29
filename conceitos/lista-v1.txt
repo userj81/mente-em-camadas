@@ -1,0 +1,523 @@
+# Banco de conceitos v1: palavras e expressões do português do Brasil, escritas para este projeto
+# (não derivadas de ANEW nem de outro léxico publicado). Uma por linha; linhas com "#" são comentários.
+# A lista é imutável depois de usada numa versão: mudança = lista v2.
+
+# emoção
+alegria
+tristeza
+raiva
+medo
+vergonha
+orgulho
+saudade
+carinho
+ansiedade
+alívio
+esperança
+frustração
+decepção
+ciúme
+inveja
+gratidão
+culpa
+remorso
+solidão
+tédio
+euforia
+calma
+paz
+nojo
+surpresa
+susto
+pavor
+irritação
+mágoa
+ressentimento
+ternura
+compaixão
+pena
+empolgação
+desânimo
+melancolia
+nervosismo
+insegurança
+confiança
+admiração
+desprezo
+indignação
+constrangimento
+curiosidade
+encantamento
+angústia
+desespero
+satisfação
+aflição
+coragem
+
+# relações
+família
+mãe
+pai
+filho
+filha
+irmão
+irmã
+avó
+avô
+neto
+sobrinho
+marido
+esposa
+namoro
+casamento
+separação
+amigo
+amizade
+vizinho
+colega
+parceria
+abraço
+beijo
+conselho
+segredo
+traição
+mentira
+promessa
+perdão
+reconciliação
+briga em casa
+ciúme do namorado
+sogra
+padrinho
+colo
+saudade de casa
+conversa franca
+apoio
+rejeição
+acolhimento
+companhia
+distância
+reencontro
+visita
+cuidado
+lealdade
+intimidade
+respeito
+convivência
+almoço em família
+
+# trabalho
+trabalho
+emprego
+chefe
+patrão
+equipe
+reunião
+prazo
+meta
+cobrança
+hora extra
+folga
+férias
+salário
+contrato
+demissão
+desemprego
+promoção
+entrevista
+currículo
+estágio
+aprendiz
+supervisor
+gerente
+escritório
+balcão
+turno
+plantão
+expediente
+tarefa
+relatório
+planilha
+sistema travado
+computador
+e-mail
+mensagem urgente
+sobrecarga
+esgotamento
+reconhecimento
+elogio do chefe
+bronca
+erro no serviço
+retrabalho
+capacitação
+curso
+concurso
+aposentadoria
+carteira assinada
+bico
+freela
+patrimônio da empresa
+
+# atendimento
+cliente
+atendimento
+fila
+espera
+protocolo
+reclamação
+troca
+devolução
+reembolso
+garantia
+defeito
+atraso na entrega
+pedido errado
+produto quebrado
+nota fiscal
+orçamento
+preço
+desconto
+promoção da loja
+estoque
+falta de estoque
+entrega
+frete
+rastreio
+cancelamento
+cobrança indevida
+fatura
+suporte
+chat
+telefone mudo
+mensagem sem resposta
+gerência
+ouvidoria
+procon
+avaliação
+nota baixa
+nota alta
+cliente irritado
+cliente confuso
+pedido impossível
+solução
+explicação
+paciência
+grosseria
+ofensa
+ameaça de processo
+fidelidade
+recomendação
+indicação
+senha esquecida
+
+# corpo
+corpo
+cansaço
+sono
+insônia
+fome
+sede
+dor
+dor de cabeça
+dor nas costas
+febre
+gripe
+doença
+remédio
+hospital
+consulta
+exame
+cirurgia
+internação
+vacina
+alergia
+enjoo
+tontura
+choro
+riso
+gargalhada
+suor
+arrepio
+aperto no peito
+nó na garganta
+coração disparado
+respiração
+suspiro
+tremedeira
+fraqueza
+energia
+disposição
+exercício
+corrida
+caminhada
+alimentação
+dieta
+peso
+gravidez
+parto
+velhice
+saúde
+terapia
+descanso
+ressaca
+machucado
+
+# casa
+casa
+lar
+quarto
+cozinha
+sala
+banheiro
+quintal
+varanda
+telhado
+parede
+porta
+janela
+chave
+aluguel
+mudança
+reforma
+obra
+construção
+goteira
+enchente
+chuva
+alagamento
+rio
+calor
+frio
+sombra
+rede
+sofá
+cama
+geladeira
+fogão
+panela
+café
+comida caseira
+feira
+mercado
+limpeza
+bagunça
+conserto
+vazamento
+falta de luz
+falta de água
+vizinhança
+bairro
+rua
+ônibus
+trânsito
+cachorro
+gato
+jardim
+
+# dinheiro
+dinheiro
+dívida
+empréstimo
+juros
+banco
+conta
+boleto
+cartão de crédito
+limite estourado
+nome sujo
+economia
+poupança
+investimento
+prejuízo
+lucro
+salário atrasado
+conta atrasada
+aperto no fim do mês
+bolso vazio
+gasto
+compra
+parcela
+prestação
+financiamento
+troco
+caixa
+pix
+transferência
+cobrador
+herança
+aposta
+sorte grande
+prêmio
+bônus
+aumento
+inflação
+carestia
+liquidação
+pechincha
+esmola
+doação
+ajuda financeira
+mesada
+imposto
+multa
+golpe
+roubo
+fraude
+cofrinho
+fartura
+
+# perda
+perda
+morte
+luto
+velório
+enterro
+despedida
+adeus
+falecimento
+acidente
+desaparecimento
+ausência
+vazio
+cadeira vazia
+foto antiga
+lembrança
+memória
+nunca mais
+fim
+término
+divórcio
+abandono
+partida
+exílio
+ruína
+destruição
+incêndio
+perdi tudo
+falência
+reprovação
+fracasso
+derrota
+sonho adiado
+oportunidade perdida
+tempo perdido
+arrependimento
+choro escondido
+silêncio pesado
+quarto vazio
+animal de estimação que morreu
+amizade que acabou
+emprego perdido
+saúde perdida
+objeto roubado
+casa levada
+infância
+passado
+doença grave
+diagnóstico ruim
+má notícia
+pesadelo
+
+# conquista
+conquista
+vitória
+sucesso
+aprovação
+formatura
+diploma
+passei na prova
+primeiro lugar
+medalha
+troféu
+aplauso
+parabéns
+comemoração
+festa
+brinde
+meta batida
+sonho realizado
+casa própria
+carro novo
+primeiro emprego
+nascimento
+bebê
+noivado
+viagem
+descoberta
+recomeço
+superação
+volta por cima
+elogio sincero
+agradecimento
+homenagem
+presente
+notícia boa
+sorte
+milagre
+bênção
+fé
+esforço recompensado
+trabalho bem feito
+talento
+criatividade
+independência
+liberdade
+convite
+reconhecimento público
+amor correspondido
+cura
+alta do hospital
+dever cumprido
+fim de semana livre
+
+# conflito
+conflito
+briga
+discussão
+grito
+xingamento
+insulto
+humilhação
+deboche
+ironia
+sarcasmo
+provocação
+desafio
+disputa
+competição
+acusação
+calúnia
+fofoca
+intriga
+injustiça
+preconceito
+discriminação
+violência
+agressão
+tapa
+empurrão
+intimidação
+chantagem
+ameaça
+perseguição
+vingança
+rancor
+teimosia
+birra
+cara fechada
+gelo
+bloqueio
+ignorar
+interrupção
+desrespeito
+arrogância
+autoritarismo
+mandar calar a boca
+bater a porta
+dedo na cara
+pedido de desculpa
+trégua
+mal-entendido
+climão
+duvidar
+cobrar satisfação

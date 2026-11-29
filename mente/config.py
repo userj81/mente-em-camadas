@@ -28,6 +28,8 @@ OPCOES = {
     "saida_racional": ("rascunho", "pauta"),
     "cacoetes": ("regras", "nenhum"),
     "voz_interior": ("nenhuma", "do_painel", "da_mensagem"),
+    "memorias_busca": ("palavra", "vetorial"),
+    "memoria_uso": ("informar", "transferir"),
 }
 
 
@@ -79,6 +81,25 @@ class Config:
     memorias: str = "desligadas"  # "ligadas": memórias acesas entram no instinto e no integrador
     memorias_top_k: int = 3
     memorias_banco: list = field(default_factory=list)
+    # H12: "informar" mostra as lembranças como contexto; "transferir" faz a lembrança colorir a leitura da mensagem
+    memoria_uso: str = "informar"
+    # H11: o que o racional sente (o painel) seleciona, omite, prioriza e pesa a pauta; nunca autoriza inventar
+    pauta_afetiva: bool = False
+    # memória viva: "vetorial" busca por sentido (embeddings) e o Jev escolhe, entre os candidatos, as que importam
+    memorias_busca: str = "palavra"
+    memorias_candidatos: int = 6  # vizinhas por cosseno levadas ao Jev
+    memorias_limiar: float = 0.20  # nota mínima do Jev (pergunta de escolha: as notas somam 1 com a opção "nenhuma")
+    memorias_max: int = 2  # no máximo tantas passam
+    modelo_embedding: str = field(default_factory=lambda: _env("MENTE_MODELO_EMBEDDING", "nvidia/nemotron-3.5-embed-1b:free"))
+    # banco de conceitos: a mensagem acende conceitos e memórias vizinhas; as abas em foco entram no painel e na fala
+    banco_conceitos: bool = False
+    conceitos_id: str = "v1"  # conceitos/lista-<id>.txt e conceitos/conceitos-<id>.json
+    abas_k: int = 5  # vizinhos por consulta (mensagem, cada palavra e cada conceito aceso)
+    abas_decaimento: float = 0.5  # fator da propagação de um passo
+    abas_limiar: float = 1.5  # similaridade mínima, em desvios-padrão acima da média (a escala do cosseno varia por modelo)
+    abas_n: int = 4  # abas em foco
+    abas_palavras_max: int = 12  # palavras relevantes da mensagem que acendem conceitos
+    alfa_abas: float = 0.4  # peso das abas no painel final
     conhecimento: str = "livre"  # H8: "limitado" = a persona define o que sabe e o que não sabe (racional, integrador e controle recebem a fronteira)
     persona_conhecimento: dict = field(default_factory=dict)  # {"sabe", "nao_sabe"} da persona
     saida_racional: str = "rascunho"  # "pauta": o racional entrega fatos e pontos (sem frases prontas) e o integrador escreve a fala
@@ -97,6 +118,18 @@ class Config:
         for nome, validos in OPCOES.items():
             if getattr(self, nome) not in validos:
                 raise ValueError(f"{nome}={getattr(self, nome)!r} inválido; use um de {validos}")
+        if not 0.0 <= self.alfa_abas <= 1.0:
+            raise ValueError(f"alfa_abas={self.alfa_abas!r} fora de 0 a 1")
+        if min(self.memorias_candidatos, self.memorias_max, self.abas_k, self.abas_n) < 1:
+            raise ValueError("memorias_candidatos, memorias_max, abas_k e abas_n devem ser >= 1")
+        if self.banco_conceitos and self.modo_geracao != "camadas":
+            raise ValueError("banco_conceitos só vale no modo em camadas")
+        if self.memoria_uso == "transferir" and self.modo_geracao != "camadas":
+            raise ValueError("memoria_uso = transferir só vale no modo em camadas")
+        if self.pauta_afetiva and not (self.modo_geracao == "camadas" and self.racional_ve_painel
+                                       and self.saida_racional == "pauta" and self.reavaliacao == "desligada"):
+            # a revisão por conflito reescreveria a pauta sem o painel e misturaria os dois efeitos
+            raise ValueError("pauta_afetiva exige camadas, racional_ve_painel, saida_racional = pauta e reavaliacao desligada")
 
     @property
     def modelo_do_controle(self) -> str:

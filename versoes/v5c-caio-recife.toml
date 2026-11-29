@@ -1,0 +1,37 @@
+id = "v5c-caio-recife"
+descricao = "Racional cego com a persona simulada Caio. Base v5s-caio-recife; o racional deixa de ver o painel."
+base = "v5s-caio-recife"
+muda = ["racional_ve_painel"]
+controle = "controle-caio-recife"
+
+[hipotese]
+hipotese = '''O racional cego (o sentimento não passa pela razão; quem o expressa é o integrador) produz uma pauta mais neutra, e a fala resultante é preferida à da v5s, em que o racional vê o painel.'''
+fonte = '''Princípio do racional cego do conceito; as versões com persona ligaram racional_ve_painel desde a v4.'''
+metrica = '''Placar do juiz-v3 contra a v5s; itens na pauta e cópia do racional (descritivos). Serve também de referência para a v5a.'''
+confirma = '''O juiz-v3 prefere a versão em 55% ou mais dos pares contra v5s-caio-recife.'''
+refuta = '''O juiz-v3 prefere a versão em 45% ou menos dos pares contra v5s-caio-recife.'''
+contra = "base"
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa_do:juiz-v3"
+op = ">="
+valor = 0.55
+
+[[hipotese.refuta_se]]
+metrica = "juiz_taxa_do:juiz-v3"
+op = "<="
+valor = 0.45
+
+[persona]
+id = "caio-recife"
+
+[config]
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "nenhum"
+racional_ve_painel = false
+saida_racional = "pauta"
+cacoetes = "nenhum"
+
+[config.humor]
+ativo = true

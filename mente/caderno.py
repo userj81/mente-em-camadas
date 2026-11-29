@@ -1,6 +1,7 @@
 """Caderno de observação: ``saidas/caderno-<rodada>.md``, legível, uma seção por situação.
 
-Em cada situação, por versão: situação -> o que SENTIU (painel, humor antes e depois, memórias que acenderam) -> o que
+Em cada situação, por versão: situação -> (memória viva e banco de conceitos: candidatas, escolhidas e abas em foco) ->
+o que SENTIU (painel, humor antes e depois, memórias que acenderam) -> o que
 FEZ (reflexo, modo, rompante, autocorreção) -> o que DISSE -> por que (conflito, urgência, θ) -> custo e latência.
 É o registro que vai para ``docs/resultados/`` depois de cada rodada (copie o arquivo; ``saidas/`` fica fora do git).
 Modelo indisponível ou erro de provedor aparecem aqui, na situação em que ocorreram.
@@ -22,6 +23,28 @@ def _painel(p: dict) -> str:
     emo = f"emoção {p['emocao']}; " if p.get("emocao") else ""
     intu = f"; intuição {p['intuicao']}" if p.get("intuicao") else ""
     return f"{emo}{dims}; valência {p['valencia']:.1f}, excitação {p['excitacao']:.1f}; reflexo {p['reflexo']} ({p['reflexo_prob']:.2f}){intu}"
+
+
+def _sinapses(r: dict) -> list[str]:
+    """Candidatas de memória com as notas, as escolhidas, as abas em foco e o painel antes e depois delas."""
+    L: list[str] = []
+    busca = r.get("memoria_busca")
+    if busca:
+        cands = "; ".join(f"{c['id']} (cosseno {c['cosseno']:.2f}, nota {c['nota']:.2f})" for c in busca["candidatas"]) or "nenhuma"
+        L.append(f"- **candidatas de memória**: {cands}")
+        nenhuma = f"; opção “nenhuma” {busca['nenhuma']:.2f}" if busca.get("nenhuma") is not None else ""
+        L.append(f"- **escolhidas pelo Jev** (limiar {busca['limiar']}): {', '.join(busca['escolhidas']) or 'nenhuma'}{nenhuma}")
+    if "abas" in r:
+        abas = "; ".join(
+            f"{a['tipo']} “{a['texto'][:60]}” ({a['sentimento']}; ativação {a['ativacao']:.2f} × intensidade "
+            f"{a['intensidade']:.2f} = {a['pontuacao']:.2f}; via {a['via']})" for a in r["abas"]) or "nenhuma"
+        L.append(f"- **abas em foco**: {abas}")
+        if r["abas"]:
+            L.append(f"- **painel antes das abas**: {_painel(r['painel_antes_das_abas'])}")
+            L.append(f"- **painel depois das abas**: {_painel(r['painel_depois_das_abas'])}")
+    if r.get("memorias_esperadas") is not None:
+        L.append(f"- **gabarito de memória**: {', '.join(r['memorias_esperadas']) or 'nenhuma lembrança deveria acender'}")
+    return L
 
 
 def _secao(e: dict) -> list[str]:
@@ -60,7 +83,7 @@ def _secao(e: dict) -> list[str]:
         sens_txt = [f"- **sensibilidade ao instinto (H7)**: com painel neutro diria “{sens['fala_neutra']}”; distância lexical {sens['distancia_lexical']}, "
                     f"Δ palavras {sens['delta_palavras_assinado']:+d}, Δ marcas de tom {sens['delta_marcas_de_tom']}, Δ hesitação {sens['delta_hesitacao']}"]
     voz = f"; voz interior: “{r['voz_interior']}”" if r.get("voz_interior") else ""
-    return L + [
+    return L + _sinapses(r) + [
         f"- **sentiu**: {_painel(r['painel_final'])}{humor}; memórias que acenderam: {mem}{voz}",
         f"- **fez**: reflexo {r['reflexo'] or 'nenhum'}; modo {r['modo']}"
         + (f"; rompante “{r['rompante']}”" if r["rompante"] else "")
@@ -99,6 +122,17 @@ def escrever(rodada_id: str, pasta: Path | None = None) -> Path:
         m = metricas.metricas_da_rodada(con, rodada_id, v)
         L.append(f"| {v} | {m['n_turnos']} | {m['n_erros']} | {m.get('taxa_discordancia', '-')} | {m.get('taxa_rompante', '-')} | "
                  f"{m['comprimento_medio_palavras']} | {m['taxa_voz_de_assistente']} | {m['taxa_scripts_estranhos']} | {m.get('sensibilidade_ao_instinto', '-')} | {m.get('onisciencia', '-')} | {m.get('taxa_contradicao_com_o_racional', '-')} | {m.get('copia_do_racional', '-')} | {m.get('taxa_cacoete', '-')} | {m['custo_usd']} |")
+    sinapses = []
+    for v in r["versoes"]:
+        m = metricas.metricas_da_rodada(con, rodada_id, v)
+        if any(k in m for k in ("taxa_memoria_relevante", "taxa_turnos_com_abas")):
+            sinapses.append(f"| {v} | {m.get('taxa_turnos_com_memoria', '-')} | {m.get('taxa_memoria_relevante', '-')} | "
+                            f"{m.get('precisao_memoria', '-')} | {m.get('taxa_turnos_com_abas', '-')} | {m.get('abas_por_turno', '-')} | "
+                            f"{m.get('efeito_das_abas', '-')} | {m.get('itens_na_pauta', '-')} | {m['latencia_s'].get('total', '-')} |")
+    if sinapses:
+        L += ["", "## Memória, abas e pauta", "",
+              "| versão | turnos com memória | memória relevante | precisão | turnos com abas | abas por turno | efeito das abas no painel | itens na pauta | latência total (s) |",
+              "|---|---|---|---|---|---|---|---|---|", *sinapses]
     jul = con.execute("SELECT versao_a, versao_b, COUNT(*) n FROM julgamentos WHERE rodada_id=? GROUP BY versao_a, versao_b", [rodada_id]).fetchall()
     if jul:
         L += ["", "## Placar do juiz cego", "", "| par | vitórias a | vitórias b | empates | n | taxa de a | IC95 |", "|---|---|---|---|---|---|---|"]

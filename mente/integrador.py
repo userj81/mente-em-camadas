@@ -78,12 +78,39 @@ def limite_de_palavras(painel: Painel, comprimento: dict) -> int:
     return round(hi - (hi - lo) * min(1.0, max(0.0, intensidade)))
 
 
+NOME_DA_LEMBRANCA = 60  # caracteres do texto de uma lembrança em foco que chegam ao integrador
+
+
+def transferencia_em_texto(memorias: list[dict]) -> str:
+    """H12: a lembrança acesa como disposição que muda a leitura da intenção; não é verdade sobre o outro nem assunto."""
+    linhas = "\n".join(f"- Isso te lembra ({m['quando']}): {m['texto']}" for m in memorias)
+    return ("TRANSFERÊNCIA (a mensagem acendeu em você o que está abaixo. Isso é uma DISPOSIÇÃO: muda como você lê a "
+            "intenção desta mensagem, com desconfiança, defensividade ou afeto, de forma levemente desproporcional, como "
+            "quem reage um pouco ao que já viveu. NÃO é uma verdade sobre a outra pessoa: não invente fatos sobre ela nem "
+            "lhe atribua ato, fala ou intenção como se fosse certo. A fala NÃO precisa citar a lembrança: não a narre como "
+            "explicação da sua reação; deixe aparecer no tom e no jeito de entender o que foi dito):\n" + linhas)
+
+
+def abas_em_texto(abas: list[dict]) -> str:
+    """Nome e sentimento de cada aba, curto: sem notas, sem números e sem o porquê."""
+    linhas = []
+    for a in abas:
+        nome = a["texto"]
+        if a["tipo"] == "memoria":
+            if len(nome) > NOME_DA_LEMBRANCA:
+                nome = nome[:NOME_DA_LEMBRANCA].rsplit(" ", 1)[0] + "…"
+            nome = "lembrança: " + nome
+        linhas.append(f"- {nome} ({a['sentimento']})")
+    return "\n".join(linhas)
+
+
 def montar_mensagens(mensagem: str, rascunho: Rascunho, painel: Painel, nota: Nota, modo: str, cortes: dict | None = None,
                      personagem: str | None = None, memorias: list[dict] | None = None, limite_palavras: int | None = None,
-                     voz_interior: str | None = None, saida: str = "rascunho", cacoetes: str = "regras") -> list[dict]:
+                     voz_interior: str | None = None, saida: str = "rascunho", cacoetes: str = "regras",
+                     abas: list[dict] | None = None, memoria_uso: str = "informar") -> list[dict]:
     """Só entra aqui o que o princípio 4 permite: texto do rascunho (sem raciocínio), painel, nota e modo.
 
-    Opcionais (por versão): ficha da persona, memórias acesas e limite de comprimento."""
+    Opcionais (por versão): ficha da persona, memórias acesas, abas em foco e limite de comprimento."""
     pauta = saida == "pauta"
     if modo == ROMPANTE and cacoetes == "nenhum":
         instrucao_modo = (
@@ -124,8 +151,17 @@ def montar_mensagens(mensagem: str, rascunho: Rascunho, painel: Painel, nota: No
         f"REGRAS DE FORMA ATIVAS:\n{regras_em_texto(painel, cortes, cacoetes)}\n\n"
         f"{instrucao_modo}"
     )
-    if memorias:
+    if memoria_uso == "transferir":  # toda lembrança acesa, escolhida ou em foco como aba, entra só como disposição
+        ids = {m["id"] for m in memorias or []}
+        em_foco = [a for a in abas or [] if a["tipo"] == "memoria" and a["id"] not in ids]
+        abas = [a for a in abas or [] if a["tipo"] != "memoria"]
+        if memorias or em_foco:
+            usuario += "\n\n" + transferencia_em_texto([*(memorias or []), *em_foco])
+    elif memorias:
         usuario += "\n\nMEMÓRIAS QUE ACENDERAM (lembranças da pessoa que esta mensagem despertou; podem tingir o tom, nunca os fatos):\n" + texto_das_memorias(memorias)
+    if abas:
+        usuario += ("\n\nABAS EM FOCO (o que está aceso na cabeça da pessoa agora; podem tingir o tom ou puxar um desvio, "
+                    "nunca os fatos; não recite a lista):\n" + abas_em_texto(abas))
     if limite_palavras:
         usuario += f"\n\nLIMITE DE COMPRIMENTO: no máximo {limite_palavras} palavras no total (rompante e fala somados). Conversa é curta."
     sistema = (SISTEMA_PAUTA if pauta else SISTEMA) + ("\nPERSONAGEM: " + personagem if personagem else "")
@@ -144,10 +180,11 @@ def _interpretar(texto: str, modo: str) -> tuple[str | None, str]:
 
 
 async def falar(transporte: Transporte, cfg: Config, mensagem: str, rascunho: Rascunho, painel: Painel, nota: Nota, modo: str,
-                memorias: list[dict] | None = None, voz_interior: str | None = None) -> Fala:
+                memorias: list[dict] | None = None, voz_interior: str | None = None, abas: list[dict] | None = None) -> Fala:
     pers = prompt_da_persona(cfg, "integrador")
     lim = limite_de_palavras(painel, cfg.comprimento) if cfg.limite_comprimento == "proporcional" else None
-    msgs = montar_mensagens(mensagem, rascunho, painel, nota, modo, cfg.cortes, pers, memorias, lim, voz_interior, cfg.saida_racional, cfg.cacoetes)
+    msgs = montar_mensagens(mensagem, rascunho, painel, nota, modo, cfg.cortes, pers, memorias, lim, voz_interior,
+                            cfg.saida_racional, cfg.cacoetes, abas, cfg.memoria_uso)
     maxtok = cfg.max_tokens_integrador if lim is None else min(cfg.max_tokens_integrador, max(80, int(lim * 3.5)))
     texto = await transporte.chat(cfg.modelo_integrador, msgs, max_tokens=maxtok, temperatura=0.8)
     romp, fala = _interpretar(texto, modo)

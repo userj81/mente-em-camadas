@@ -10,6 +10,7 @@ os.environ.setdefault("MENTE_VERSOES_DIR", str(RAIZ / "versoes"))
 os.environ.setdefault("MENTE_PERSONAS_DIR", str(RAIZ / "personas"))
 os.environ.setdefault("MENTE_JUIZES_DIR", str(RAIZ / "juizes"))
 os.environ.setdefault("MENTE_TESTES_DIR", str(RAIZ / "testes"))
+os.environ.setdefault("MENTE_CONCEITOS_DIR", str(RAIZ / "conceitos"))
 
 from mente.config import Config  # noqa: E402
 from mente.mock import TransporteMock  # noqa: E402

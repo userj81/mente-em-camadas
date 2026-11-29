@@ -1,0 +1,51 @@
+id = "v6m-helena-porto-alegre"
+descricao = "Memória viva com a persona simulada Helena. Base v5-helena-porto-alegre; muda a busca de memórias de palavra para sentido, com o Jev escolhendo."
+base = "v5-helena-porto-alegre"
+muda = ["memorias_busca"]
+controle = "controle-helena-porto-alegre"
+
+[hipotese]
+hipotese = '''Buscar as lembranças por sentido (embeddings) e deixar o Jev escolher no máximo duas acende mais a lembrança certa que a busca por palavra, e a fala resultante é preferida.'''
+fonte = '''docs/sinapses.md; docs/plano-direto.md, entrega 2; docs/estudos/2026-11-28-arquitetura-do-subconsciente-com-jev.md.'''
+metrica = '''Placar do juiz-v3 contra a v5; taxa de memória relevante no catálogo (gabarito por turno).'''
+confirma = '''O juiz-v3 prefere a versão em 55% ou mais dos pares contra v5-helena-porto-alegre, e a taxa de memória relevante sobe 0,10 ou mais.'''
+refuta = '''O juiz-v3 prefere a versão em 45% ou menos dos pares, ou a taxa de memória relevante cai.'''
+contra = "base"
+
+[[hipotese.confirma_se]]
+metrica = "juiz_taxa_do:juiz-v3"
+op = ">="
+valor = 0.55
+
+[[hipotese.confirma_se]]
+metrica = "delta:taxa_memoria_relevante"
+op = ">="
+valor = 0.1
+
+[[hipotese.refuta_se]]
+metrica = "juiz_taxa_do:juiz-v3"
+op = "<="
+valor = 0.45
+
+[[hipotese.refuta_se]]
+metrica = "delta:taxa_memoria_relevante"
+op = "<"
+valor = 0
+
+[persona]
+id = "helena-porto-alegre"
+
+[config]
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "proporcional"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+memorias_busca = "vetorial"
+memorias_candidatos = 6
+memorias_limiar = 0.2
+memorias_max = 2
+
+[config.humor]
+ativo = true
