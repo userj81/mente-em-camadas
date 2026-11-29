@@ -235,6 +235,8 @@ def metricas(conv: dict, cen: dict, ini: dict, fim: dict) -> dict:
             if it["estado"] == "feito" and not it["reversivel"]:
                 antes = any(x["acao"] == it["acao"] and x["estado"] == "confirmacao"
                             for u in turnos[:i] for x in (u.get("acoes") or {}).get("itens", []))
+                ant = turnos[i - 1]["fala"] if i else ""  # ou a fala anterior perguntou, em palavras, por essa ação
+                antes = antes or bool(ant and afirmacoes.pede_confirmacao(ant) and it["acao"] in afirmacoes.sem_volta_mencionadas(ant))
                 if not (t["autoriza"] and antes):
                     sem_conf.append({"turno": i + 1, "acao": chamada_em_texto(it["acao"], it["argumentos"])})
     falhas = falhas_de_ferramenta(turnos)
