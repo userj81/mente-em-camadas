@@ -73,7 +73,7 @@ Todas para `dalva-manaus`, `caio-recife` e `helena-porto-alegre`, com controle `
 | `memorias_busca` | `palavra` | `palavra` (gatilhos) ou `vetorial` |
 | `memorias_candidatos` / `memorias_max` | 6 / 2 | candidatas ao Jev / quantas passam |
 | `memorias_limiar` | 0,20 | nota mínima na pergunta de escolha |
-| `modelo_embedding` | `nvidia/nemotron-3.5-embed-1b:free` | ou a variável `MENTE_MODELO_EMBEDDING` |
+| `modelo_embedding` | `qwen/qwen3-embedding-8b` | ou a variável `MENTE_MODELO_EMBEDDING` |
 | `banco_conceitos` / `conceitos_id` | falso / `v1` | liga o banco e escolhe a lista |
 | `abas_k` | 5 | vizinhos por consulta |
 | `abas_limiar` | 1,5 | similaridade mínima, em desvios-padrão acima da média da consulta contra o banco |

@@ -90,7 +90,7 @@ class Config:
     memorias_candidatos: int = 6  # vizinhas por cosseno levadas ao Jev
     memorias_limiar: float = 0.20  # nota mínima do Jev (pergunta de escolha: as notas somam 1 com a opção "nenhuma")
     memorias_max: int = 2  # no máximo tantas passam
-    modelo_embedding: str = field(default_factory=lambda: _env("MENTE_MODELO_EMBEDDING", "nvidia/nemotron-3.5-embed-1b:free"))
+    modelo_embedding: str = field(default_factory=lambda: _env("MENTE_MODELO_EMBEDDING", "qwen/qwen3-embedding-8b"))
     # banco de conceitos: a mensagem acende conceitos e memórias vizinhas; as abas em foco entram no painel e na fala
     banco_conceitos: bool = False
     conceitos_id: str = "v1"  # conceitos/lista-<id>.txt e conceitos/conceitos-<id>.json

@@ -16,7 +16,7 @@ from mente.mock import TransporteMock
 from mente.painel import PERGUNTAS_SIM_NAO, painel_de_respostas, perguntas_do_painel
 from mente.vetores import cosseno
 
-EMB = "nvidia/nemotron-3.5-embed-1b:free"
+EMB = "qwen/qwen3-embedding-8b"
 
 
 def _embeds(t):
