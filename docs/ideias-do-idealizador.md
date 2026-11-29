@@ -121,3 +121,12 @@ Votei às cegas em mais de 20 pares. De forma geral, gostei: a escrita está com
 fala de assistente, com as regras chatas da comunicação perfeita. Dá para manter essa base e trabalhar em cima dela.
 
 → Os votos estão em [o primeiro juiz humano](diario/2026-11-28-primeiro-juiz-humano.md).
+
+## Neurônios e sinapses com o Jev (28/11/2026)
+
+> Se a gente conseguir simular sinapses cerebrais usando o Jev, dá para fazer, por exemplo, chamadas simultâneas para
+> ativar, digamos, neurônios. Eu vi um código no GitHub que mostra que dá até para construir neurônios.
+
+Situação: o banco de conceitos, a ativação que se espalha e as cadeias em paralelo são um primeiro passo, ainda sem
+bateria real. Falta o que faz uma rede mudar com o uso: ligações com peso que se reforçam, ativação que persiste e decai,
+inibição entre concorrentes e limiar de disparo.
