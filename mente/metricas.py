@@ -9,6 +9,20 @@ max(instinto, racional, voz interior, abas) + conflito + reavaliação + integra
 Memória relevante (só com gabarito, bateria ``catalogo``): acesas = memórias escolhidas ∪ memórias em foco como aba.
 ``taxa_memoria_relevante`` = turnos em que alguma memória do gabarito acendeu ÷ turnos com gabarito não vazio.
 ``precisao_memoria`` = acesas que estão no gabarito ÷ acesas, nos turnos anotados (gabarito vazio inclusive).
+``taxa_memoria_relevante_nos_retornos`` é a mesma taxa só nos turnos que a bateria marca como retorno a um assunto.
+
+Sinapses que aprendem (H14, só nas versões com alguma peça ligada). Contam do 2º turno em diante o que depende de
+turnos anteriores (no 1º não há nada aprendido):
+- ``sinapses_pesos_reforcados_por_turno``: pares que ganharam peso; ``sinapses_pesos_no_fim`` e
+  ``sinapses_maior_peso_no_fim``: média, entre as conversas, no último turno de cada uma;
+- ``sinapses_abas_carregadas_por_turno`` (2º em diante): abas em foco com ativação vinda de turnos anteriores;
+- ``sinapses_abas_associadas_por_turno`` (2º em diante): abas empurradas por um peso aprendido;
+- ``sinapses_abafadas_por_turno``: itens que a inibição zerou; ``sinapses_cortadas_pelo_limiar_por_turno``: itens que
+  seriam abas e ficaram abaixo do limiar de disparo;
+- ``sinapses_taxa_abas_diferentes_das_fixas``: turnos em que as abas não são as que as ligações fixas abririam com a
+  mesma mensagem;
+- ``sinapses_taxa_abas_mudadas_pela_historia`` (2º em diante; ``..._nos_retornos``): turnos em que as abas não são as
+  que as mesmas peças abririam sem nada dos turnos anteriores.
 """
 
 from __future__ import annotations
@@ -60,6 +74,38 @@ def wilson(sucessos: float, n: int, z: float = 1.96) -> tuple[float, float]:
 
 def _memorias_acesas(r: dict) -> set[str]:
     return {x["id"] for x in r.get("memorias_acesas", [])} | {a["id"] for a in r.get("abas", []) if a["tipo"] == "memoria"}
+
+
+def _mudou(diferenca: dict) -> bool:
+    return bool(diferenca["entraram"] or diferenca["sairam"])
+
+
+def _das_sinapses(ok: list[dict]) -> dict:
+    turnos = [(e, e["resultado"]["sinapses"]) for e in ok if "sinapses" in e["resultado"]]
+    if not turnos:
+        return {}
+    depois = [(e, s) for e, s in turnos if e["turno"] > 0]
+    fim: dict = {}
+    for e, s in turnos:
+        chave = (e["item_id"], e["repeticao"])
+        if chave not in fim or e["turno"] >= fim[chave][0]:
+            fim[chave] = (e["turno"], s)
+    com = lambda s, campo: sum(1 for a in s["abas"] if a[campo])  # noqa: E731
+    m = {
+        "sinapses_pesos_reforcados_por_turno": _media(s["n_reforcadas"] for _, s in turnos),
+        "sinapses_pesos_no_fim": _media(s["n_pesos"] for _, s in fim.values()),
+        "sinapses_maior_peso_no_fim": _media(s["maior_peso"] for _, s in fim.values()),
+        "sinapses_abas_carregadas_por_turno": _media(com(s, "carregada") for _, s in depois),
+        "sinapses_abas_associadas_por_turno": _media(com(s, "associada") for _, s in depois),
+        "sinapses_abafadas_por_turno": _media(s["n_abafadas"] for _, s in turnos),
+        "sinapses_cortadas_pelo_limiar_por_turno": _media(len(s["cortadas_pelo_limiar"]) for _, s in turnos),
+        "sinapses_taxa_abas_diferentes_das_fixas": _taxa(_mudou(s["contra_as_fixas"]) for _, s in turnos),
+        "sinapses_taxa_abas_mudadas_pela_historia": _taxa(_mudou(s["pela_historia"]) for _, s in depois),
+    }
+    retornos = [s for e, s in depois if e["resultado"].get("retorno_ao_turno")]
+    if retornos:
+        m["sinapses_taxa_abas_mudadas_pela_historia_nos_retornos"] = _taxa(_mudou(s["pela_historia"]) for s in retornos)
+    return m
 
 
 def calcular(execs: list[dict], thetas=THETAS) -> dict:
@@ -145,11 +191,16 @@ def calcular(execs: list[dict], thetas=THETAS) -> dict:
         m["n_turnos_com_gabarito"] = len(com_gabarito)
         m["taxa_memoria_relevante"] = _taxa(com_gabarito) if com_gabarito else None
         m["precisao_memoria"] = round(sum(len(a & g) for a, g in anotados) / acesas, 4) if acesas else None
+    nos_retornos = [bool(_memorias_acesas(r) & set(r["memorias_esperadas"])) for r in cam
+                    if r.get("retorno_ao_turno") and r.get("memorias_esperadas")]
+    if nos_retornos:
+        m["taxa_memoria_relevante_nos_retornos"] = _taxa(nos_retornos)
     com_banco = [r for r in cam if "abas" in r]
     if com_banco:
         m["taxa_turnos_com_abas"] = _taxa(bool(r["abas"]) for r in com_banco)
         m["abas_por_turno"] = _media(len(r["abas"]) for r in com_banco)
         m["efeito_das_abas"] = _media(distancia_vetores(r["vetor_painel_mensagem"], r["vetor_painel"]) for r in com_banco if r["abas"])
+    m.update(_das_sinapses([e for e in ok if e["resultado"].get("camadas")]))
     pautas = [r["pauta"] for r in cam if r.get("pauta")]
     if pautas:  # descritivo: quantos fatos e pontos a pauta leva (H11: a emoção seleciona e omite?)
         m["itens_na_pauta"] = _media(len(p.get("fatos", [])) + len(p.get("o_que_dizer", [])) for p in pautas)

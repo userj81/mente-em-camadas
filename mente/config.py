@@ -100,6 +100,23 @@ class Config:
     abas_n: int = 4  # abas em foco
     abas_palavras_max: int = 12  # palavras relevantes da mensagem que acendem conceitos
     alfa_abas: float = 0.4  # peso das abas no painel final
+    # sinapses que aprendem (H14, sinapses.py): quatro peças locais, cada uma com a sua chave; exigem banco_conceitos.
+    # O aprendido vive no estado da conversa. Nenhum dos parâmetros abaixo foi calibrado.
+    sinapses_hebb: bool = False  # peso que se reforça entre itens que acendem juntos
+    sinapses_persistencia: bool = False  # a ativação passa de um turno para o outro e decai
+    sinapses_inibicao: bool = False  # entre os concorrentes, o forte abafa o fraco
+    sinapses_disparo: bool = False  # só vira aba o que passa do limiar
+    hebb_taxa: float = 0.5  # quanto do que falta para o teto um par ganha quando os dois acendem no máximo
+    hebb_teto: float = 0.8  # peso máximo
+    hebb_esquecimento: float = 0.05  # fração que todo peso perde a cada turno
+    hebb_ganho: float = 1.0  # empurrão = ativação de quem acendeu × peso × ganho
+    hebb_minimo: float = 0.02  # peso ou empurrão abaixo disto é descartado
+    hebb_conjunto: int = 8  # quantos itens (os de maior pontuação) contam como acesos juntos
+    persistencia_decaimento: float = 0.5  # fração da ativação que passa para o turno seguinte
+    persistencia_minimo: float = 0.05  # resto menor que isto apaga
+    persistencia_max: int = 16  # no máximo tantos itens guardados entre turnos
+    inibicao_forca: float = 0.25  # cada um perde força × (maior pontuação − a própria)
+    disparo_limiar: float = 0.08  # pontuação (ativação × intensidade) mínima para virar aba
     conhecimento: str = "livre"  # H8: "limitado" = a persona define o que sabe e o que não sabe (racional, integrador e controle recebem a fronteira)
     persona_conhecimento: dict = field(default_factory=dict)  # {"sabe", "nao_sabe"} da persona
     saida_racional: str = "rascunho"  # "pauta": o racional entrega fatos e pontos (sem frases prontas) e o integrador escreve a fala
@@ -124,12 +141,26 @@ class Config:
             raise ValueError("memorias_candidatos, memorias_max, abas_k e abas_n devem ser >= 1")
         if self.banco_conceitos and self.modo_geracao != "camadas":
             raise ValueError("banco_conceitos só vale no modo em camadas")
+        if self.sinapses_ligadas and not self.banco_conceitos:
+            raise ValueError("as sinapses que aprendem exigem banco_conceitos")
+        for nome in ("hebb_taxa", "hebb_teto", "hebb_esquecimento", "hebb_minimo", "persistencia_decaimento",
+                     "persistencia_minimo", "disparo_limiar"):
+            if not 0.0 <= getattr(self, nome) <= 1.0:
+                raise ValueError(f"{nome}={getattr(self, nome)!r} fora de 0 a 1")
+        if min(self.hebb_ganho, self.inibicao_forca) < 0:
+            raise ValueError("hebb_ganho e inibicao_forca não podem ser negativos")
+        if self.hebb_conjunto < 2 or self.persistencia_max < 1:
+            raise ValueError("hebb_conjunto deve ser >= 2 e persistencia_max >= 1")
         if self.memoria_uso == "transferir" and self.modo_geracao != "camadas":
             raise ValueError("memoria_uso = transferir só vale no modo em camadas")
         if self.pauta_afetiva and not (self.modo_geracao == "camadas" and self.racional_ve_painel
                                        and self.saida_racional == "pauta" and self.reavaliacao == "desligada"):
             # a revisão por conflito reescreveria a pauta sem o painel e misturaria os dois efeitos
             raise ValueError("pauta_afetiva exige camadas, racional_ve_painel, saida_racional = pauta e reavaliacao desligada")
+
+    @property
+    def sinapses_ligadas(self) -> bool:
+        return self.sinapses_hebb or self.sinapses_persistencia or self.sinapses_inibicao or self.sinapses_disparo
 
     @property
     def modelo_do_controle(self) -> str:

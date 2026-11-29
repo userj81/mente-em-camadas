@@ -6,6 +6,9 @@ dois tempos (nota), reavaliação (antes do integrador), persona e comprimento (
 busca vetorial de memórias (antes do instinto, sem atrasar o racional) e banco de conceitos (abas em paralelo com o
 racional; o painel final mistura o da mensagem com os das abas).
 
+Sinapses que aprendem (H14): com alguma peça ligada, as abas em foco dependem também do que a conversa aprendeu
+(``EstadoConversa.sinapses``), lido na ativação e gravado quando o turno termina.
+
 Isolamento com o banco de conceitos: o racional, o humor, o reflexo e a reavaliação usam o painel SÓ da mensagem; o
 painel misturado vai ao portão, ao detector de conflito e ao integrador.
 """
@@ -48,6 +51,8 @@ class Analise:
     abas: list | None = None  # abas em foco (None = versão sem banco de conceitos)
     abas_paineis: list = field(default_factory=list)  # [(Painel, origem)], na ordem das abas
     abas_resumo: dict | None = None  # consultas, quantos itens acenderam e hash do banco
+    sinapses_rastro: dict | None = None  # H14: o que as peças das sinapses fizeram no turno (None = ligações fixas)
+    sinapses_depois: dict | None = None  # H14: o que a conversa passa a ter aprendido; vai ao estado ao fim do turno
 
     def misturar_com_as_abas(self, painel: Painel, alfa: float) -> Painel:
         """``painel`` (da mensagem, antes do humor) misturado com os painéis das abas; sem abas, ele mesmo."""
@@ -79,6 +84,7 @@ class Resultado:
     versao: str = ""
     fora_do_mundo: bool = False  # a mensagem é uma pergunta fora do mundo da persona (preenchido pela rodada)
     sensibilidade: dict | None = None  # H7: ver sensibilidade.py (só quando ligada na rodada)
+    retorno_ao_turno: int | None = None  # bateria: turno (1, 2, ...) cujo assunto esta mensagem retoma (idem)
     familia: str = ""  # família do catálogo de situações (preenchido pela rodada)
     memorias_esperadas: list | None = None  # gabarito de memória relevante do turno para a persona (idem)
 
@@ -106,6 +112,8 @@ class Resultado:
             },
             "prompt_integrador": self.prompt_integrador,
         }
+        if self.retorno_ao_turno is not None:
+            d["retorno_ao_turno"] = self.retorno_ao_turno
         if a is None:
             d["camadas"] = False
             return d
@@ -149,6 +157,8 @@ class Resultado:
                 "painel_depois_das_abas": a.painel.para_dict(),
                 "vetor_painel_mensagem": [round(x, 4) for x in a.painel_mensagem.vetor()],
             })
+        if a.sinapses_rastro is not None:
+            d["sinapses"] = a.sinapses_rastro
         return d
 
     _limiar: float = 0.30  # preenchido pelo pipeline; só para o rastro
@@ -191,15 +201,16 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
         return r
 
     async def _ativar():
-        r = await ativacao.abrir_abas(transporte, cfg, mensagem)
+        r = await ativacao.abrir_abas(transporte, cfg, mensagem, estado.sinapses if estado else None)
         tempos["ativacao"] = time.perf_counter() - t0
         return r
 
     async def _abas(t_ativacao):
         (acesas, _), (abas, resumo) = await asyncio.gather(_acesas(), t_ativacao)
+        aprendizado = resumo.pop("aprendizado", None)
         paineis = await ativacao.sentir_abas(transporte, cfg, mensagem, historico, personagem.resumo_para_o_jev(acesas), abas)
         tempos["abas"] = time.perf_counter() - t0
-        return abas, paineis, resumo
+        return abas, paineis, resumo, aprendizado
 
     async def _racional(painel_em_texto: str | None = None):
         if painel_em_texto is None:
@@ -241,7 +252,7 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
         else:
             rascunho = await t_rac
         voz = await t_voz if t_voz is not None else None
-        abas, paineis, resumo = await t_abas if t_abas is not None else (None, [], None)
+        abas, paineis, resumo, aprendizado = await t_abas if t_abas is not None else (None, [], None, None)
         acesas, rastro = await _acesas()
     except BaseException:
         pendentes = [t for t in (t_mem, t_ins, t_rac, t_voz, t_ativ, t_abas) if t is not None]
@@ -252,6 +263,8 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
 
     a = Analise(mensagem, list(historico), painel, origem, rascunho, None, marca, tempos, painel_cru, humor_antes, acesas, voz,
                 painel, rastro, abas, paineis, resumo)
+    if aprendizado is not None:
+        a.sinapses_depois, a.sinapses_rastro = aprendizado
     if paineis:  # painel final: mensagem misturada com as abas, e o humor por cima
         misto = a.misturar_com_as_abas(painel_cru, cfg.alfa_abas)
         a.painel = estado.aplicar_humor(misto, cfg) if estado else misto
@@ -318,6 +331,8 @@ async def falar(transporte: Transporte, cfg: Config, analise: Analise, estado: E
     humor_depois = None
     if estado is not None:
         estado.fechar_turno(analise.painel_cru or analise.painel, modo == ROMPANTE, cfg)
+        if analise.sinapses_depois is not None:  # só com o turno inteiro feito; repetir a fala não aprende duas vezes
+            estado.sinapses = analise.sinapses_depois
         humor_depois = estado.humor_atual(cfg) if cfg.humor["ativo"] else None
     res = Resultado(
         analise, modo, analise.reflexo, fala.rompante, fala.fala, reavaliado, suspeitos, fala.prompt, tempos,

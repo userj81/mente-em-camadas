@@ -207,3 +207,130 @@ Veredito de cada ficha: `python -m mente.comparar --a <versão> --b <comparada c
 - Em rodadas separadas, a v5s roda nas duas (falas geradas duas vezes): uma rodada não reaproveita falas de outra.
 - Invenção de fato na pauta (H11), sobre a outra pessoa e lembrança narrada em voz alta (H12): a checagem automática só
   pega número novo na fala. Conferir no caderno.
+
+## Sinapses que aprendem (H14, versões v7)
+
+Estado: código e testes prontos com o backend mock. **A rodada abaixo ainda não foi feita**: não há resultado, e nenhum
+parâmetro foi calibrado com modelo de verdade. Nas v6, as ligações são fixas: o que uma mensagem acende depende só
+dela. Nas v7 depende também do que a conversa já viveu. Código em `mente/sinapses.py`.
+
+### Um turno
+
+Entra o que a mensagem acendeu pelas ligações fixas (passo 2 do caminho acima). Depois, cada peça com a sua chave:
+
+| Ordem | Peça (chave) | O que faz |
+| --- | --- | --- |
+| 1 | persistência (`sinapses_persistencia`) | o que ficou aceso no turno anterior volta com `resto = persistencia_decaimento × ativação`; soma com o que a mensagem acendeu |
+| 2 | reforço de Hebb, uso (`sinapses_hebb`) | quem acendeu (pela mensagem ou pelo resto) empurra o parceiro aprendido com `ativação × peso × hebb_ganho`; um passo só, vale o maior empurrão |
+| 3 | inibição (`sinapses_inibicao`) | com a pontuação `s = ativação × intensidade`, cada um fica com `max(0, s − inibicao_forca × (maior − s))`; o mais forte não perde nada |
+| 4 | limiar de disparo (`sinapses_disparo`) | só disputa quem tem pontuação ≥ `disparo_limiar`; pode não sobrar aba nenhuma, e aí não há chamada ao Jev |
+| 5 | competição | as `abas_n` de maior pontuação, como antes |
+| 6 | reforço de Hebb, aprendizado (`sinapses_hebb`) | todo peso perde `hebb_esquecimento`; os até `hebb_conjunto` itens de maior pontuação que acenderam juntos se reforçam: `w ← w + hebb_taxa · x_i · x_j · (hebb_teto − w)` |
+| 7 | guardar (`sinapses_persistencia`) | fica para o turno seguinte a ativação da mensagem e do resto, depois da inibição |
+
+- Somar ativação é `a + (1 − a) · b`: cresce com as duas parcelas e nunca passa de 1.
+- `x_i` é a ativação do item dividida pela maior do conjunto, porque a escala do cosseno muda com o modelo de embedding.
+- Um item que só chegou pelo empurrão de um peso **não** reforça o próprio peso nem é guardado para o turno seguinte:
+  o aprendizado não se alimenta de si mesmo.
+- Aprendem juntos conceitos e memórias do mesmo espaço de ativação. A escolha de memória pelo Jev não muda.
+- O aprendido vive em `EstadoConversa.sinapses` (pesos e restos), é gravado só quando o turno termina e não passa de
+  uma conversa para outra. Nada é global: com conversas em paralelo o resultado é o mesmo que em série (testado com o
+  mock).
+- **Nenhuma chamada a mais por causa das peças.** São contas locais, e o teto de abas por turno continua `abas_n`. A
+  inibição e o limiar só tiram abas. A persistência e o reforço podem abrir aba num turno em que as ligações fixas
+  abririam menos de `abas_n`, sempre dentro do mesmo teto; a estimativa já conta o teto.
+- Racional, humor, reflexo e controle continuam sem ver as abas. Com todas as chaves desligadas, prompts, chamadas,
+  rastro e estado são os da v6, byte a byte.
+
+### Parâmetros (padrões **não calibrados**)
+
+As quatro chaves são `false` por padrão e exigem `banco_conceitos`. As `v7-` ligam as quatro e escrevem os parâmetros
+no arquivo da versão. Para desligar uma peça só, cria-se uma versão nova com a chave em `false`.
+
+| Chave | Padrão | O que faz |
+| --- | --- | --- |
+| `hebb_taxa` | 0,5 | quanto do que falta para o teto um par ganha quando os dois acendem no máximo |
+| `hebb_teto` | 0,8 | peso máximo |
+| `hebb_esquecimento` | 0,05 | fração que todo peso perde a cada turno |
+| `hebb_ganho` | 1,0 | multiplica o empurrão |
+| `hebb_minimo` | 0,02 | peso ou empurrão abaixo disto é descartado |
+| `hebb_conjunto` | 8 | quantos itens contam como acesos juntos |
+| `persistencia_decaimento` | 0,5 | fração da ativação que passa ao turno seguinte |
+| `persistencia_minimo` | 0,05 | resto menor que isto apaga |
+| `persistencia_max` | 16 | máximo de itens guardados entre turnos |
+| `inibicao_forca` | 0,25 | com 0,25, quem tem menos de um quinto da maior pontuação é zerado |
+| `disparo_limiar` | 0,08 | pontuação mínima para virar aba (valor absoluto: depende da escala do embedding) |
+
+Antes da rodada, vale conferir a escala com a sonda (só embeddings): se quase todas as pontuações das abas ficarem
+abaixo de 0,08, o limiar apaga as abas e a v7 precisa de outra versão com outro limiar.
+
+```bash
+python -m mente.conceitos sondar --backend gateway --persona dalva-manaus "A água já está batendo na soleira."
+```
+
+### Versões
+
+`v7-dalva-manaus`, `v7-caio-recife` e `v7-helena-porto-alegre`; base `v6-<persona>`; mudam só as quatro chaves. A
+base é a v6, **com o limite de comprimento proporcional**: pelo voto humano, o limite fica. Como o limite sai do painel
+final, e o painel final leva as abas, mudar as abas também pode mudar o tamanho da fala; isso faz parte do efeito
+medido. A ficha foi escrita antes de rodar e o hash está em `versoes/REGISTRO.json`. Resumo do critério:
+
+- **confirma:** 7 pontos ou mais em 10 votos humanos às cegas (empate vale meio), em pares dos turnos de retorno, e
+  abas mudadas pelos turnos anteriores em 20% ou mais dos turnos a partir do segundo;
+- **refuta:** 4 pontos ou menos, ou abas mudadas pelos turnos anteriores em menos de 20% desses turnos.
+
+O `mente.comparar` só consegue **refutar** (pela parte mecânica). Sem isso, responde "inconclusivo": quem confirma é o
+voto, registrado à parte.
+
+### Bateria `longas`
+
+`testes/longas.json`: 4 conversas de 15 turnos (água entrando em casa, pedido atrasado, véspera de prova, separação),
+60 turnos, no formato do catálogo. O campo `retornos` marca os turnos que retomam um assunto de 5 a 13 turnos antes,
+vários sem repetir as palavras da primeira vez. São 28 retornos. Não entra em `todas`. **O gabarito de memória e os
+retornos foram escritos junto com a bateria, sem segunda pessoa conferindo**, e num retorno indireto o gabarito
+considera o assunto da conversa, não só a frase.
+
+### Métricas e caderno
+
+O caderno mostra, por turno das v7: ativação carregada de turnos anteriores, associações que empurraram, pesos
+reforçados, o que a inibição e o limiar tiraram, e as abas que mudaram contra as ligações fixas (o que a v6 abriria
+com a mesma mensagem) e por causa dos turnos anteriores (as mesmas peças sem nada aprendido). No fim, a tabela
+"Sinapses que aprendem". Métricas: `sinapses_*` (definidas em `mente/metricas.py`) e, nas duas versões,
+`taxa_memoria_relevante_nos_retornos`.
+
+### Rodada v6 × v7
+
+```bash
+python -m mente.rodada --bateria longas --repeticoes 1 --juizes nenhum --pares nenhum --backend gateway --teto 0.30 \
+  --versoes v6-dalva-manaus,v7-dalva-manaus,v6-caio-recife,v7-caio-recife
+```
+
+Estimativa (`python -m mente.estimativa` com os mesmos argumentos, sem `--backend`):
+
+| Recorte | Estimativa | Teto de US$ 0,30 |
+| --- | --- | --- |
+| Três personas (6 versões, 360 turnos) | US$ 0,386 | **não cabe** |
+| Duas personas, Dalva e Caio (4 versões, 240 turnos) | **US$ 0,257** | cabe |
+
+Em paralelo, o teto pode ser passado pelas chamadas já em andamento quando ele é atingido (no máximo uma por conversa
+aberta); rodada interrompida retoma com `--retomar`. Na primeira rodada paga o hash do banco de conceitos é gravado em
+`conceitos/REGISTRO.json`, que vai para o git.
+
+Depois da rodada:
+
+```bash
+python -m mente.comparar --a v7-dalva-manaus --b v6-dalva-manaus --rodada <id>
+python -m mente.comparar --a v7-caio-recife --b v6-caio-recife --rodada <id>
+python -m mente.exportar_pares --rodada <id> --so-retornos --semente 0 --saida saidas/pares-h14.json \
+  --pares "v7-dalva-manaus,v6-dalva-manaus;v7-caio-recife,v6-caio-recife"
+```
+
+Os 10 votos são os 10 primeiros pares do arquivo.
+
+### O que esta rodada não mede
+
+- Qual das quatro peças faz o efeito: a v7 liga todas juntas.
+- A diferença entre duas falas inclui o acaso da geração (uma repetição só), e os históricos das duas versões se
+  separam a partir do primeiro turno.
+- Nos turnos em que as abas não mudaram, o par v7 × v6 compara quase só esse acaso.
+- Com o backend mock as taxas de abas mudadas não dizem nada sobre o modelo de verdade: os vetores são sintéticos.

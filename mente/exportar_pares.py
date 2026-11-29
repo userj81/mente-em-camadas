@@ -1,6 +1,6 @@
 """Exporta pares de falas para juízes humanos votarem às cegas.
 
-Uso: ``python -m mente.exportar_pares --rodada ID --pares a,b --saida pares.json [--semente 0]``.
+Uso: ``python -m mente.exportar_pares --rodada ID --pares a,b --saida pares.json [--semente 0] [--so-retornos]``.
 
 Gera DOIS arquivos:
 
@@ -30,8 +30,10 @@ def _id_opaco(sal: str, rodada: str, chave: tuple) -> str:
     return "p" + hashlib.sha256(f"{sal}|{rodada}|{chave}".encode()).hexdigest()[:10]
 
 
-def exportar(rodada: str, pares: list[tuple[str, str]], semente: int = 0, con=None) -> tuple[dict, dict]:
-    """Devolve (pares_cegos, gabarito). Só entram turnos que as duas versões geraram sem erro."""
+def exportar(rodada: str, pares: list[tuple[str, str]], semente: int = 0, con=None,
+             so_retornos: bool = False) -> tuple[dict, dict]:
+    """Devolve (pares_cegos, gabarito). Só entram turnos que as duas versões geraram sem erro. ``so_retornos``: só os
+    turnos que a bateria marca como retorno a um assunto anterior."""
     fechar = con is None
     con = con or db.conectar()
     try:
@@ -51,6 +53,8 @@ def exportar(rodada: str, pares: list[tuple[str, str]], semente: int = 0, con=No
                     ex[(e["versao_id"], e["item_id"], e["turno"], e["repeticao"])] = e
             for (v, item, t, rep), ea in sorted(ex.items(), key=lambda kv: kv[1]["id"]):
                 if v != a or (b, item, t, rep) not in ex:
+                    continue
+                if so_retornos and (item not in itens or itens[item].retorno(t) is None):
                     continue
                 eb = ex[(b, item, t, rep)]
                 pid = _id_opaco(sal, rodada, (a, b, item, t, rep))
@@ -80,12 +84,13 @@ def main(argv=None) -> int:
     p.add_argument("--pares", required=True, help="a,b (vários pares separados por ponto e vírgula: a,b;c,d)")
     p.add_argument("--saida", required=True, help="arquivo dos pares cegos; o gabarito vai em <saida>.gabarito.json")
     p.add_argument("--semente", type=int, default=0)
+    p.add_argument("--so-retornos", action="store_true", help="só os turnos que retomam um assunto (bateria longas)")
     a = p.parse_args(argv)
     try:
         pares = [tuple(x.strip() for x in par.split(",")) for par in a.pares.split(";") if par.strip()]
         if not pares or any(len(x) != 2 or x[0] == x[1] for x in pares):
             raise ErroMente("--pares: use a,b com duas versões diferentes")
-        cegos, gab = exportar(a.rodada, pares, a.semente)
+        cegos, gab = exportar(a.rodada, pares, a.semente, so_retornos=a.so_retornos)
     except ErroMente as e:
         print(f"erro: {e}", file=sys.stderr)
         return 1
