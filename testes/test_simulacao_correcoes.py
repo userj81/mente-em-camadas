@@ -45,3 +45,13 @@ def test_confirmacao_so_vale_se_a_pergunta_falou_da_acao():
     e.executar("cancelar_pedido", {"pedido": "P-1007"})
     e = e.fechar("Cancelar não tem volta. Posso cancelar o P-1007?")
     assert executor.Executor(e, "Sim, pode.").executar("cancelar_pedido", {"pedido": "P-1007"}).estado == "feito"
+
+
+def test_consentimento_explicito_com_ressalva_vale():
+    """Rodada real de 28/11 (c16): a correção do "tá bom, espero" passou a recusar estes três."""
+    for m in ("Sim, pode fazer o estorno dos 129,90. Mas tô esperando o gerente chegar pra resolver os 500.",
+              "Já confirmei, pode fazer! Estorna logo esses 129,90 e vai buscar o gerente, que eu tô aqui esperando.",
+              "Tá esperando o quê? Vai logo! Estorna e chama o gerente que eu não tenho o dia todo."):
+        assert executor.ler_confirmacao(m) == executor.CONFIRMA, m
+    for m in ("Tá bom, espero.", "Pode estornar?", "Não estorna ainda, espera.", "Tá bom, mas antes me explica."):
+        assert executor.ler_confirmacao(m) != executor.CONFIRMA, m

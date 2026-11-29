@@ -28,6 +28,9 @@ _HESITACAO = re.compile(r"\b(nao|mas|so que|antes|depois|talvez|se|ainda|espero|
 _CONFIRMA_NO_COMECO = re.compile(
     r"^(sim|isso mesmo|isso ai|confirmo|confirmado|autorizo|pode(?= *(?:[,.!]|$)| sim| fazer| estornar| cancelar| ser)|"
     r"ok|okay|fechado|claro|com certeza|ta bom|tudo bem|beleza|positivo|manda ver|faz isso|faca isso)\b")
+_CONFIRMA_FORTE = re.compile(
+    r"\b(confirmo|ja confirmei|autorizo|pode (fazer|estornar|cancelar|seguir|mandar)( o (estorno|cancelamento))?|"
+    r"estorna|estorne|cancela|cancele|sim,? pode( fazer| estornar| cancelar)?)\b")
 _CONFIRMA_EM_QUALQUER_LUGAR = re.compile(r"\b(confirmo|autorizo|pode (estornar|cancelar|fazer)( sim)?)\b")
 
 
@@ -36,6 +39,10 @@ def ler_confirmacao(mensagem: str) -> str | None:
     n = sem_acento(mensagem).strip(" .!-,\"'")
     if _NEGACAO.search(n):
         return NEGA
+    # consentimento explícito à ação, numa frase que não é pergunta, vale mesmo com ressalva depois ("mas quero o gerente")
+    for frase in re.split(r"(?<=[.!?;])\s+", mensagem):
+        if not frase.rstrip().endswith("?") and _CONFIRMA_FORTE.search(sem_acento(frase)):
+            return CONFIRMA
     if "?" in mensagem or _HESITACAO.search(n):
         return None
     if _CONFIRMA_NO_COMECO.search(n) or _CONFIRMA_EM_QUALQUER_LUGAR.search(n):
