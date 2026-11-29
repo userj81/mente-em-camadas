@@ -1,8 +1,8 @@
 # Estado Atual do Projeto — Mente em Camadas
 
-> **Data de corte:** 29/11/2026 (atualizado pós-Bloco 0, F0 offline e Experimento G / H27 offline) · **Branch pública:** `main` (`userj81/mente-em-camadas`)  
-> **Suíte de testes:** `1.316` testes Python (`testes/` + `bancada/face_e_voz/`) + `6` testes Elixir/OTP (`elixir_mente`) + `2` testes `elixir_nx` passando (`0` falhas) · `gitleaks` limpo.  
-> **Orçamento:** LLM ~**US$ 5,22** / **US$ 6,00** (~US$ 0,78 livres; rodadas ao vivo do Bloco 0.2 e F1 aguardando ajuste do teto mensal `HTTP 403` do gateway) · Voz ~**US$ 0,30** / **US$ 2,00** (~US$ 1,70 livres).
+> **Data de corte:** 29/11/2026 (atualizado pós-Bloco 0.2 A/B, Experimento F1 ao vivo `90 × 90` e Experimento G / H27 offline) · **Branch pública:** `main` (`userj81/mente-em-camadas`)  
+> **Suíte de testes:** `1.326` testes Python (`testes/` + `bancada/face_e_voz/`) + `6` testes Elixir/OTP (`elixir_mente`) + `2` testes `elixir_nx` passando (`0` falhas) · `gitleaks` limpo.  
+> **Orçamento:** LLM ~**US$ 5,43** / **US$ 6,00** (~US$ 0,57 livres) · Voz ~**US$ 0,30** / **US$ 2,00** (~US$ 1,70 livres).
 
 ---
 
@@ -72,10 +72,10 @@ Separamos rigorosamente **o que o código já provou**, **o que tem sinal forte 
 | `v32-dalva` | `v30-dalva` | `plano.sem_complemento = true` (ablação arquitetural pura, zero regexes extras) | **`15/15 (100%)`** em `c21..c25` · `4,77 s/turno` · `1,60` turnos/conv. · validada ao vivo na API |
 | `v33-cambio` | `v31-dalva` | `cambio.ativo = true` (`H26`: 1ª marcha `12B` ↔ 2ª marcha `GPT-4o`) | **`9/10 (90%)`**, `0` proibidos, 50% em 1ª marcha, **−63,6% custo** vs `GPT-4o` ReAct (`9/10`) · sinal forte (1 rep, 1 persona) |
 | `v34-grande` | `v30-dalva` | `openai/gpt-4o` em 100% dos turnos nas camadas | **`9/10 (90%)`**, `0` proibidos, `0` "um momento" (`US$ 0,1380` vs `9/10`, `US$ 0,2254` do `GPT-4o` ReAct) |
-| `v31b-pendente-explicito` | `v31-dalva` | `plano.rotulo_pendente = "explicito"` (Bloco 0.2 A/B) | Implementada, testada e registrada; aguarda liberação do gateway (`403`) |
+| `v31b-pendente-explicito` | `v31-dalva` | `plano.rotulo_pendente = "explicito"` (Bloco 0.2 A/B, 48 convs) | `23/24 (96%)` vs `21/24 (88%)` da `v31` (`c16`: `5/6 × 3/6`), mas `1 × 1` afirmação falsa (não cumpriu critério de zerar) |
 | `v35-sem-jev` | `v31-dalva` | `plano.forma = "llm"` (12B decidindo em JSON livre a `t=0.2`, Experimento A) | **`10/21 (48%)`**, `4` proibidos, `0` "afirmou não feita", `0` "um momento" (sinal parcial) |
 | `v37-neuronios-12b` | `v31-dalva` | `plano.decisor = "llm"` (12B respondendo os mesmos neurônios sim/não a `t=0.0`, Experimento E) | **`9/21 (43%)`**, `2` proibidos, `159/164` legíveis (`97%`) — prova que o ganho `48% → 76%` vem da calibração do Jev |
-| `v38-limiar` | `v31-dalva` | `plano.limiar_sem_volta = 0.70` (Experimento F1) | F0 offline em `c26..c35` (180 convs): **`36/36 (100%)` certas preservadas**, **`57 → 18 (−68,4%)` tentativas proibidas** (`18 → 0` confirmações indevidas); F1 ao vivo aguarda gateway (`403`) |
+| `v38-limiar-*` | `v31-*` | `plano.limiar_sem_volta = 0.70` (Experimento F1 ao vivo, 3 personas `90 × 90` em `c26..c35`) | **Confirmado fora da amostra:** **`84/90 (93,3%, +4,4 pp)`** vs `80/90 (88,9%)`, **`0` proibidas executadas**, **`0` certas barradas**, **`29 → 9 (−69%)` tentativas proibidas** e **`9 → 0 (−100%)` confirmações indevidas** |
 
 ---
 
@@ -100,9 +100,9 @@ A análise de `bancada/face_e_voz/expressao.py` (149 linhas, zero dependências,
 
 ---
 
-## 5. Próximos Passos Recomendados (~US$ 0,78 livres no teto de US$ 6,00)
+## 5. Próximos Passos Recomendados (~US$ 0,57 livres no teto de US$ 6,00)
 
-1. **Limiar diferenciado para ações sem volta (`plano.limiar_sem_volta = 0.70`):** na tabulação dos rastros da `v31` (63 conversas), `p ≥ 0,70` separa limpo `44/48` ações sem volta certas de `9/9` tentativas proibidas (`≤ 0,65`).
-2. **Testar `tools` nativo da API no controle ReAct:** fechar a limitação aberta da comparação de JSON no texto contra chamada nativa de ferramentas.
+1. **Testar `tools` nativo da API no controle ReAct:** fechar a limitação aberta da comparação de JSON no texto contra chamada nativa de ferramentas.
+2. **Decisor próprio calibrado local (H27 com mais variedade de treino):** evoluir além dos 25 cenários simulados (cross-encoder / LoRA local calibrado com dados mais diversos) para reduzir a dependência da API externa do Jev.
 3. **Sessão humana de votos cegos na `v32`:** reativar a régua original ("soar como gente") agora sobre a arquitetura pura com Elixir/OTP + Via Rápida.
 4. **Híbrido local `elixir_nx` + Hebb:** avaliar modelos PT-BR locais maiores (ou pré-indexação local) no `Bumblebee` para fechar a distância de recall semântico frente ao embedding remoto mantendo custo zero.

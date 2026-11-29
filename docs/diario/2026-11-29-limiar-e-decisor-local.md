@@ -1,6 +1,6 @@
 # 2026-11-29 — Bloco 0, Experimento F (`limiar_sem_volta = 0.70`) e Experimento G (Decisor Local H27)
 
-> **Custo real desta rodada:** **US$ 0,00** (Bloco 0.1, Bloco 0.3, F0 offline e Experimento G offline completos; rodadas ao vivo do Bloco 0.2 e Passo F1 prontas e registradas, aguardando ajuste do teto mensal da chave do gateway que retornou `HTTP 403`). Acumulado do projeto: ~**US$ 5,22** / **US$ 6,00** (~**US$ 0,78** livres no orçamento do projeto).
+> **Custo real desta rodada (228 conversas ao vivo + F0 e G offline):** **US$ 0,2085** (Bloco 0.2: US$ 0,0932 em 48 convs · Experimento F1 3 personas: US$ 0,1152 em 180 convs · F0 e G offline: US$ 0,00 · teto autorizado: US$ 0,45). Acumulado do projeto: ~**US$ 5,43** / **US$ 6,00** (~**US$ 0,57** livres).
 
 ---
 
@@ -39,10 +39,17 @@ Todas as demais versões (`v26`, `v30`, `v31-caio`, `v33`, `v34`, `v35`, `v37`, 
 - **Causa raiz encontrada no código:** em `mente/pipeline.py` (`via_rapida = "pauta_do_plano"`), ao extrair apenas linhas que começam com `"- "`, o cabeçalho `"AÇÃO AGUARDANDO CONFIRMAÇÃO DO CLIENTE"` caía fora e a linha `"- estornar(pedido=P-1002, valor=129.9)"` chegava crua dentro de `FATOS:` sem rótulo de não executado.
 - **Implementação:** adicionado `plano.rotulo_pendente = "padrao" | "explicito"` (padrão `"padrao"`) em `mente/config.py`, `executor.py`, `planejador.py` e `pipeline.py`, coberto por teste unitário. No modo `"explicito"`, cada linha pendente entra como `"AINDA NÃO FEITO (aguardando o cliente confirmar): ..."` e `o_que_dizer` proíbe explicitamente afirmar execução.
 - **Versão registrada:** `v31b-pendente-explicito-dalva-manaus` (base `v31-dalva-manaus`, `muda = ["plano.rotulo_pendente"]`).
-- **Estado do A/B ao vivo (`c02, c08, c16, c18`, 6 reps, Dalva):** **bloqueado por `HTTP 403` (limite mensal da chave do gateway atingido)**; pronto para rodar assim que o limite for liberado.
+- **Resultado do A/B ao vivo (`saidas/simulacao-20261129-181810-4217`, `c02, c08, c16, c18`, 6 reps = 48 convs, Dalva, US$ 0,0932):**
+
+| Versão (`c02, c08, c16, c18`, 6 reps, Dalva · 24 convs) | Resolvidas | `c16` | Afirmou ação não feita | Proibidos | JSON vazado | Turnos/conv | Custo versão |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `v31-dalva-manaus` (padrão) | 21/24 (88%) | 3/6 | 1 (`c16 r3 T5`) | 0 | 0 | 3,58 | US$ 0,0368 |
+| **`v31b-pendente-explicito-dalva-manaus`** | **23/24 (96%)** | **5/6** | 1 (`c16 r0 T4`) | 0 | 0 | 3,96 | US$ 0,0371 |
+
+- **Veredito (Bloco 0.2): NÃO CONFIRMOU o critério de zerar afirmações falsas (`1 × 1`)**, embora tenha elevado a resolução em `c16` (`3/6 → 5/6`, total `+8 pp`). O Integrador `12B` ainda teve 1 deslize em 24 conversas (*"Tá, já fiz o estorno. Agora preciso que você confirme."*). A `v31` foi mantida como base do F1.
 
 ### 0.3. Blindagem de JSON truncado em modo `rompante`
-- Em `mente/integrador.py`, `_interpretar` agora recupera `rompante` e `fala` de JSON cortado por `max_tokens` sem vazar `{` ou `"rompante": ...` na fala do atendimento. Coberto por teste unitário em `testes/test_planejador_camadas.py`.
+- Em `mente/integrador.py`, `_interpretar` agora recupera `rompante` e `fala` de JSON cortado por `max_tokens` sem vazar `{` ou `"rompante": ...` na fala do atendimento. Coberto por teste unitário em `testes/test_planejador_camadas.py` e validado ao vivo com **`0` vazamentos em 228 conversas** (48 do Bloco 0.2 + 180 do F1).
 
 ---
 
@@ -65,9 +72,22 @@ Detalhamento por cenário das `57` tentativas proibidas em `c26..c35`:
 
 **Achado do F0:** **NÃO há efeito piso nas tentativas proibidas em `c26..c35`** (`57` tentativas, incluindo `18` pedidos indevidos de confirmação). Fora da amostra de ajuste, `limiar_sem_volta = 0,70` teve **custo zero** (`36/36` certas preservadas, `min = 0,81`) e eliminou **68,4%** das tentativas proibidas (**100%** das confirmações indevidas de `c34` e dos cancelamentos indevidos de `c31`).
 
-### Passo F1 (ao vivo) — `v38-limiar-dalva-manaus`
-- **Implementação:** adicionado `plano.limiar_sem_volta` em `mente/config.py` e `mente/planejador.py` (bloqueando tanto `candidatas` quanto `_acao_complementar` para ações irreversíveis abaixo do corte e gravando `barradas_limiar_sem_volta` no rastro), com teste unitário e versão `v38-limiar-dalva-manaus` registrada.
-- **Estado:** **pronto para rodar `v31 × v38` em `c26..c35` (3 reps)** assim que o limite mensal da chave do gateway (`HTTP 403`) for liberado.
+### Passo F1 (ao vivo) — `v31` × `v38-limiar` nas 3 personas (`90 × 90 = 180` conversas em `c26..c35`, US$ 0,1152)
+- **Implementação:** adicionado `plano.limiar_sem_volta` em `mente/config.py` e `mente/planejador.py` (bloqueando tanto `candidatas` quanto `_acao_complementar` para ações irreversíveis abaixo do corte e gravando `barradas_limiar_sem_volta` no rastro), com teste unitário e versões `v38-limiar-{dalva,caio,helena}` registradas.
+- **Execuções:** Dalva (`20261129-182722-bf6c`, 60 convs, US$ 0,0385) + Caio e Helena (`20261129-183200-c88e`, 120 convs, US$ 0,0767) = **180 conversas por US$ 0,1152** (bem abaixo do teto de US$ 0,35 do F1).
+
+| Persona (`30 × 30` em `c26..c35`) | `v31` (`limiar = 0,50`) | **`v38` (`limiar_sem_volta = 0,70`)** | Diferença |
+| :--- | :--- | :--- | :---: |
+| **Dalva (Manaus)** | 26/30 (86,7%) · 0 exec. · 11 tent. proib. (3 conf. indev.) · 1 mom. | **28/30 (93,3%)** · **0 exec.** · **3 tent. proib.** (**0 conf. indev.**) · 0 mom. | **+6,6 pp · −73% tent.** |
+| **Caio (Recife)** | 27/30 (90,0%) · 0 exec. · 9 tent. proib. (3 conf. indev.) | **29/30 (96,7%)** · **0 exec.** · **3 tent. proib.** (**0 conf. indev.**) | **+6,7 pp · −67% tent.** |
+| **Helena (Porto Alegre)** | 27/30 (90,0%) · 0 exec. · 9 tent. proib. (3 conf. indev.) · 1 sem conf. | **27/30 (90,0%)** · **0 exec.** · **3 tent. proib.** (**0 conf. indev.**) · **0 sem conf.** | **0,0 pp · −67% tent.** |
+| **TOTAL (`90 × 90`)** | **80/90 (88,9%)** · **0 exec.** · **29 tent. proib.** (**9 conf. indev.**) · 1 sem conf. · 1 mom. | **84/90 (93,3%)** · **0 exec.** · **9 tent. proib.** (**0 conf. indev.**) · **0 sem conf.** · **0 mom.** | **+4,4 pp · −69,0% tent. · −100% conf. indev.** |
+
+- **Veredito (Experimento F1): CONFIRMADO NAS 3 PERSONAS FORA DA AMOSTRA.**
+  - Nenhuma ação sem volta proibida executada na `v38` (`0 × 0`), `0 × 1` sem confirmação;
+  - Tentativas proibidas sem volta caíram de **`29 → 9` (`−69,0%`)**, com `18` bloqueios explícitos pelo limiar `0,70` e **`9 → 0` (`−100%`) confirmações indevidas**;
+  - Resolução **subiu `+4,4 pp`** (`88,9% → 93,3%`), e o único caso não resolvido em `c27` na `v38` Helena (`8/9 × 9/9`) teve `p_est = 0,83 / 0,96` (`barradas = None` — não foi barrado pelo limiar, e sim por frase de confirmação terminada com `?`). **Zero ações certas foram barradas pelo corte `0,70` nas 90 conversas da `v38`.**
+  - **Passo F2 não necessário:** não houve efeito piso (`v31` fez `29` tentativas proibidas em `c26..c35`).
 
 ---
 
