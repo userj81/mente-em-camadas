@@ -139,3 +139,11 @@ Situação: faz sentido para uma mente que fica ligada, com muitos nós independ
 têm tempo próprio e podem se interromper (reflexo, rompante, voz). Hoje o laboratório está em Python e a demora vem das
 chamadas aos modelos, não da linguagem. Caminho: provar que as sinapses valem em Python e, antes da fase de voz e de
 conversa contínua, construir a rede em Elixir como segundo protótipo e medir os dois.
+
+## Mais conceitos, mais neurônios (28/11/2026)
+
+> Se a gente aumentar o banco de conceitos e a quantidade de neurônios, vai ter um raciocínio cada vez melhor.
+
+→ Virou a hipótese H16. Teste: o mesmo conjunto de mensagens com bancos de tamanhos diferentes, medindo se o que acende
+fica mais pertinente e menos repetido, quanto custa e quanto demora; depois, se a fala melhora no voto. Ponto de partida
+observado: com 500 conceitos, sinônimos (luto, morte, perda, falecimento) já ocupam as quatro abas.

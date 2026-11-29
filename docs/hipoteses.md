@@ -23,6 +23,7 @@ conta como prova.
 | H13 | Conflito de intenção (disposições opostas, ações incompatíveis, integração obrigatória) gera fala melhor que distância numérica | leitura externa | não testada | Sem experimento | Depois do atendente |
 | H14 | Sinapses que aprendem com o uso (reforço, persistência, inibição, limiar) soam mais humanas que ligações fixas | idealizador | em construção | Sem experimento | Conversas longas: ligações fixas × que aprendem |
 | H15 | O limite de tamanho da fala deveria depender da persona | voto de 28/11 | não testada | Observado depois do voto: Dalva 4 × 0 pelo limite, Helena 0 × 3 | Limite por persona × limite único |
+| H16 | Um banco maior (mais neurônios) melhora o que a mente associa e como fala | idealizador | não testada | 500 conceitos: pertinentes na leitura, com sinônimos ocupando as abas | 500 × 2.000 conceitos nas mesmas mensagens; depois voto |
 
 ## Decisões de arquitetura já medidas
 
