@@ -1,8 +1,8 @@
 # Estado Atual do Projeto — Mente em Camadas
 
-> **Data de corte:** 29/11/2026 (atualizado pós-`v32`, `12B×12B`, `H14`, `elixir_nx` e diálogos longos ao vivo na API HTTP) · **Branch pública:** `main` (`userj81/mente-em-camadas`)  
-> **Suíte de testes:** `1.150+` testes Python (`pytest`) + `6` testes Elixir/OTP (`elixir_mente`) + `2` testes `elixir_nx` passando (`0` falhas) · `gitleaks` limpo.  
-> **Orçamento:** ~**US$ 3,98** gastos de **US$ 5,00** (~**US$ 1,02** disponíveis no teto do projeto).
+> **Data de corte:** 29/11/2026 (atualizado pós-bateria cega `c26..c35` 270 convs, `H23` 63×63, `mente/eventos.py` v0 e Livebook) · **Branch pública:** `main` (`userj81/mente-em-camadas`)  
+> **Suíte de testes:** `1.183` testes Python (`pytest`) + `6` testes Elixir/OTP (`elixir_mente`) + `2` testes `elixir_nx` passando (`0` falhas) · `gitleaks` limpo.  
+> **Orçamento:** ~**US$ 4,38** gastos de **US$ 5,00** (~**US$ 0,62** disponíveis no teto do projeto).
 
 ---
 
@@ -16,7 +16,8 @@
 | **Extrator de Histórico de Empresa** | `mente/historico.py`, `mente/mascara.py`, `mente/atendimento.py` | Importa conversas, mascara dados pessoais localmente (com prova de zero resíduo) e extrai banco `empresa:` (`H22`) | ✅ `7/7` na `v29` blindada |
 | **Neurônios de Fala / Reflexo** | `mente/falas.py`, `falas/falas-v1.json` | Filtro `reflexo_ok` + limiar calibrado `0,65` (`v27`, `H19`) | 🟡 dispara em sonda (`2/3`); banco operacional pequeno |
 | **Domínio 2 — Agente Geral Ops/DevOps** | `mente/dominio_ops.py`, `testes/test_agente_geral.py` | Prova de generalização fora do varejo (`checar_logs`, `checar_metricas`, `rollback_deploy`, `limpar_cache_producao`, `escalar_plantao`) | ✅ `4/5` × `1/5` no gateway |
-| **Chat Interativo & API HTTP Ao Vivo** | `mente/chat_vivo.py`, `mente/api.py` | CLI interativa e API HTTP (`POST /conversar`, `POST/GET /episodios`, `GET /rastro/{id}`) com Elixir/OTP online e `:dets` cross-sessão | ✅ validado ao vivo |
+| **Chat Interativo, API HTTP & Eventos v0** | `mente/chat_vivo.py`, `mente/api.py`, `mente/eventos.py` | CLI interativa, API HTTP (`POST /conversar`, `/episodios`, `/rastro`, `GET /eventos` SSE) e publicador de eventos v0 (`.jsonl` + SSE `127.0.0.1`) que liga a mente ao rosto 3D | ✅ validado com testes |
+| **Observatório Livebook Elixir** | `elixir_mente/observatorio.livemd` | Caderno Livebook local para inspecionar conceitos acesos, inibição, reforço Hebbiano, `:dets` e eventos v0 | ✅ pronto (local) |
 | **Bancada IA Nativa Elixir (`Nx`/`Bumblebee`)** | `elixir_nx/` (`buscador.ex`, `embedder.ex`, `benchmark.ex`) | Busca vetorial `Nx+EXLA` em **50.000 conceitos em `0,971 ms`** e embedding local PT-BR (`Bumblebee` `e5-small`) em **`20,39 ms/msg`** (US$ 0,00) | ✅ benchmarkado |
 | **Bancada Externa Estudada: Face & Voz** | `bancada/face_e_voz/expressao.py` *(em bancada de pesquisa)* | Modelo matemático FACS (18 Action Units, controlabilidade $\kappa_k$, máscara $m(t)$, vazamento e dinâmica `passo`) + prosódia vocal (`f0_st`, `amplitude_f0`, `intensidade_db`, `ritmo`, `contorno`) | 🔍 estudada; integração proposta na Seção 4 |
 
@@ -32,10 +33,11 @@ Separamos rigorosamente **o que o código já provou**, **o que tem sinal forte 
    - `v26` (`v25` + `Via Rápida`): **34/35 (97%)** nas 3 personas (**21/21** Dalva, **7/7** Caio, **6/7** Helena), **0** ações proibidas, **4,3–6,8 s/turno**, **~US$ 0,0015/conversa** (mesmo custo do modelo único).
    - `v29` (banco de empresa `H22` com invariante `consultar_pedido` antes de `abrir_troca`): **7/7 (100%)**, `0` proibidos, `5,76 s/turno`.
    - `v30` (ponte online Elixir/OTP sobre `2.076` conceitos): **20/20** (`c01..c20`) + **5/5** (`c21..c25` inéditos, onde foi mais barata que o controle: `US$ 0,0085 × US$ 0,0097`).
-2. **Modelo Pequeno em Cérebro em Camadas (`H23` — simetria `12B × 12B` concluída):**
-   - `v31` (`mistral-nemo` 12B nas camadas, 3 reps = `21` conversas): **16/21 (76%)**, `0` "um momento" — contra **`3/21 (14%)`**, `15` "um momento" do **`controle-acoes-nemo`** (mesmo 12B sozinho): **+62 pp (5,3×) de ganho arquitetural puro**!
-3. **Ablação Pura Sem Regras Fixas (`v32`, `sem_complemento = true`, 3 reps nos inéditos `c21..c25` = 45 conversas):**
-   - **`15/15 (100%)`**, `1,60` turnos/conversa, **`4,77 s/turno`** (~7,6 s totais por conversa = **2× mais rápido fim a fim** que o modelo único em 15,0 s), `0 × 7` "um momento", e custo total menor (`US$ 0,0210 × US$ 0,0259`).
+2. **Modelo Pequeno em Cérebro em Camadas (`H23` — simetria `12B × 12B` nas 3 personas × 3 reps = 63 × 63 convs):**
+   - `v31` (`mistral-nemo` 12B nas camadas): **`52/63 (82,5%)`** (`16/21` Dalva, `19/21` Caio, `17/21` Helena), **`0` proibidos**, **`0` sem confirmar**, `2` "um momento" — contra **`11/63 (17,5%)`**, **`6` proibidos**, `1` sem confirmar, `44` "um momento" do **`controle-acoes-nemo`** (mesmo 12B sozinho): **+65,0 pp (4,7×) de ganho arquitetural puro**!
+3. **Bateria Cega em 10 Cenários Novos Congelados (`c26..c35`, commit `86af982`, 3 personas × 3 reps = 270 convs, sem tocar no planejador) + Ablação `v32`:**
+   - `c26..c35`: `v26` **`88/90 (97,8%, 0 proibido, 0 momento)`** e `v30` (Elixir) **`87/90 (96,7%, 0 proibido, 1 momento)`** em `1,55` turnos/conv × `controle-acoes` `84/90 (93,3%, 3 proibidos, 1 sem confirmar, 42 "um momento")` em `2,58` turnos/conv.
+   - `v32` (`sem_complemento = true`, zero regexes extras em `c21..c25`): **`15/15 (100%)`**, `1,60` turnos/conv, **`4,77 s/turno`** (~7,6 s totais = **2× mais rápido fim a fim** que o modelo único em 15,0 s), `0 × 7` "um momento".
 4. **Isolamento Causal das Sinapses (`H14` em `testes/longas.json`, 28 retornos indiretos):**
    - Hebb puro calibrado (`p=0.0, g=0.50`) elevou acertos de `13/28` para **`17/28`** (+56% Jaccard); persistência não calibrada (`p=0.50`) saturava turnos (calibrada para `p=0.15, g=0.50` em `elixir_mente`).
 5. **Generalização Para Agentes Gerais Fora do Varejo (`H24` — Ops/DevOps):**
