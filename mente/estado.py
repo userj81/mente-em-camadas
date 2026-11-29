@@ -32,6 +32,8 @@ class EstadoConversa:
     acoes: dict = field(default_factory=dict)
     # H19: a fala-modelo usada em cada turno ("" = nenhuma), para o cansaço (falas.py); vazio sem neurônios de fala
     falas_usadas: list = field(default_factory=list)
+    # H25: identificador opcional do cliente para memória episódica cross-sessão (Elixir :dets)
+    cliente_id: str = ""
 
     def para_dict(self) -> dict:
         d = {"turnos": self.turnos, "humor_valencia": self.humor_valencia,

@@ -88,6 +88,8 @@ class Config:
     pauta_afetiva: bool = False
     # H13: conflito de intenção (vontade impulsiva do instinto × dever pragmático do racional/sistema, com integração obrigatória)
     conflito_intencao: bool = False
+    # H25: memória episódica cross-sessão em Elixir (:dets), resgatada em < 1 ms quando EstadoConversa traz cliente_id
+    memoria_episodica: bool = False
     # Duas velocidades (v26): "pauta_do_plano" usa a pauta determinística do executor + sinal precoce em 0 ms quando o
     # planejador produziu fatos no turno; "paralelo" roda o racional em paralelo desde t=0 + sinal precoce.
     via_rapida: str = "nenhuma"

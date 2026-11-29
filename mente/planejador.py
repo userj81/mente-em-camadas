@@ -197,6 +197,22 @@ def _escolher_pedido(acao: str, cliente: list[str], ex: executor.Executor | None
             if pid not in candidatos:
                 candidatos.append(pid)
     if ex is not None and acao == "abrir_troca":
+        # Identifica qual produto está na cláusula de defeito/troca para cruzar com os pedidos já consultados (c14 T3)
+        prods_defeito: list[str] = []
+        for msg_c in cliente:
+            for parte in re.split(r"[.!?;]+", msg_c):
+                if re.search(gat, sem_acento(parte)):
+                    for pr in _achar_todos_produtos(ex.mundo, parte):
+                        if pr not in prods_defeito:
+                            prods_defeito.append(pr)
+        if prods_defeito:
+            alinhados = [
+                p for p in candidatos
+                if _ja_feito(ex, "consultar_pedido", {"pedido": p})
+                and (set(prods_defeito) & {i["produto"] for i in ex.mundo.get("pedidos", {}).get(p, {}).get("itens", [])})
+            ]
+            if alinhados:
+                return alinhados[0]
         texto_cliente = " ".join(cliente)
         compativeis = [p for p in candidatos if not _pedido_incompativel_com_produto_citado(texto_cliente, p, ex)]
         if compativeis:
@@ -316,6 +332,9 @@ async def jev_proximo(transporte: Transporte, cfg: Config, mensagem: str, histor
             break
         args, falta = argumentos_do_contexto(nome, mensagem, historico, ex.mundo, ex=ex, fatos_acumulados=acum)
         if falta:
+            if acum and (comp := _acao_complementar(mensagem, historico, ex)):
+                rastro["decisao"] = comp["acao"]
+                return [comp], rastro
             rastro["decisao"] = f"falta {falta} para {nome}"
             return [{"acao": "pedir_dado", "argumentos": {"campo": falta}}], rastro
         if _ja_feito(ex, nome, args) or (acum and _ja_tentado_no_turno(ex, nome, args)):

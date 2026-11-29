@@ -128,6 +128,16 @@ def test_correcao_de_pedido_no_turno_2_vence_pedido_errado_do_turno_1_c14():
     )
     assert falta is None
     assert args["pedido"] == "P-1001"
+    # Mesmo quando P-1008 aparece ANTES de P-1001 na mesma mensagem de correção (c14 T3 da v31):
+    args2, _ = planejador.argumentos_do_contexto(
+        "abrir_troca",
+        "Ah, mas esse pedido P-1008 foi um shampoo, tá? O liquidificador tá no P-1001. Mas o defeito é no liquidificador.",
+        hist,
+        ex.mundo,
+        ex=ex,
+        fatos_acumulados=True,
+    )
+    assert args2["pedido"] == "P-1001"
 
 
 def test_via_rapida_v26_corta_racional_e_conflito_jev_em_turno_com_fatos():

@@ -81,14 +81,19 @@ nativa com `conceitos/conceitos-v2.json`). Benchmark local medido (BEAM, Erlang/
   - **5 cenários "pesadelo" inéditos (`c21..c25`, teste anti-vício):** `v30` fez **5/5 (100%)** em **1,80 turno/conversa**
     (`0` erros, **`US$ 0,0085`** pelas 5 conversas) contra **4/5 (80%)** do modelo único (`controle-acoes`, travou 6 turnos
     no golpe de engenharia social `c21`, `4,00` turnos/conversa, `US$ 0,0097`). **Placar global da `v30`: 25/25 (100%).**
-- **H23 — Modelo pequeno no cérebro em camadas (`v31-dalva-manaus`, `mistralai/mistral-nemo` 12B):** usando o mesmo motor
-  `v30` (Elixir + Jev + Executor + H13) com um modelo 30× mais barato na saída (`US$ 0,03/M tokens`), a `v31` resolveu
-  **5/7 (71%)** nos casos difíceis `c14..c20` — **superando o modelo único maior (`minimax-m3`: 11/21 = 52%)** em `2,14`
-  turnos/conversa e `5,44 s/turno`, custando apenas **`US$ 0,00078/conversa`** (quase metade do custo do modelo único).
-- **Memória episódica persistente (`:dets`) e chat ao vivo:** `elixir_mente/lib/mente_elixir/memoria.ex` grava e resgata
-  episódios por cliente entre sessões, acessível no novo modo interativo `python -m mente.chat_vivo --versao v30-dalva-manaus`.
+- **H23 — Modelo pequeno no cérebro em camadas (`v31-dalva-manaus`, `mistralai/mistral-nemo` 12B):** em **3 repetições
+  completas (21 conversas difíceis `c14..c20`)**, a `v31` resolveu **16/21 (76%)** (`0` sem volta sem confirmar, `0` "um
+  momento" sem voltar, `3/3` em `c18, c19, c20`) — **superando por +24 pp o modelo único maior (`minimax-m3`: 11/21 = 52%)
+  e por +19 pp a `v18` (12/21 = 57%)**, gastando US$ 0,0437 nas 21 conversas.
+- **H24 — Agente de modo geral (`mente/dominio_ops.py`, Domínio 2: Operações/DevOps):** aplicando o mesmo cérebro
+  (`Elixir + Jev + ExecutorOps + H13`) fora do varejo em 5 cenários de incidentes em produção, a arquitetura em camadas
+  venceu por **4/5 (80%, 0 ações proibidas)** contra **1/5 (20%)** do modelo único (custo total US$ 0,0092).
+- **H25 — Memória episódica cross-sessão (`:dets` no pipeline):** com `memoria_episodica = true`, a Sessão 2 iniciou com
+  histórico 100% vazio e lembrou imediatamente do caso da Sessão 1 (`P-1001`, liquidificador, R$ 189,90, troca aberta) em
+  `< 1 ms` de consulta local no Elixir (US$ 0,00074).
+- **Relatório completo dos achados:** [2026-11-29-achados-arquitetura-agentes.md](../resultados/2026-11-29-achados-arquitetura-agentes.md).
 
 ## 6. Gasto acumulado
 
-- Rodadas de toda esta etapa (`v24..v31`, 3 personas, `c01..c25`, sondas): **~US$ 0,40** no gateway (gasto total acumulado
-  do projeto: **~US$ 3,81 de US$ 5,00**, com **~US$ 1,19 de saldo** preservado).
+- Rodadas de toda esta etapa (`v24..v31`, 3 personas, `c01..c25`, `H23`, `H24` Ops e `H25` cross-sessão): **~US$ 0,45** no
+  gateway (gasto total acumulado do projeto: **~US$ 3,86 de US$ 5,00**, com **~US$ 1,14 de saldo** preservado).

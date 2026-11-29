@@ -135,16 +135,20 @@ resolveu **0 de 13**. Com o Jev decidindo as ações em ciclo, **13 de 13**, em 
 único com as mesmas ações (que também fez 13). O preço: 11 s por turno, contra 2,3 s. A simulação pegou e levou a corrigir
 um cancelamento sem volta executado com um "tá bom, espero".
 
-**Casos difíceis, conflito H13, via rápida, ponte Elixir e modelo pequeno (H23)** ([diário 28/11](docs/diario/2026-11-28-casos-dificeis.md) ·
-[diário 29/11](docs/diario/2026-11-29-conflito-velocidade-e-elixir.md)): nos 7 cenários difíceis (`c14..c20`) nas 3
-personas (35 conversas), o modelo único (`controle-acoes`) resolveu **21/35 (60%)** com **4 ações proibidas** e **19** "um
-momento" sem voltar. Com fatos acumulados + **Conflito de Intenção (H13)** + **via rápida (`v26`)**, a mente em camadas
-chegou a **34/35 (97%)** (**21/21** na Dalva, **7/7** no Caio, **6/7** na Helena) com **0 ações proibidas** e **4,3–6,8 s/turno**.
-Ligando a ponte online do motor sináptico **Elixir/OTP** ([`elixir_mente/`](elixir_mente/README.md), `0,092 ms` em 50.000
-conceitos + memória episódica `:dets`), a **`v30`** cravou **25/25 (100%)** em todos os cenários (`c01..c20` + 5 inéditos
-`c21..c25`, onde foi inclusive mais barata que o modelo único), e a **`v31` (H23)** provou que um modelo pequeno de 12B
-(`mistral-nemo`) dentro desse cérebro supera o modelo único maior (`71% × 52%`) pela metade do custo (**US$ 0,00078/conversa**).
-Para conversar ao vivo vendo neurônios, sinapses e conflito em tempo real: `python -m mente.chat_vivo --versao v30-dalva-manaus`.
+**Achados consolidados: atendimento, modelo pequeno (H23), agentes gerais (H24) e memória cross-sessão (H25)**
+([estudo completo](docs/resultados/2026-11-29-achados-arquitetura-agentes.md) ·
+[diário 29/11](docs/diario/2026-11-29-conflito-velocidade-e-elixir.md)):
+- **Atendimento (`c01..c25`):** com fatos acumulados + **Conflito de Intenção (H13)** + **via rápida (`v26`)**, a mente em
+  camadas fez **34/35 (97%)** nas 3 personas (**0** ações proibidas) contra **21/35 (60%, 4 proibidos)** do modelo único.
+  Ligando a ponte online do motor **Elixir/OTP** ([`elixir_mente/`](elixir_mente/README.md), `0,092 ms` em 50.000 conceitos
+  + `:dets`), a **`v30`** cravou **25/25 (100%)** em todos os cenários (`c01..c20` + 5 inéditos `c21..c25`, onde foi mais
+  barata que o modelo único).
+- **Modelo pequeno no cérebro em camadas (`v31`, H23):** em 3 repetições (`21` conversas difíceis), `mistral-nemo` 12B
+  dentro da `v30` fez **16/21 (76%)**, superando o modelo único maior (`minimax-m3`: `52%`) por +24 pp.
+- **Agentes de modo geral (`mente/dominio_ops.py`, H24):** no 2º domínio (Operações/DevOps em produção), o mesmo cérebro
+  venceu o modelo único por **4/5 (80%, 0 proibidos) × 1/5 (20%)**.
+- **Memória episódica cross-sessão (`H25`) e chat ao vivo:** episódios salvos em `:dets` são resgatados em `< 1 ms` com
+  histórico vazio. Para testar ao vivo: `python -m mente.chat_vivo --versao v30-dalva-manaus`.
 
 **Juízes de máquina: reprovados.** Os dois primeiros concordaram com o voto humano em 39% e 35% dos pares. O terceiro,
 escrito com o critério humano, concordou em 65% nos votos usados para escrevê-lo e em **40% (4 de 10)** em votos novos

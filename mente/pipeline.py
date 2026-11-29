@@ -337,6 +337,23 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
     tempos["conflito"] = time.perf_counter() - t1
     if cands_falas is not None:  # a conta única de força, com o painel final (humor incluído) e o cansaço da conversa
         a.fala_modelo = falas_mod.escolher(cands_falas, a.painel, estado.falas_usadas if estado else [], cfg)
+    if cfg.memoria_episodica and estado is not None and estado.cliente_id:
+        from . import ponte_elixir
+
+        p_el = ponte_elixir.instancia()
+        if p_el.disponivel():
+            eps = p_el.lembrar(estado.cliente_id, limite=3)
+            for idx_ep, ep in enumerate(eps):
+                resumo_ep = ep.get("resumo") or f"atendimento anterior: {ep.get('abertura', '')} (ações: {', '.join(ep.get('acoes', []))})"
+                a.memorias = list(a.memorias) + [{
+                    "id": f"ep-{idx_ep + 1}",
+                    "quando": "atendimento anterior",
+                    "texto": f"[MEMÓRIA EPISÓDICA DE SESSÃO ANTERIOR DESTE CLIENTE] {resumo_ep}",
+                    "valencia": float(ep.get("valencia", 0.2)),
+                    "pontuacao": 0.95,
+                    "relevancia": 0.95,
+                    "via": "elixir_dets",
+                }]
     return a
 
 
