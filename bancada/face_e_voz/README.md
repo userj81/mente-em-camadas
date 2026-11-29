@@ -37,7 +37,8 @@ Duas frentes trabalham neste repositório ao mesmo tempo. Para não haver confli
 - [`vida.py`](vida.py) e [`vida.md`](vida.md): sete camadas que tiram a face da pose fixa (assimetria, olhar, piscar, cabeça e sobrancelha seguindo a fala). Hipóteses F10 a F12.
 - [`camada-motora.md`](camada-motora.md): proposta de uma área dedicada à expressão, com três vias de entrada (emocional, voluntária, articulação) e estado próprio. Hipóteses F13 a F15.
 - [`modelo/montar_cabeca.py`](modelo/montar_cabeca.py): monta no Blender, com o MakeHuman, a cabeça com pele, olhos e cabelo que a página usa.
-- Testes: 53. `pytest bancada/face_e_voz`
+- [`fala.py`](fala.py): a boca movida pelo som do português (não pela letra), com coarticulação e fechamento obrigatório dos lábios em p, b, m e do lábio nos dentes em f, v.
+- Testes: 59. `pytest bancada/face_e_voz`
 
 ## Estado
 

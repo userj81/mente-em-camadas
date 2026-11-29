@@ -17,7 +17,7 @@ args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 SAIDA = os.path.abspath(args[0] if args else "cabeca.glb")
 PELE = args[1] if len(args) > 1 else "callharvey3d_midtoned_female"
 CABELO = args[2] if len(args) > 2 else "ponytail01"
-OLHOS = args[3] if len(args) > 3 else "brown"
+OLHOS = args[3] if len(args) > 3 else "grey"
 
 import addon_utils  # noqa: E402
 
@@ -59,6 +59,15 @@ for tipo, caminho in PECAS:
     HumanService.add_mhclo_asset(peca(*caminho), base, asset_type=tipo, subdiv_levels=0, material_type="GAMEENGINE",
                                  set_up_rigging=False, interpolate_weights=False, import_subrig=False,
                                  import_weights=False)
+
+# Cor dos olhos: troca a imagem da íris no material que o MPFB criou.
+iris = bpy.data.images.load(peca("eyes", "materials", OLHOS + "_eye.png"))
+for o in bpy.data.objects:
+    if o.type == "MESH" and ObjectService.get_object_type(o) == "Eyes":
+        for m in o.data.materials:
+            for no in m.node_tree.nodes:
+                if no.type == "TEX_IMAGE":
+                    no.image = iris
 
 FaceService.load_targets(base, load_microsoft_visemes=False, load_arkit_faceunits=True)
 FaceService.interpolate_targets(base)

@@ -19,6 +19,7 @@ sys.path.insert(0, str(AQUI))
 
 import boca as bc  # noqa: E402
 import expressao as ex  # noqa: E402
+import fala as fa  # noqa: E402
 import falar as fl  # noqa: E402
 import ponte_3d as p3  # noqa: E402
 import vida as vd  # noqa: E402
@@ -72,7 +73,9 @@ def montar(rotulo: str, texto: str, painel_d: dict, controle: float, exibicao: d
     chaves = bc.boca(alinhamento) if alinhamento else []
     pausas = [c["t"] for c in chaves[1:-1] if not c["blendshapes"]][::2]
     base = list(p3.quadros(painel, exibicao, controle, T_INSTINTO, T_RACIONAL, duracao))
-    quadros = vd.animar(base, chaves, vd.envelope(str(wav)) if wav else [], painel, tempos, pausas)
+    fones = fa.fonemas(alinhamento) if alinhamento else []
+    boca = fa.trilha(fones, dur_audio + 0.3) if fones else None
+    quadros = vd.animar(base, chaves, vd.envelope(str(wav)) if wav else [], painel, tempos, pausas, boca_por_quadro=boca)
     return {
         "rotulo": rotulo, "texto": texto, "painel": painel_d, "controle": controle,
         "vazamento": round(ex.vazamento(sentida, controle), 3),

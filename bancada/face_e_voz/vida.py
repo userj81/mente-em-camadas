@@ -26,6 +26,7 @@ import expressao as ex
 
 FPS = 30
 _PAR = ("Left", "Right")
+_ABRE = {"jawOpen", "mouthLowerDownLeft", "mouthLowerDownRight", "mouthUpperUpLeft", "mouthUpperUpRight"}
 
 
 # ---------- volume da fala ----------
@@ -162,7 +163,7 @@ def _lados(b: dict[str, float], delta: float, um_lado_so: float) -> dict[str, fl
 
 # ---------- a linha do tempo final ----------
 def animar(quadros: list[dict], chaves_boca: list[dict], env: list[float], painel, tempos: dict,
-           pausas: list[float] | None = None, semente: int = 7) -> list[dict]:
+           pausas: list[float] | None = None, semente: int = 7, boca_por_quadro: list[dict] | None = None) -> list[dict]:
     """Soma as sete camadas à linha do tempo da emoção. ``pausas``: instantes (s da fala) de silêncio entre palavras."""
     s = ex.sinais(painel)
     rng = random.Random(semente)
@@ -199,7 +200,16 @@ def animar(quadros: list[dict], chaves_boca: list[dict], env: list[float], paine
             for p in _PAR:
                 b["browOuterUp" + p] = min(1.0, b.get("browOuterUp" + p, 0.0) + 0.14 * pulso)
         # 4. boca com força
-        if falando:
+        fecha = 0.0
+        if falando and boca_por_quadro is not None:
+            # som a som (fala.py): só a abertura acompanha o volume; forma do lábio e contato não dependem dele
+            forma = boca_por_quadro[i_env] if i_env < len(boca_por_quadro) else {}
+            fecha = forma.get("_fecha", 0.0)
+            forca = 0.7 + 0.5 * vol
+            for n, v in forma.items():
+                if n != "_fecha":
+                    b[n] = min(1.0, b.get(n, 0.0) + v * (forca if n in _ABRE else 1.0))
+        elif falando:
             forca = 0.5 + 0.75 * vol
             for n, v in _interp(chaves_boca, t - t_f).items():
                 b[n] = min(1.0, b.get(n, 0.0) + v * forca)
@@ -207,6 +217,12 @@ def animar(quadros: list[dict], chaves_boca: list[dict], env: list[float], paine
         micro = 0.5 + 0.8 * exc
         b["browInnerUp"] = max(0.0, b.get("browInnerUp", 0.0) + 0.025 * micro * _ondas(t, fases[0:3]))
         b = _lados(b, delta, s["provocar"])
+        if fecha > 0:  # o contato dos lábios vence a emoção: fecha por cima de qualquer abertura e desfaz o sorriso aberto
+            b["mouthClose"] = min(1.0, fecha * b.get("jawOpen", 0.0))
+            for n in ("mouthUpperUpLeft", "mouthUpperUpRight", "mouthLowerDownLeft", "mouthLowerDownRight",
+                      "mouthFunnel", "mouthStretchLeft", "mouthStretchRight"):
+                if n in b:
+                    b[n] *= 1 - fecha
         # 5. olhar
         ox, oy = _olhar_em(plano, t)
         ox += 0.02 * _ondas(t * 3.1, fases[3:6])  # o olho nunca fica parado de todo

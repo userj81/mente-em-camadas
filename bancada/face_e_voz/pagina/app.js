@@ -23,6 +23,12 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const cena = new THREE.Scene();
 cena.background = new THREE.Color(0x15171a);
 cena.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+cena.environmentIntensity = 0.5;
+const luzPrincipal = new THREE.DirectionalLight(0xfff4e6, 2.2); // de cima e de lado, para a forma do rosto aparecer
+luzPrincipal.position.set(-2.5, 3.5, 5);
+const luzContra = new THREE.DirectionalLight(0xbfd4ff, 0.7);
+luzContra.position.set(3.5, 1.5, -2);
+cena.add(luzPrincipal, luzContra);
 const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
 camera.position.set(0, 0.2, 6.6);
 camera.lookAt(0, 0.2, 0);
@@ -56,13 +62,20 @@ function receber(gltf, ajustarTamanho) {
       if (!cabeca || Object.keys(indice).length > Object.keys(cabeca.morphTargetDictionary).length) cabeca = o;
     }
     // pele, olhos e dentes são opacos; cabelo, cílios e sobrancelhas são recortados pela transparência da textura
-    // pele e dentes opacos; no olho o recorte tira a córnea e mostra a íris; cabelo recortado; cílio e sobrancelha suaves
+    const m = o.material, comPele = param.has('pele');
     const suave = /cilios|sobrancelhas/.test(o.name), recorte = /cabelo|olhos/.test(o.name);
-    Object.assign(o.material, { transparent: suave, depthWrite: !suave, alphaTest: recorte ? 0.5 : (suave ? 0.02 : 0),
+    Object.assign(m, { transparent: suave, depthWrite: !suave, alphaTest: recorte ? 0.5 : (suave ? 0.02 : 0),
       side: o.name === 'cabelo' || suave ? THREE.DoubleSide : THREE.FrontSide });
     if (suave) o.renderOrder = 2;
-    if (o.name === 'cabelo') { o.material.color.set(0x4a3426); o.material.roughness = 0.75; } // a textura vem clara, para tingir
-    if (o.name === 'sobrancelhas') o.material.alphaTest = 0.01;
+    if (o.name === 'cabelo') { m.color.set(0x4a3426); m.roughness = 0.75; }
+    if (!comPele) { // acabamento padrão: massa clara e lisa, sem textura de pele; ?pele traz a textura de volta
+      if (o.name === 'cabelo' || o.name === 'cilios') o.visible = false;
+      if (o.name === 'cabeca') { m.map = null; m.normalMap = null; m.color.set(0xc8c2b9); m.roughness = 0.7; m.metalness = 0; }
+      if (o.name === 'dentes') { m.map = null; m.color.set(0xf3f1ec); m.roughness = 0.35; }
+      if (o.name === 'lingua') { m.map = null; m.color.set(0x9a6f6c); }
+      if (o.name === 'sobrancelhas') { m.color.set(0x8a857e); m.opacity = 0.9; }
+      m.needsUpdate = true;
+    }
   });
   if (ajustarTamanho) { // cabeça gerada no Blender: centraliza e põe na altura que a câmera espera
     const caixa = new THREE.Box3().setFromObject(cabeca), tam = caixa.getSize(new THREE.Vector3()), meio = caixa.getCenter(new THREE.Vector3());
@@ -82,10 +95,12 @@ else carregador.load('./vendor/cabeca.glb', (g) => receber(g, true), undefined, 
 let turno = null, t0 = 0, audio = null, tocando = false;
 const alvo = {}; // blendshape -> valor do quadro atual
 
-function quadroEm(t) {
-  const q = turno.quadros;
-  const i = Math.min(q.length - 1, Math.max(0, Math.floor(t * 30)));
-  return q[i];
+function quadroEm(t) { // interpola entre os dois quadros vizinhos (a linha do tempo vem a 30 por segundo)
+  const q = turno.quadros, x = Math.min(q.length - 1, Math.max(0, t * 30)), i = Math.floor(x), f = x - i;
+  const a = q[i], b = q[Math.min(q.length - 1, i + 1)];
+  if (f < 0.001 || a === b) return a;
+  const mix = (u, v) => { const s = {}; for (const n of new Set([...Object.keys(u), ...Object.keys(v)])) s[n] = (u[n] || 0) * (1 - f) + (v[n] || 0) * f; return s; };
+  return { t, blendshapes: mix(a.blendshapes, b.blendshapes), cabeca: mix(a.cabeca, b.cabeca) };
 }
 
 const rad = THREE.MathUtils.degToRad;

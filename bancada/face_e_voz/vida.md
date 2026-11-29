@@ -32,6 +32,6 @@ fonte. **As magnitudes são propostas da bancada**, não medidas.
 
 ## O que falta
 
-- Mapa de sons do português (hoje a boca segue a letra escrita).
+- Feito em 29/11/2026: a boca passou a seguir o som do português, em [`fala.py`](fala.py). Falta calibrar as posições contra vídeo de fala real.
 - Tom da voz ao longo da frase (hoje só o volume guia as batidas).
 - A cabeça de exemplo continua sendo um boneco; a troca por uma com pele e olhos é o passo seguinte.
