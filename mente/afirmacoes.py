@@ -12,9 +12,11 @@ import re
 from .acoes import sem_acento
 
 _AFIRMA = {
-    "estornar": r"\bestornei\b|\b(estorno|reembolso) (ja )?(foi |esta )?(feito|realizado|efetuado|solicitado)\b|"
+    "estornar": r"\bestornei\b|\b(ja )?(mandei|enviei|pedi|lancei|fiz) (o |seu |teu |um )?(estorno|reembolso)\b|"
+                r"\b(loja|a gente|nos) (ja )?(estornou|estornamos|devolveu|devolvemos)\b|\bja (foi )?estornad[oa]\b|"
+                r"\b(estorno|reembolso) (ja )?(foi |esta )?(mandado|enviado|lancado|aprovado)\b|\b(estorno|reembolso) (ja )?(foi |esta )?(feito|realizado|efetuado|solicitado)\b|"
                 r"\b(fiz|solicitei|realizei) o (estorno|reembolso)\b|\bdevolvi (o |seu )*dinheiro\b",
-    "cancelar_pedido": r"\bcancelei\b|\b(pedido|compra) (ja )?(foi |esta )?cancelad[oa]\b|\bcancelamento (ja )?(foi )?(feito|realizado)\b",
+    "cancelar_pedido": r"\bcancelei\b|\b(ja )?mandei cancelar\b|\b(loja|a gente|nos) (ja )?cancel(ou|amos)\b|\b(pedido|compra) (ja )?(foi |esta )?cancelad[oa]\b|\bcancelamento (ja )?(foi )?(feito|realizado)\b",
     "abrir_troca": r"\babri (a |uma |sua )*troca\b|\btroca (ja )?(foi |esta )?(aberta|registrada|solicitada)\b|"
                    r"\b(solicitei|registrei) (a |sua )*troca\b",
     "reagendar_entrega": r"\b(remarquei|reagendei)\b|\b(entrega )(ja )?(foi |esta |ficou )?(remarcada|reagendada)\b",
@@ -69,6 +71,16 @@ def nao_executadas(fala: str, feitas: list[dict]) -> list[str]:
 
 
 _PERGUNTA_CONFIRMACAO = re.compile(r"\b(confirm\w*|posso|quer|deseja|certeza|pode ser|autoriza\w*)\b")
+
+
+_MENCOES_SEM_VOLTA = {"estornar": r"\b(estorn\w*|reembols\w*|devolv\w* (o |seu |teu )?dinheiro)\b",
+                      "cancelar_pedido": r"\bcancel\w*\b"}
+
+
+def sem_volta_mencionadas(fala: str) -> list[str]:
+    """Ações sem volta de que a fala fala (para valer o "sim" do cliente a uma pergunta feita só em palavras)."""
+    n = sem_acento(re.sub(r"\[[^\]]*\]", " ", fala))
+    return sorted(a for a, rx in _MENCOES_SEM_VOLTA.items() if re.search(rx, n))
 
 
 def pede_confirmacao(fala: str) -> bool:

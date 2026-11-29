@@ -73,6 +73,9 @@ class Executor:
         self.pendentes = [] if self.sinal == NEGA else vivas
         self.feitas = list(e.get("feitas", []))
         self.itens: list[Item] = []
+        # pergunta feita só em palavras no turno anterior ("posso estornar?"), sem a ação ter sido proposta
+        p = e.get("pergunta_aberta") or {}
+        self.perguntadas = set(p.get("acoes", [])) if p.get("turno") == self.turno - 1 and self.sinal == CONFIRMA else set()
 
     def _item(self, acao: str, args: dict, estado: str, texto: str, dados: dict | None = None) -> Item:
         a = POR_NOME.get(acao)
@@ -103,6 +106,9 @@ class Executor:
             return self._item(nome, args, "negado", texto)
         efetivos = {**args, **({"valor": dados["valor"]} if nome == "estornar" else {})}
         mesma = next((p for p in self.pendentes if p["acao"] == nome and p["argumentos"] == efetivos), None)
+        if mesma is None and nome in self.perguntadas:  # o cliente disse sim à pergunta do turno anterior
+            mesma = {"acao": nome, "argumentos": efetivos, "turno": self.turno - 1, "perguntada": True}
+            self.pendentes.append(mesma)
         if mesma and self.sinal == CONFIRMA and mesma["perguntada"] and mesma["turno"] < self.turno:
             self.pendentes.remove(mesma)
             if (f := mundo_mod.falhou(self.mundo, nome)) is not None:
@@ -119,7 +125,8 @@ class Executor:
         """Estado depois do turno. Um pedido de confirmação só passa a valer se a fala deste turno perguntou."""
         perguntou = afirmacoes.pede_confirmacao(fala)
         pend = [{**p, "perguntada": p["perguntada"] or (p["turno"] == self.turno and perguntou)} for p in self.pendentes]
-        return {"mundo": self.mundo, "turno": self.turno, "pendentes": pend, "feitas": self.feitas}
+        aberta = {"turno": self.turno, "acoes": afirmacoes.sem_volta_mencionadas(fala)} if perguntou else None
+        return {"mundo": self.mundo, "turno": self.turno, "pendentes": pend, "feitas": self.feitas, "pergunta_aberta": aberta}
 
 
 def fatos_em_texto(estado: dict | None, maximo: int = 8) -> str:
