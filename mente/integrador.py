@@ -212,6 +212,32 @@ def montar_mensagens(mensagem: str, rascunho: Rascunho, painel: Painel, nota: No
     return [{"role": "system", "content": sistema}, {"role": "user", "content": usuario}]
 
 
+def _extrair_campo_json_truncado(texto: str, chave: str) -> str | None:
+    """Recupera string JSON mesmo quando a resposta foi cortada por max_tokens antes de fechar as aspas/chaves."""
+    m = re.search(rf'"{re.escape(chave)}"\s*:\s*', texto)
+    if not m:
+        return None
+    resto = texto[m.end():].lstrip()
+    if resto.startswith("null"):
+        return None
+    if not resto.startswith('"'):
+        return None
+    out: list[str] = []
+    esc = False
+    for ch in resto[1:]:
+        if esc:
+            out.append({'"': '"', "\\": "\\", "n": "\n", "t": "\t", "r": ""}.get(ch, ch))
+            esc = False
+        elif ch == "\\":
+            esc = True
+        elif ch == '"':
+            break
+        else:
+            out.append(ch)
+    s = "".join(out).strip()
+    return s or None
+
+
 def _interpretar(texto: str, modo: str) -> tuple[str | None, str]:
     try:
         d = extrair_json(texto)
@@ -220,6 +246,14 @@ def _interpretar(texto: str, modo: str) -> tuple[str | None, str]:
         fala = str(d["fala"]).strip()
         return (romp if modo == ROMPANTE else None), fala
     except Exception:
+        limpo = re.sub(r"^```(?:json)?|```$", "", texto.strip(), flags=re.M).strip()
+        if limpo.startswith("{") and ('"fala"' in limpo or '"rompante"' in limpo):
+            romp = _extrair_campo_json_truncado(limpo, "rompante")
+            fala = _extrair_campo_json_truncado(limpo, "fala")
+            if fala:
+                return (romp if modo == ROMPANTE else None), fala
+            if romp:
+                return None, romp
         return None, texto.strip()
 
 

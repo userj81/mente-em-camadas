@@ -163,8 +163,9 @@ class Config:
     # "retentativas" (H21) tenta de novo no mesmo turno e, se a falha persistir, passa para uma pessoa com o caso resumido.
     plano: dict = field(default_factory=lambda: {
         "forma": "nenhum", "confirmacao_validade": 2, "acoes_por_turno": 4,
-        "passos_max": 4, "retentativas": 0, "limiar": 0.5, "modelo": "", "max_tokens": 400,
-        "temperatura": 0.8, "decisor": "jev", "fatos_acumulados": False, "sem_complemento": False})
+        "passos_max": 4, "retentativas": 0, "limiar": 0.5, "limiar_sem_volta": None,
+        "modelo": "", "max_tokens": 400, "temperatura": 0.8, "decisor": "jev",
+        "rotulo_pendente": "padrao", "fatos_acumulados": False, "sem_complemento": False})
     # H20 (atendimento.py): banco de atendimento e venda como segundo banco de neurônios do Jev. Cada item do banco é um
     # neurônio ("quando_se_aplica" vale para a fala do cliente?); os até ``maximo`` mais prováveis acima de ``minimo``
     # chegam ao integrador e ao planejador como "orientações de atendimento". ``fonte``: "atendimento" (o banco),
@@ -224,6 +225,11 @@ class Config:
             raise ValueError("plano.temperatura deve ficar entre 0 e 2")
         if self.plano.get("decisor", "jev") not in ("jev", "llm"):
             raise ValueError('plano.decisor deve ser "jev" ou "llm"')
+        if self.plano.get("rotulo_pendente", "padrao") not in ("padrao", "explicito"):
+            raise ValueError('plano.rotulo_pendente deve ser "padrao" ou "explicito"')
+        lsv = self.plano.get("limiar_sem_volta")
+        if lsv is not None and not 0.0 <= float(lsv) <= 1.0:
+            raise ValueError("plano.limiar_sem_volta deve ficar entre 0 e 1")
         if self.plano.get("fatos_acumulados") and self.plano["forma"] not in ("llm", "jev", "llm_jev"):
             raise ValueError("plano.fatos_acumulados exige planejador nas camadas (llm, jev ou llm_jev)")
         if self.conflito_intencao and self.modo_geracao != "camadas":

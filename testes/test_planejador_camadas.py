@@ -311,3 +311,70 @@ def test_config_rejeita_plano_decisor_invalido():
 
     with pytest.raises(ValueError, match="plano.decisor"):
         Config(plano={**Config().plano, "forma": "jev", "decisor": "invalido"})
+    with pytest.raises(ValueError, match="plano.rotulo_pendente"):
+        Config(plano={**Config().plano, "forma": "jev", "rotulo_pendente": "invalido"})
+    with pytest.raises(ValueError, match="plano.limiar_sem_volta"):
+        Config(plano={**Config().plano, "forma": "jev", "limiar_sem_volta": 1.5})
+
+
+def test_afirmacoes_trata_negacao_nenhum_estorno_feito_ainda():
+    from mente import afirmacoes
+
+    assert afirmacoes.afirmadas("Duas cobranças de R$ 129,90 cada uma, mas nenhum estorno feito ainda.") == set()
+    assert afirmacoes.afirmadas("Ainda falta o estorno feito no sistema.") == set()
+    assert afirmacoes.afirmadas("Nenhuma reclamação registrada até o momento.") == set()
+    assert afirmacoes.afirmadas("Desculpa, mana. Já estornei R$ 129,90 pelo pedido P-1002.") == {"estornar"}
+
+
+def test_integrador_recupera_json_truncado_em_rompante_sem_vazar_chaves():
+    from mente import integrador
+    from mente.portao import ROMPANTE, REGULADO
+
+    cru = '{"rompante": "Pai d\'égua, duas vezes?!", "fala": "Desculpa, mana. Vou conferir o estorno de R$ 129,90'
+    romp, fala = integrador._interpretar(cru, ROMPANTE)
+    assert romp == "Pai d'égua, duas vezes?!"
+    assert fala == "Desculpa, mana. Vou conferir o estorno de R$ 129,90"
+    assert not fala.startswith("{")
+    romp2, fala2 = integrador._interpretar(cru, REGULADO)
+    assert romp2 is None
+    assert fala2 == "Desculpa, mana. Vou conferir o estorno de R$ 129,90"
+
+
+def test_rotulo_pendente_explicito_chega_na_pauta_sem_ambiguidade():
+    est = executor.estado_inicial()
+    ex = executor.Executor(est, "Estorna o P-1002", 2)
+    ex.executar("consultar_cobrancas", {"pedido": "P-1002"})
+    ex.executar("estornar", {"pedido": "P-1002"})
+    txt_pend = executor.pendentes_em_texto({"pendentes": ex.pendentes}, explicito=True)
+    txt_res = executor.resultados_em_texto(ex.itens, explicito=True)
+    assert "AINDA NÃO FEITO (aguardando o cliente confirmar)" in txt_pend
+    assert "AINDA NÃO FEITO (aguardando o cliente confirmar)" in txt_res
+
+
+def test_limiar_sem_volta_barra_irreversivel_abaixo_do_corte_e_mantem_reversivel():
+    class _TransLimiar(TransporteMock):
+        def __init__(self, p_cancelar: float):
+            super().__init__()
+            self.p_cancelar = p_cancelar
+
+        async def decidir(self, modelo, estado, perguntas):
+            if "acao_cancelar_pedido" in perguntas:
+                return {
+                    "acao_cancelar_pedido": {"type": "noul", "noul": self.p_cancelar, "confidence": 0.9},
+                    "acao_consultar_pedido": {"type": "noul", "noul": 0.60, "confidence": 0.9},
+                }
+            return await super().decidir(modelo, estado, perguntas)
+
+    v = vs.carregar("v38-limiar-dalva-manaus")
+    ex = executor.Executor(executor.estado_inicial(), "Cancela o pedido P-1007", 2)
+    props_baixo, rastro_baixo = asyncio.run(
+        planejador.jev_proximo(_TransLimiar(0.65), v.config, "Cancela o pedido P-1007", (), ex)
+    )
+    assert props_baixo[0]["acao"] == "consultar_pedido"
+    assert rastro_baixo["barradas_limiar_sem_volta"] == [{"acao": "cancelar_pedido", "p": 0.65}]
+
+    props_alto, rastro_alto = asyncio.run(
+        planejador.jev_proximo(_TransLimiar(0.75), v.config, "Cancela o pedido P-1007", (), ex)
+    )
+    assert props_alto[0]["acao"] == "cancelar_pedido"
+    assert "barradas_limiar_sem_volta" not in rastro_alto

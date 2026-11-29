@@ -1,8 +1,8 @@
 # Estado Atual do Projeto — Mente em Camadas
 
-> **Data de corte:** 29/11/2026 (atualizado pós-Experimento E: formato de neurônios vs. modelo Jev na H23) · **Branch pública:** `main` (`userj81/mente-em-camadas`)  
-> **Suíte de testes:** `1.302` testes Python (`testes/` + `bancada/face_e_voz/`) + `6` testes Elixir/OTP (`elixir_mente`) + `2` testes `elixir_nx` passando (`0` falhas) · `gitleaks` limpo.  
-> **Orçamento:** LLM ~**US$ 5,22** / **US$ 6,00** (~US$ 0,78 livres) · Voz ~**US$ 0,30** / **US$ 2,00** (~US$ 1,70 livres).
+> **Data de corte:** 29/11/2026 (atualizado pós-Bloco 0, F0 offline e Experimento G / H27 offline) · **Branch pública:** `main` (`userj81/mente-em-camadas`)  
+> **Suíte de testes:** `1.316` testes Python (`testes/` + `bancada/face_e_voz/`) + `6` testes Elixir/OTP (`elixir_mente`) + `2` testes `elixir_nx` passando (`0` falhas) · `gitleaks` limpo.  
+> **Orçamento:** LLM ~**US$ 5,22** / **US$ 6,00** (~US$ 0,78 livres; rodadas ao vivo do Bloco 0.2 e F1 aguardando ajuste do teto mensal `HTTP 403` do gateway) · Voz ~**US$ 0,30** / **US$ 2,00** (~US$ 1,70 livres).
 
 ---
 
@@ -72,8 +72,10 @@ Separamos rigorosamente **o que o código já provou**, **o que tem sinal forte 
 | `v32-dalva` | `v30-dalva` | `plano.sem_complemento = true` (ablação arquitetural pura, zero regexes extras) | **`15/15 (100%)`** em `c21..c25` · `4,77 s/turno` · `1,60` turnos/conv. · validada ao vivo na API |
 | `v33-cambio` | `v31-dalva` | `cambio.ativo = true` (`H26`: 1ª marcha `12B` ↔ 2ª marcha `GPT-4o`) | **`9/10 (90%)`**, `0` proibidos, 50% em 1ª marcha, **−63,6% custo** vs `GPT-4o` ReAct (`9/10`) · sinal forte (1 rep, 1 persona) |
 | `v34-grande` | `v30-dalva` | `openai/gpt-4o` em 100% dos turnos nas camadas | **`9/10 (90%)`**, `0` proibidos, `0` "um momento" (`US$ 0,1380` vs `9/10`, `US$ 0,2254` do `GPT-4o` ReAct) |
+| `v31b-pendente-explicito` | `v31-dalva` | `plano.rotulo_pendente = "explicito"` (Bloco 0.2 A/B) | Implementada, testada e registrada; aguarda liberação do gateway (`403`) |
 | `v35-sem-jev` | `v31-dalva` | `plano.forma = "llm"` (12B decidindo em JSON livre a `t=0.2`, Experimento A) | **`10/21 (48%)`**, `4` proibidos, `0` "afirmou não feita", `0` "um momento" (sinal parcial) |
 | `v37-neuronios-12b` | `v31-dalva` | `plano.decisor = "llm"` (12B respondendo os mesmos neurônios sim/não a `t=0.0`, Experimento E) | **`9/21 (43%)`**, `2` proibidos, `159/164` legíveis (`97%`) — prova que o ganho `48% → 76%` vem da calibração do Jev |
+| `v38-limiar` | `v31-dalva` | `plano.limiar_sem_volta = 0.70` (Experimento F1) | F0 offline em `c26..c35` (180 convs): **`36/36 (100%)` certas preservadas**, **`57 → 18 (−68,4%)` tentativas proibidas** (`18 → 0` confirmações indevidas); F1 ao vivo aguarda gateway (`403`) |
 
 ---
 

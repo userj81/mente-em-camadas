@@ -1,0 +1,46 @@
+id = "v31b-pendente-explicito-dalva-manaus"
+descricao = "Bloco 0 (A/B rótulo de confirmação pendente): igual à v31-dalva-manaus, mas com plano.rotulo_pendente = explicito (AINDA NÃO FEITO: aguardando o cliente confirmar). Base v31-dalva-manaus."
+base = "v31-dalva-manaus"
+muda = ["plano.rotulo_pendente"]
+controle = "controle-react-nemo-dalva-manaus"
+
+[hipotese]
+hipotese = '''Bloco 0.2 (A/B confirmação pendente): rotular cada ação pendente na pauta e nos resultados como AINDA NÃO FEITO (aguardando o cliente confirmar) elimina as afirmações falsas de estorno/cancelamento no Integrador 12B sob pressão.'''
+fonte = '''Diagnóstico das 2 afirmações falsas reais da v31 no c16 (turno 6) em 29/11/2026.'''
+metrica = '''Simulação A/B (v31 vs v31b) em cenários com ação sem volta (c02, c08, c16, c18), 6 repetições, Dalva (48 conversas): afirmações falsas (métrica corrigida) e taxa de resolução.'''
+confirma = '''v31b zera afirmações falsas de ação não executada (0) sem perder resolução em relação à v31.'''
+refuta = '''v31b mantém afirmações falsas (> 0) ou perde resolução em relação à v31.'''
+contra = "base"
+
+[persona]
+id = "dalva-manaus"
+
+[config]
+modelo_racional = "mistralai/mistral-nemo"
+modelo_integrador = "mistralai/mistral-nemo"
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "proporcional"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+memorias_busca = "vetorial"
+memorias_candidatos = 6
+memorias_limiar = 0.2
+memorias_max = 2
+conflito_intencao = true
+via_rapida = "pauta_do_plano"
+banco_conceitos = true
+conceitos_id = "v2"
+conceitos_busca = "elixir_jev"
+abas_inibir_parecidos = true
+abas_na_fala = false
+
+[config.humor]
+ativo = true
+
+[config.plano]
+forma = "jev"
+retentativas = 2
+fatos_acumulados = true
+rotulo_pendente = "explicito"

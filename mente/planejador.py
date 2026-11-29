@@ -331,6 +331,7 @@ async def jev_proximo(transporte: Transporte, cfg: Config, mensagem: str, histor
         return [], {"origem": "fallback_llm", "modelo": mod_fb, "legivel": False, "erro": str(e)[:160],
                     "neuronios": {}, "decisao": "ilegivel"}
     lim = cfg.plano["limiar"]
+    lim_sv = cfg.plano.get("limiar_sem_volta")
     acum = bool(cfg.plano.get("fatos_acumulados"))
     rastro = {"origem": origem, "neuronios": {k: round(_p(resp, k), 3) for k in resp}}
     if por_llm:
@@ -347,12 +348,16 @@ async def jev_proximo(transporte: Transporte, cfg: Config, mensagem: str, histor
     for p, nome in candidatas:
         if p < lim:
             break
+        if lim_sv is not None and not POR_NOME[nome].reversivel and p < float(lim_sv):
+            rastro.setdefault("barradas_limiar_sem_volta", []).append({"acao": nome, "p": round(p, 3)})
+            continue
         args, falta = argumentos_do_contexto(nome, mensagem, historico, ex.mundo, ex=ex, fatos_acumulados=acum,
                                              episodios_texto=episodios_texto)
         if falta:
             if acum and not cfg.plano.get("sem_complemento") and (comp := _acao_complementar(mensagem, historico, ex)):
-                rastro["decisao"] = comp["acao"]
-                return [comp], rastro
+                if lim_sv is None or POR_NOME[comp["acao"]].reversivel or _p(resp, f"acao_{comp['acao']}") >= float(lim_sv):
+                    rastro["decisao"] = comp["acao"]
+                    return [comp], rastro
             rastro["decisao"] = f"falta {falta} para {nome}"
             return [{"acao": "pedir_dado", "argumentos": {"campo": falta}}], rastro
         if acum and not args and any(a.obrigatorio for a in POR_NOME[nome].args):
@@ -370,8 +375,9 @@ async def jev_proximo(transporte: Transporte, cfg: Config, mensagem: str, histor
         return [{"acao": nome, "argumentos": args}], rastro
     if acum:
         if not cfg.plano.get("sem_complemento") and (comp := _acao_complementar(mensagem, historico, ex)):
-            rastro["decisao"] = comp["acao"]
-            return [comp], rastro
+            if lim_sv is None or POR_NOME[comp["acao"]].reversivel or _p(resp, f"acao_{comp['acao']}") >= float(lim_sv):
+                rastro["decisao"] = comp["acao"]
+                return [comp], rastro
         if _p(resp, "plano_humano") >= lim and not any(f["acao"] == "transferir_para_humano" for f in ex.feitas):
             rastro["decisao"] = "humano"
             return [{"acao": "transferir_para_humano",
@@ -484,15 +490,16 @@ async def ciclo(transporte: Transporte, cfg: Config, mensagem: str, historico=()
     registro = {"forma": p["forma"], "passos": passos, "sinal_de_confirmacao": ex.sinal,
                 "itens": [i.para_dict() for i in ex.itens]}
     acum = bool(p.get("fatos_acumulados"))
-    resultados = executor.resultados_em_texto(_para_o_integrador(ex.itens), anteriores if acum else ())
+    explicito = p.get("rotulo_pendente", "padrao") == "explicito"
+    resultados = executor.resultados_em_texto(_para_o_integrador(ex.itens), anteriores if acum else (), explicito=explicito)
     fatos_rac = ""
     if acum:
         itens_validos = [i for i in _para_o_integrador(ex.itens) if i.estado != "invalida"]
         partes_rac = []
-        res_turno = executor.resultados_em_texto(itens_validos)
+        res_turno = executor.resultados_em_texto(itens_validos, explicito=explicito)
         if res_turno:
             partes_rac.append("RESULTADOS DAS AÇÕES DESTE TURNO (responda prioritariamente a estes fatos novos):\n" + res_turno)
-        if pt := executor.pendentes_em_texto(_visao(ex)):
+        if pt := executor.pendentes_em_texto(_visao(ex), explicito=explicito):
             partes_rac.append("AÇÃO AGUARDANDO CONFIRMAÇÃO DO CLIENTE (inclua em o_que_dizer perguntar se o cliente confirma; não diga que já foi feito):\n" + pt)
         if ft := executor.fatos_em_texto(_visao(ex)):
             ja_no_turno = {ln.strip() for ln in res_turno.splitlines() if ln.strip()}

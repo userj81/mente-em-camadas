@@ -146,13 +146,15 @@ def fatos_em_texto(estado: dict | None, maximo: int = 8) -> str:
                      f"{chamada_em_texto(f['acao'], f['argumentos'])} → {f['texto']}" for f in feitas)
 
 
-def pendentes_em_texto(estado: dict | None) -> str:
-    return "\n".join(f"- {chamada_em_texto(p['acao'], p['argumentos'])}" for p in (estado or {}).get("pendentes", []))
+def pendentes_em_texto(estado: dict | None, *, explicito: bool = False) -> str:
+    prefixo = "AINDA NÃO FEITO (aguardando o cliente confirmar): " if explicito else ""
+    return "\n".join(f"- {prefixo}{chamada_em_texto(p['acao'], p['argumentos'])}" for p in (estado or {}).get("pendentes", []))
 
 
-def resultados_em_texto(itens: list, anteriores: list[dict] = ()) -> str:
+def resultados_em_texto(itens: list, anteriores: list[dict] = (), *, explicito: bool = False) -> str:
     """O que as ações DESTE turno deram, como o integrador as recebe (e, se ``anteriores`` vier, os fatos já obtidos antes)."""
-    rot = {"feito": "FEITO", "negado": "NEGADO", "falhou": "FALHOU", "confirmacao": "AGUARDANDO CONFIRMAÇÃO DO CLIENTE (NÃO foi feito)",
+    rot_conf = "AINDA NÃO FEITO (aguardando o cliente confirmar)" if explicito else "AGUARDANDO CONFIRMAÇÃO DO CLIENTE (NÃO foi feito)"
+    rot = {"feito": "FEITO", "negado": "NEGADO", "falhou": "FALHOU", "confirmacao": rot_conf,
            "invalida": "NÃO EXECUTADA (inválida)", "recusada": "NÃO EXECUTADA (fora do catálogo)"}
     linhas = []
     for i in itens:

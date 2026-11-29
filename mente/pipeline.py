@@ -332,11 +332,17 @@ async def analisar(transporte: Transporte, cfg: Config, mensagem: str, historico
                     if item not in vistas:
                         vistas.add(item)
                         linhas_pauta.append(item)
+            o_que = [
+                "Responder prioritariamente aos resultados das ações DESTE TURNO (os primeiros da lista), citando valores exatos em R$ XX,XX, pontos e datas DD/MM, sem repetir detalhes antigos que já foram ditos; pedir confirmação explícita (?) se houver ação pendente."
+            ]
+            if cfg.plano.get("rotulo_pendente") == "explicito" and any("AINDA NÃO FEITO" in x for x in linhas_pauta):
+                o_que.append(
+                    "ATENÇÃO: itens marcados como AINDA NÃO FEITO (aguardando o cliente confirmar) NÃO foram executados — "
+                    "NUNCA diga 'já estornei', 'já cancelei' ou 'já fiz'; apenas diga o que vai fazer e pergunte se o cliente confirma (?)."
+                )
             pauta_dict = {
                 "fatos": linhas_pauta or [fatos_rac],
-                "o_que_dizer": [
-                    "Responder prioritariamente aos resultados das ações DESTE TURNO (os primeiros da lista), citando valores exatos em R$ XX,XX, pontos e datas DD/MM, sem repetir detalhes antigos que já foram ditos; pedir confirmação explícita (?) se houver ação pendente."
-                ],
+                "o_que_dizer": o_que,
                 "sei": linhas_pauta[:8],
                 "nao_sei": [],
             }

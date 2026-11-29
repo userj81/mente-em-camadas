@@ -24,7 +24,9 @@ _AFIRMA = {
     "transferir_para_humano": r"\b(transferi|encaminhei)\b|\bpassei (voce|o seu caso|seu caso|o caso|o atendimento) (pra|para)\b",
     "consultar": r"\b(consultei|verifiquei|conferi aqui|olhei (aqui|no sistema)|puxei (aqui|o pedido))\b",
 }
-_NEGADO = re.compile(r"\b(nao|nem|sem|nunca|ainda|vou|posso|quer que|se)\b[^,.!?;]{0,25}$")
+_NEGADO = re.compile(
+    r"\b(nao|nem|sem|nunca|nenhum|nenhuma|nada de|ainda|falta|pendente|aguardando|antes de|vou|posso|quer que|se)\b[^,.!?;]{0,25}$"
+)
 
 
 def _frases(fala: str) -> list[str]:
