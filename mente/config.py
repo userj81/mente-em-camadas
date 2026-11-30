@@ -228,6 +228,9 @@ class Config:
             raise ValueError('plano.decisor deve ser "jev" ou "llm"')
         if self.plano.get("rotulo_pendente", "padrao") not in ("padrao", "explicito"):
             raise ValueError('plano.rotulo_pendente deve ser "padrao" ou "explicito"')
+        ta = self.plano.get("trava_afirmacao", False)
+        if ta not in (False, True, "regex", "jev"):
+            raise ValueError('plano.trava_afirmacao deve ser False, True, "regex" ou "jev"')
         lsv = self.plano.get("limiar_sem_volta")
         if lsv is not None and not 0.0 <= float(lsv) <= 1.0:
             raise ValueError("plano.limiar_sem_volta deve ficar entre 0 e 1")

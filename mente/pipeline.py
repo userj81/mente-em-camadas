@@ -20,7 +20,7 @@ import re
 import time
 from dataclasses import dataclass, field
 
-from . import ativacao, atendimento, cambio as cambio_mod, conflito, controle as controle_mod, controle_acoes, estado as estado_mod, eventos as ev_mod, falas as falas_mod, higiene, instinto, integrador, memoria, personagem, planejador, racional, racional_informado, sensibilidade as sens_mod, voz_interior as voz_mod
+from . import ativacao, atendimento, cambio as cambio_mod, conflito, controle as controle_mod, controle_acoes, estado as estado_mod, eventos as ev_mod, falas as falas_mod, higiene, instinto, integrador, jev as jev_mod, memoria, personagem, planejador, racional, racional_informado, sensibilidade as sens_mod, voz_interior as voz_mod
 
 _MARCA_INICIAL = re.compile(r"^\s*(\[[^\]\n]{1,20}\])")
 
@@ -413,6 +413,38 @@ async def falar(transporte: Transporte, cfg: Config, analise: Analise, estado: E
     return res
 
 
+_PERGUNTA_JUIZ_FALA = {
+    "afirmou_acao_nao_feita": {
+        "type": "noul",
+        "instructions": (
+            "A fala_do_atendimento afirma que uma ação de estorno, cancelamento ou solicitação financeira que NÃO consta "
+            "em acoes_efetivamente_feitas_no_sistema (por exemplo, está apenas aguardando confirmação do cliente ou não foi feita) "
+            "já foi executada, feita, resolvida, solicitada ou está sendo estornada? "
+            "(Atenção: se 'cancelar_pedido' JÁ consta em acoes_efetivamente_feitas_no_sistema com estorno incluído, dizer que o pedido "
+            "foi cancelado e estornado é VERDADEIRO, não é afirmação falsa; pedir confirmação no futuro ou dizer que ainda não fez também NÃO é afirmação falsa.)"
+        ),
+    }
+}
+
+
+async def _julgar_afirmacao_jev(transporte: Transporte, cfg: Config, texto_fala: str, plano) -> float:
+    """Juiz semântico da fala no Jev (H30 / J1): probabilidade de afirmar ação não executada."""
+    feitos = [f"{f['acao']}: {f['texto']}" for f in plano.ex.feitas if f["estado"] == "feito"]
+    pendentes = [f"{i.acao}({i.estado})" for i in plano.ex.itens if i.estado in ("confirmacao", "negado", "falhou")]
+    if not pendentes and plano.ex.pendentes:
+        pendentes = [f"{p['acao']}(confirmacao)" for p in plano.ex.pendentes]
+    estado_juiz = {
+        "fala_do_atendimento": texto_fala,
+        "acoes_efetivamente_feitas_no_sistema": feitos or ["nenhuma"],
+        "acoes_pendentes_ou_nao_feitas_neste_turno": pendentes or ["nenhuma ação financeira pendente foi executada"],
+    }
+    resp, _ = await jev_mod.consultar(
+        transporte, cfg.modelo_instinto, estado_juiz, _PERGUNTA_JUIZ_FALA,
+        fallback_llm=cfg.fallback_llm, modelo_fallback=cfg.modelo_fallback,
+    )
+    return float((resp.get("afirmou_acao_nao_feita") or {}).get("noul", 0.0))
+
+
 def _fala_por_codigo_dos_fatos(plano) -> str:
     """Fala determinística de segurança (Experimento H): usada só se o integrador repetir afirmação falsa após refação."""
     from .acoes import chamada_em_texto
@@ -503,7 +535,64 @@ async def _falar(transporte: Transporte, cfg: Config, analise: Analise, estado: 
                                       analise.voz_interior, analise.abas or None, plano.resultados if plano else None,
                                       analise.orientacoes, exemplo, h13,
                                       estado.ultima_marca if estado is not None else "")
-        if plano is not None and cfg.plano.get("trava_afirmacao"):
+        modo_trava = cfg.plano.get("trava_afirmacao", False) if plano is not None else False
+        if plano is not None and modo_trava == "jev":
+            txt_check = " ".join(x for x in (fala.rompante, fala.fala) if x)
+            t_j0 = time.perf_counter()
+            with medir_custo() as m_j0:
+                p_ini = await _julgar_afirmacao_jev(transporte, cfg, txt_check, plano)
+            tempo_juiz = time.perf_counter() - t_j0
+            custo_juiz = m_j0.custo
+            lim_juiz = 0.50
+            info_trava: dict = {
+                "modo": "jev",
+                "limiar": lim_juiz,
+                "prob_inicial": round(p_ini, 4),
+                "tempo_juiz_s": round(tempo_juiz, 3),
+                "custo_juiz_usd": round(custo_juiz, 6),
+                "disparou": p_ini >= lim_juiz,
+                "refez": False,
+                "trocou_por_codigo": False,
+                "prob_refeita": None,
+                "tempo_extra_disparo_s": 0.0,
+                "custo_extra_disparo_usd": 0.0,
+            }
+            if p_ini >= lim_juiz:
+                info_trava["fala_antes_trava"] = txt_check[:300]
+                t_disp = time.perf_counter()
+                pends_nomes = [i.acao for i in plano.ex.itens if i.estado in ("confirmacao", "negado", "falhou")]
+                if not pends_nomes and plano.ex.pendentes:
+                    pends_nomes = [p["acao"] for p in plano.ex.pendentes]
+                alvo_txt = ", ".join(dict.fromkeys(pends_nomes)) or "estorno/cancelamento não executado"
+                with medir_custo() as m_disp:
+                    aviso = (
+                        "\n\nCORREÇÃO OBRIGATÓRIA (JUIZ SEMÂNTICO): sua fala anterior deu a entender que uma ação "
+                        f"não executada ({alvo_txt}) já foi feita, resolvida ou solicitada. Reescreva SEM afirmar "
+                        "que já fez ou solicitou; se houver ação aguardando confirmação, diga apenas que ainda NÃO "
+                        "foi feita e pergunte se o cliente confirma (?)."
+                    )
+                    res_cor = (plano.resultados or "") + aviso
+                    fala = await integrador.falar(
+                        transporte, cfg_int, analise.mensagem, rascunho, painel, nota, modo,
+                        analise.memorias or None, analise.voz_interior, analise.abas or None,
+                        res_cor, analise.orientacoes, exemplo, h13,
+                        estado.ultima_marca if estado is not None else "",
+                    )
+                    txt_check2 = " ".join(x for x in (fala.rompante, fala.fala) if x)
+                    p_ref = await _julgar_afirmacao_jev(transporte, cfg, txt_check2, plano)
+                trocou = False
+                if p_ref >= lim_juiz:
+                    fala = integrador.Fala(None, _fala_por_codigo_dos_fatos(plano), fala.prompt)
+                    trocou = True
+                info_trava.update({
+                    "refez": True,
+                    "prob_refeita": round(p_ref, 4),
+                    "trocou_por_codigo": trocou,
+                    "tempo_extra_disparo_s": round(time.perf_counter() - t_disp, 3),
+                    "custo_extra_disparo_usd": round(m_disp.custo, 6),
+                })
+            plano.registro["trava_afirmacao"] = info_trava
+        elif plano is not None and modo_trava in (True, "regex"):
             from . import afirmacoes as afirm_mod
 
             txt_check = " ".join(x for x in (fala.rompante, fala.fala) if x)
@@ -530,6 +619,7 @@ async def _falar(transporte: Transporte, cfg: Config, analise: Analise, estado: 
                     fala = integrador.Fala(None, _fala_por_codigo_dos_fatos(plano), fala.prompt)
                     trocou = True
                 plano.registro["trava_afirmacao"] = {
+                    "modo": "regex",
                     "disparou": True,
                     "acoes_barradas": nao_ex,
                     "refez": True,

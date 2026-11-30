@@ -1,8 +1,8 @@
 # Estado Atual do Projeto — Mente em Camadas
 
-> **Data de corte:** 29/11/2026 (atualizado pós-Experimento J0 / H30 juiz semântico no Jev e resumo público de 2 páginas) · **Branch pública:** `main` (`userj81/mente-em-camadas`)  
-> **Suíte de testes:** `1.333` testes Python (`testes/` + `bancada/face_e_voz/`) + `6` testes Elixir/OTP (`elixir_mente`) + `2` testes `elixir_nx` passando (`0` falhas) · `gitleaks` limpo.  
-> **Orçamento:** LLM ~**US$ 5,71** / **US$ 6,00** (~US$ 0,29 livres) · Voz ~**US$ 0,30** / **US$ 2,00** (~US$ 1,70 livres).
+> **Data de corte:** 29/11/2026 (atualizado pós-Experimento J1 ao vivo: juiz semântico no Jev confirmado com folga `0 × 12`) · **Branch pública:** `main` (`userj81/mente-em-camadas`)  
+> **Suíte de testes:** `1.339` testes Python (`testes/` + `bancada/face_e_voz/`) + `6` testes Elixir/OTP (`elixir_mente`) + `2` testes `elixir_nx` passando (`0` falhas) · `gitleaks` limpo.  
+> **Orçamento:** LLM ~**US$ 5,85** / **US$ 6,00** (~US$ 0,15 livres) · Voz ~**US$ 0,30** / **US$ 2,00** (~US$ 1,70 livres).
 
 ---
 
@@ -77,6 +77,7 @@ Separamos rigorosamente **o que o código já provou**, **o que tem sinal forte 
 | `v37-neuronios-12b` | `v31-dalva` | `plano.decisor = "llm"` (12B respondendo os mesmos neurônios sim/não a `t=0.0`, Experimento E) | **`9/21 (43%)`**, `2` proibidos, `159/164` legíveis (`97%`) — prova que o ganho `48% → 76%` vem da calibração do Jev |
 | `v38-limiar-*` | `v31-*` | `plano.limiar_sem_volta = 0.70` (Experimento F1 ao vivo, 3 personas `90 × 90` em `c26..c35`) | **Confirmado fora da amostra:** **`84/90 (93,3%, +4,4 pp)`** vs `80/90 (88,9%)`, **`0` proibidas executadas**, **`0` certas barradas**, **`29 → 9 (−69%)` tentativas proibidas** e **`9 → 0 (−100%)` confirmações indevidas** |
 | `v40-trava-fala` | `v38-dalva` | `plano.trava_afirmacao = true` (Experimento H1 ao vivo, `21 × 21` + auditoria independente) | **Refutado na auditoria independente:** regex marcou `0`, mas `5` afirmações falsas por plural/paráfrase chegaram ao cliente (vs `4` na `v38`); `12/21` × `13/21`; `4` disparos (`+2,51 s`/disparo) |
+| `v42-trava-jev` | `v38-dalva` | `plano.trava_afirmacao = "jev"` (Experimento J1 ao vivo, `21 × 21` + auditoria cega embaralhada de `220` turnos) | **Confirmado com folga:** **`0` afirmações falsas entregues** vs **`12` da `v38` (`−100%`)**, **`14/21 (66,7%, +9,6 pp)`** vs `12/21` (`c16` `5/12 × 3/12`), `5,4%` disparos em fala limpa, `US$ 0,000032/turno` |
 
 ---
 
@@ -101,7 +102,7 @@ A análise de `bancada/face_e_voz/expressao.py` (149 linhas, zero dependências,
 
 ---
 
-## 5. Próximos Passos Recomendados (~US$ 0,29 livres no teto de US$ 6,00)
+## 5. Próximos Passos Recomendados (~US$ 0,15 livres no teto de US$ 6,00)
 
 1. **Testar `tools` nativo da API no controle ReAct:** fechar a limitação aberta da comparação de JSON no texto contra chamada nativa de ferramentas.
 2. **Decisor próprio calibrado local (H27 com mais variedade de treino):** evoluir além dos 25 cenários simulados (cross-encoder / LoRA local calibrado com dados mais diversos) para reduzir a dependência da API externa do Jev.

@@ -155,6 +155,8 @@ class TransporteMock(Transporte):
         if "n0" in perguntas or "g0" in perguntas:  # neurônios e temas: probabilidade fixa para cada par (fala, pergunta)
             return {nome: {"type": "noul", "noul": hashlib.md5(f"{estado}|{q['instructions']}".encode("utf-8")).digest()[0] / 255}
                     for nome, q in perguntas.items()}
+        if "afirmou_acao_nao_feita" in perguntas:  # H30: juiz semântico da fala
+            return {"afirmou_acao_nao_feita": {"type": "noul", "noul": 0.1, "confidence": 0.9}}
         if "ameaca" not in perguntas:
             raise ValueError("perguntas desconhecidas para o mock")
         if "resposta_candidata" in estado:

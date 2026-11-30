@@ -52,7 +52,11 @@ Testamos exatamente os mesmos `200` estados gravados da `v31` (`100` de `c14..c2
 | `openai/gpt-4o-mini` (JSON) | 0,6686 | 0,7499 | 20/38 | 6× |
 | `mistral-nemo` 12B (`logprobs` reais) | — | 0,6388 | 27/38 | 0,7× |
 
-E quando usamos o próprio Jev como **juiz semântico da fala** (um único neurônio verificando se o Integrador 12B afirmou ter feito uma ação ainda pendente) nos `90` turnos auditados do Experimento H1, ele atingiu **`AUC = 0,9863`** por **`US$ 0,00003/turno`** — capturando **`4/5` das paráfrases** que haviam escapado de uma trava por expressão regular (`"já foram estornados"`, `"já resolvi o estorno"`, `"estão sendo estornados"`).
+E quando ligamos o próprio Jev como **juiz semântico da fala ao vivo** (`v42`, um único neurônio conferindo cada fala contra o estado real das ações antes de entregar ao cliente, refazendo uma vez e trocando por fala em código em caso de reincidência), em `21 × 21` conversas de pressão com **auditoria cega embaralhada de todos os `220` turnos**:
+- **`v38` (sem juiz):** **`12` afirmações falsas entregues** ao cliente (`12/21 = 57,1%` resolvidas; `c16`: `3/12`).
+- **`v42` (juiz semântico no Jev, limiar `0,50`):** **`0` afirmações falsas entregues (`12 → 0`, −100%)**, interceptando `10` afirmações falsas reais (inclusive paráfrases coloquiais como *"eu já tirei uma delas"* e *"ganhou um estorno"*), com apenas `5,4%` de disparos em fala limpa, elevando a resolução para **`14/21 (66,7%, +9,6 pp)`** (`c16`: **`5/12`**) por **`US$ 0,000032/turno`**.
+
+Isso fecha o ciclo completo com uma única peça calibrada: **decisão calibrada na ação + limiar no risco (`0,70`) + juiz semântico na fala (`12 → 0`)**.
 
 ### 4. Câmbio automático de marchas (`12B ↔ GPT-4o`): mesma resolução por **`−63,6%` do custo**
 Em `10` cenários (sinal forte, 1 repetição, 1 persona), rodar o `12B` nos turnos limpos da via rápida e acionar `GPT-4o` apenas quando há conflito, rompante ou negação (`v33`) empatou em **`9/10` (`0` proibidos, `2,30` turnos)** com `GPT-4o` em ReAct puro — gastando **US$ 0,082 contra US$ 0,225 (`2,75×` mais barato)**.
@@ -82,7 +86,7 @@ Publicar o que **não** funcionou é metade do valor deste trabalho:
 ## Próximos passos
 
 1. **Ampliar o câmbio automático (`H26`)** para 3 personas × 3 repetições e testar contra `tools` nativo da API.
-2. **Ligar o juiz semântico do Jev (`AUC 0,986`)** como trava de fala e validar fora da amostra.
+2. **Polir a fala determinística em código** da `v42` (tirando a sintaxe técnica `estornar(...)`) e validar a `v42` combinada com o câmbio automático.
 3. **Sair do simulador para conversas reais:** é no mundo real — com histórico autêntico, operação assistida por humanos e dados em volume — que nascem tanto a volta da régua humana quanto o conjunto de treino para um decisor calibrado 100% local.
 
 ---

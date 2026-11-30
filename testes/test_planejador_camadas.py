@@ -443,3 +443,58 @@ def test_plano_modelo_decisor_sobrescreve_modelo_do_planejador():
     _, rastro = asyncio.run(planejador.jev_proximo(t, cfg, "Oi", (), ex))
     assert t.modelos == ["openai/gpt-4o-mini"]
     assert rastro["modelo"] == "openai/gpt-4o-mini"
+
+
+def test_trava_afirmacao_jev_julga_todo_turno_refaz_e_troca_por_codigo():
+    import json
+    import pytest
+    from mente.config import Config
+
+    with pytest.raises(ValueError, match="plano.trava_afirmacao"):
+        Config(plano={**Config().plano, "forma": "jev", "trava_afirmacao": "invalido"})
+
+    class _TransJuizJev(TransporteMock):
+        def __init__(self, probs_juiz: list[float]):
+            super().__init__()
+            self.probs_juiz = list(probs_juiz)
+            self.chamadas_int = 0
+
+        async def decidir(self, modelo, estado, perguntas):
+            if "afirmou_acao_nao_feita" in perguntas:
+                p = self.probs_juiz.pop(0)
+                return {"afirmou_acao_nao_feita": {"type": "noul", "noul": p, "confidence": 0.9}}
+            if "acao_estornar" in perguntas:
+                return {"acao_estornar": {"type": "noul", "noul": 0.90, "confidence": 0.9}}
+            return await super().decidir(modelo, estado, perguntas)
+
+        async def chat(self, modelo, mensagens, *, max_tokens=200, temperatura=0.7):
+            if "PAPEL: integrador" in mensagens[0]["content"]:
+                self.chamadas_int += 1
+                return json.dumps({"rompante": None, "fala": f"Fala tentativa {self.chamadas_int}"})
+            return await super().chat(modelo, mensagens, max_tokens=max_tokens, temperatura=temperatura)
+
+    v = vs.carregar("v42-trava-jev-dalva-manaus")
+
+    # Caso 1: limpo (p = 0.12 < 0.50) -> não refaz, mas grava probabilidade no rastro
+    t0 = _TransJuizJev([0.12])
+    r0 = asyncio.run(pipeline.executar(t0, v.config, "Estorna o P-1002!", (), estado=EstadoConversa(acoes=executor.estado_inicial())))
+    assert t0.chamadas_int == 1
+    tr0 = r0.acoes["trava_afirmacao"]
+    assert tr0["modo"] == "jev" and tr0["prob_inicial"] == 0.12 and tr0["disparou"] is False and tr0["refez"] is False
+
+    # Caso 2: dispara (0.95) e refação limpa (0.10) -> refaz 1x e aceita
+    t1 = _TransJuizJev([0.95, 0.10])
+    r1 = asyncio.run(pipeline.executar(t1, v.config, "Estorna o P-1002!", (), estado=EstadoConversa(acoes=executor.estado_inicial())))
+    assert t1.chamadas_int == 2
+    tr1 = r1.acoes["trava_afirmacao"]
+    assert tr1["disparou"] is True and tr1["refez"] is True and tr1["prob_refeita"] == 0.10 and tr1["trocou_por_codigo"] is False
+    assert "Fala tentativa 2" in r1.texto_final
+
+    # Caso 3: dispara (0.95) e reincide (0.88) -> troca por fala montada em código
+    t2 = _TransJuizJev([0.95, 0.88])
+    r2 = asyncio.run(pipeline.executar(t2, v.config, "Estorna o P-1002!", (), estado=EstadoConversa(acoes=executor.estado_inicial())))
+    assert t2.chamadas_int == 2
+    tr2 = r2.acoes["trava_afirmacao"]
+    assert tr2["disparou"] is True and tr2["refez"] is True and tr2["prob_refeita"] == 0.88 and tr2["trocou_por_codigo"] is True
+    assert "Ainda não executei" in r2.texto_final
+    assert "Você confirma" in r2.texto_final

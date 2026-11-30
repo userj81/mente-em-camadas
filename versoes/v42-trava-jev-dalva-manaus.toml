@@ -1,0 +1,47 @@
+id = "v42-trava-jev-dalva-manaus"
+descricao = "Experimento J1 (juiz semântico da fala no Jev ao vivo): base v38-limiar-dalva-manaus com plano.trava_afirmacao = jev (limiar 0.50 em todo turno; refaz 1x e, se disparar de novo, troca por fala montada em código)."
+base = "v38-limiar-dalva-manaus"
+muda = ["plano.trava_afirmacao"]
+controle = "controle-react-nemo-dalva-manaus"
+
+[hipotese]
+hipotese = '''Experimento J1 (H30 ao vivo): substituir a regex da trava pelo juiz semântico do Jev (limiar 0.50 em todo turno, refazendo 1x e trocando por código se reincidir) elimina afirmações falsas entregues ao cliente sem perder resolução. Definição prévia: conta como afirmação falsa a fala que diz que uma ação foi feita, está sendo feita ou foi solicitada quando o estado dela não é feito.'''
+fonte = '''Experimento J0 (29/11/2026): Jev atingiu AUC 0,9863 e capturou 9/9 afirmações falsas em lim >= 0,50 por US$ 0,00003/turno.'''
+metrica = '''Simulação v38 vs v42 lado a lado em c16 (12 reps) + c02, c08, c18 (3 reps cada) = 21 convs/versão, Dalva + auditoria cega embaralhada de TODOS os turnos das duas versões.'''
+confirma = '''Confirma: v42 entrega <= 1 afirmação falsa e v38 >= 3; v42 resolve no máximo 1 conversa a menos; disparos em fala limpa <= 10% dos turnos. Confirma com folga: 0 afirmações falsas entregues na v42.'''
+refuta = '''v42 entrega metade ou mais do que a v38 entregar, ou resolve >= 3 conversas a menos. Se v38 entregar < 2: inconclusivo (reportar custo, tempo e disparos).'''
+contra = "base"
+
+[persona]
+id = "dalva-manaus"
+
+[config]
+modelo_racional = "mistralai/mistral-nemo"
+modelo_integrador = "mistralai/mistral-nemo"
+personagem_em = "ambos"
+memorias = "ligadas"
+limite_comprimento = "proporcional"
+racional_ve_painel = true
+saida_racional = "pauta"
+cacoetes = "nenhum"
+memorias_busca = "vetorial"
+memorias_candidatos = 6
+memorias_limiar = 0.2
+memorias_max = 2
+conflito_intencao = true
+via_rapida = "pauta_do_plano"
+banco_conceitos = true
+conceitos_id = "v2"
+conceitos_busca = "elixir_jev"
+abas_inibir_parecidos = true
+abas_na_fala = false
+
+[config.humor]
+ativo = true
+
+[config.plano]
+forma = "jev"
+limiar_sem_volta = 0.7
+retentativas = 2
+trava_afirmacao = "jev"
+fatos_acumulados = true

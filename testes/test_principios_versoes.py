@@ -91,6 +91,11 @@ def test_instinto_e_detector_nao_veem_o_rascunho_nem_o_painel(id_):
     for d in dec:
         if any(k.startswith(("acao_", "plano_")) for k in d["perguntas"]):
             continue  # H19: neurônios do planejador (testados em test_planejador.py: não veem rascunho nem painel)
+        if "afirmou_acao_nao_feita" in d["perguntas"]:
+            # H30: juiz semântico da fala vê SÓ fala + ações feitas/pendentes (nunca painel, rascunho nem memórias)
+            assert set(d["estado"]) == {"fala_do_atendimento", "acoes_efetivamente_feitas_no_sistema",
+                                        "acoes_pendentes_ou_nao_feitas_neste_turno"}
+            continue
         if "resposta_candidata" in d["estado"]:
             # detector: SÓ a mensagem e o rascunho, nunca painel nem memórias
             assert set(d["estado"]) == {"mensagem_recebida", "resposta_candidata"}
